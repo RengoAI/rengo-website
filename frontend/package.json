@@ -19,7 +19,7 @@
     "lint:fix": "./scripts/lint-fix.sh"
   },
   "dependencies": {
-    "@chakra-ui/react": "^3.37.0",
+    "@chakra-ui/react": "^3.38.0",
     "@paper-design/shaders-react": "^0.0.82",
     "@suspensive/react": "^3.21.4",
     "color2k": "^2.0.4",
