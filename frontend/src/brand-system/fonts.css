@@ -1,0 +1,23 @@
+/* Newsreader, the wordmark's face ("Web 02/Logo"), and its Light for titles. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&display=swap");
+
+/*
+  GT Canon (M Standard), the brand system's display face. Only the trial
+  Light (300) and Regular (400) cuts ship: Regular sets display type on light
+  backgrounds, Light on dark ones.
+*/
+@font-face {
+  font-family: "GT Canon";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/GT-Canon-M-Standard-Light-Trial.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "GT Canon";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/GT-Canon-M-Standard-Regular-Trial.otf") format("opentype");
+}
