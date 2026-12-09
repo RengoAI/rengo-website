@@ -111,18 +111,6 @@ export const brandTypeScale = {
     letterSpacing: 0.06,
     fontWeight: 400,
   },
-  captionDisplayMd: {
-    family: "display",
-    fontSize: 14,
-    lineHeight: 18,
-    letterSpacing: -0.4,
-  },
-  captionDisplaySm: {
-    family: "display",
-    fontSize: 12,
-    lineHeight: 18,
-    letterSpacing: -0.4,
-  },
 
   /** Body SM at the label weight: row labels and small emphasis. */
   label: {

@@ -1,6 +1,9 @@
-import { RouteObject } from "react-router";
+import { Navigate, RouteObject } from "react-router";
 
-/** The brand system's type specimen, on its own without the site chrome. */
+/**
+ * The design system's tabbed page, on its own without the site chrome. The
+ * open tab is the `tab` query parameter (`/brand-system?tab=color`).
+ */
 export const brandSystemRoutes: RouteObject = {
   id: "brandSystem",
   path: "brand-system",
@@ -14,16 +17,9 @@ export const brandSystemRoutes: RouteObject = {
   },
 };
 
-/** Every color primitive and semantic token, with copyable token names. */
+/** The old colors page: now the design system's Color tab. */
 export const brandSystemColorsRoutes: RouteObject = {
   id: "brandSystemColors",
   path: "brand-system/colors",
-  handle: {
-    pageTitle: "Brand colors",
-  },
-  lazy: async () => {
-    const { BrandColorsPage } =
-      await import("@/features/brand-system/brand-colors-page");
-    return { Component: BrandColorsPage };
-  },
+  element: <Navigate to="/brand-system?tab=color" replace />,
 };

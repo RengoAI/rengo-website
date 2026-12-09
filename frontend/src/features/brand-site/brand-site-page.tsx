@@ -20,7 +20,7 @@ import {
 } from "@/features/brand-site/shared";
 import { RevealBlock, RevealBox } from "@/features/brand-site/reveal-box";
 import { Magnetic, RevealGroup } from "@/motion";
-import { Box, Flex, Stack } from "@chakra-ui/react";
+import { Box, chakra, Flex, Stack } from "@chakra-ui/react";
 import { forwardRef, useRef } from "react";
 
 /**
@@ -131,14 +131,30 @@ const Intro = forwardRef<HTMLDivElement>((_, ref) => (
 ));
 Intro.displayName = "Intro";
 
-const USE_CASES = [
-  {
-    title: "Value creation",
-    body: "Bring KPIs and financials from monthly packs, board decks and lender reports into one consistent view across every company.",
-  },
+type Photo = {
+  src: string;
+  /** Height of the photo itself, below `strip`. */
+  h: string;
+  /** Void above the photo. */
+  strip?: string;
+  /** Which part of the photo stays in frame. */
+  position: string;
+};
+
+const USE_CASES: { title: string; body: string; photo?: Photo }[] = [
   {
     title: "Portfolio management",
     body: "“What did we originally forecast for this company this year?” Trace any figure back through models, budgets and restatements.",
+  },
+  {
+    title: "Value creation",
+    body: "Bring KPIs and financials from monthly packs, board decks and lender reports into one consistent view across every company.",
+    photo: {
+      src: `${IMG}/use-case-value-creation.webp`,
+      h: "278px",
+      strip: "21px",
+      position: "89% center",
+    },
   },
   {
     title: "Investor relations",
@@ -147,53 +163,112 @@ const USE_CASES = [
   {
     title: "Legal & compliance",
     body: "Ask questions across documents, spreadsheets and meeting notes, with every answer cited to where it came from.",
+    photo: {
+      src: `${IMG}/use-case-legal-compliance.webp`,
+      h: "299px",
+      position: "center 55%",
+    },
   },
 ];
 
+const Img = chakra("img");
+
+const UseCaseText = ({ title, body }: { title: string; body: string }) => (
+  <>
+    <Text
+      {...geist(350)}
+      fontSize="20px"
+      lineHeight="36px"
+      letterSpacing="-0.6px"
+      color={c.neutral.paper}
+    >
+      {title}
+    </Text>
+    <Text
+      {...geist()}
+      fontSize="14px"
+      lineHeight="21px"
+      letterSpacing="0.14px"
+      color={brandSemantic["tertiary-text"]}
+    >
+      {body}
+    </Text>
+  </>
+);
+
+/** A void card: text alone at the bottom, or a photo over a text block. */
+const UseCaseCard = ({
+  title,
+  body,
+  photo,
+}: {
+  title: string;
+  body: string;
+  photo?: Photo;
+}) =>
+  photo ? (
+    <Surface bg={c.blue.void} flex="1">
+      <Box
+        flexShrink={0}
+        pt={photo.strip}
+        h={`calc(${photo.h} + ${photo.strip ?? "0px"})`}
+      >
+        <Img
+          src={photo.src}
+          alt=""
+          w="full"
+          h="full"
+          objectFit="cover"
+          objectPosition={photo.position}
+          display="block"
+        />
+      </Box>
+      <Stack flex="1" minH="164px" gap="12px" p="16px" justify="flex-end">
+        <UseCaseText title={title} body={body} />
+      </Stack>
+    </Surface>
+  ) : (
+    <Surface
+      bg={c.blue.void}
+      flex="1"
+      minH={{ base: "280px", lg: "0" }}
+      gap="12px"
+      p="24px"
+      justify="flex-end"
+    >
+      <UseCaseText title={title} body={body} />
+    </Surface>
+  );
+
 const UseCases = () => (
-  <Section name="use-cases" rule gap={{ base: "40px", lg: "72px" }}>
+  <Section name="use-cases" gap={{ base: "40px", lg: "72px" }}>
     <RevealGroup>
-      <RevealBox w="560px" maxW="full">
+      <RevealBox w="512px" maxW="full">
         <Text
-          {...canon(500)}
+          {...canon(400)}
           fontSize={{ base: "26px", md: "32px" }}
           lineHeight="1.2"
           letterSpacing="-1.28px"
           color={brandSemantic["primary-text"]}
         >
-          Every solution your team needs,
-          <br />
+          Every solution your team needs,{" "}
+          <Box as="br" display={{ base: "none", md: "inline" }} />
           we build it from one source of truth
         </Text>
       </RevealBox>
-      <Flex gap="20px 16px" h={{ lg: "463px" }} wrap="wrap">
-        {USE_CASES.map(({ title, body }) => (
+      <Flex gap={brandSpace.gap.sm} h={{ lg: "463px" }} wrap="wrap">
+        {USE_CASES.map((card) => (
           <RevealBox
-            key={title}
+            key={card.title}
             display="flex"
-            flex={{ base: "1 1 100%", md: "1 1 calc(50% - 8px)", lg: "1 0 0" }}
-            minW="200px"
-            minH={{ base: "200px", lg: "0" }}
+            flex={{
+              base: "1 1 100%",
+              md: "1 1 calc(50% - 8px)",
+              lg: "1 0 0",
+            }}
+            minW="0"
           >
-            <Surface
-              tone="muted"
-              flex="1"
-              gap="12px"
-              justify="flex-end"
-              p="24px"
-            >
-              <BrandText variant="bodyLg" color={brandSemantic["primary-text"]}>
-                {title}
-              </BrandText>
-              <Text
-                {...geist()}
-                fontSize="14px"
-                lineHeight="1.5"
-                color={brandSemantic["secondary-text"]}
-              >
-                {body}
-              </Text>
-            </Surface>
+            <UseCaseCard {...card} />
           </RevealBox>
         ))}
       </Flex>
@@ -229,49 +304,36 @@ const PillarLabel = ({ children }: { children: string }) => (
   </Text>
 );
 
-/** The small section subtitle ("What we do", "What our customers have said"). */
-const Subtitle = ({ color, children }: { color: string; children: string }) => (
-  <Text {...geist()} fontSize="16px" lineHeight="1.08" color={color}>
-    {children}
-  </Text>
-);
-
 const WhatWeDo = () => (
-  <Section
-    name="what-we-do"
-    pad="none"
-    gap={{ base: "40px", lg: "60px" }}
-    pt={brandSpace.sectionY}
-    pb={{ base: "40px", lg: "60px" }}
-  >
+  <Section name="what-we-do" gap="40px">
     <RevealGroup>
-      <RevealBox>
-        <Stack gap="12px" {...geist()} fontSize="16px">
-          <Subtitle color={brandSemantic["tertiary-text"]}>What we do</Subtitle>
+      <RevealBox pt="24px">
+        <Stack gap={brandSpace.gap.md} align="flex-start">
           <Text
-            lineHeight="1.4"
-            letterSpacing="-0.032px"
-            color={c.blue.void}
-            w="360px"
+            {...canon(400)}
+            fontSize={{ base: "28px", md: "32px" }}
+            lineHeight="36px"
+            letterSpacing="-0.96px"
+            color={brandSemantic["primary-text"]}
+            w="574px"
             maxW="full"
           >
+            What we do
+          </Text>
+          <BrandText variant="bodyMd" color={c.blue.void} w="643px" maxW="full">
             We take a different approach — extracting information from your
             documents and maintaining it in a structured database where it can
             be verified, updated, and reused.
-          </Text>
+          </BrandText>
         </Stack>
       </RevealBox>
-      <Flex
-        gap="20px"
-        align="flex-end"
-        direction={{ base: "column", md: "row" }}
-      >
+      <Flex gap={brandSpace.gap.sm} direction={{ base: "column", md: "row" }}>
         <RevealBox
           data-motion-part="pillar"
           display="flex"
           flex={{ md: "1 0 0" }}
           w="full"
-          h={{ base: "320px", lg: "421px" }}
+          h={{ base: "320px", lg: "564px" }}
         >
           <Surface
             tone="dark"
@@ -292,7 +354,7 @@ const WhatWeDo = () => (
           display="flex"
           flex={{ md: "1 0 0" }}
           w="full"
-          h={{ base: "320px", lg: "421px" }}
+          h={{ base: "320px", lg: "564px" }}
         >
           <Surface tone="night" flex="1" justify="flex-end" p="28px">
             <PillarLabel>Applied AI services</PillarLabel>
@@ -307,12 +369,12 @@ const QUOTE =
   "Answering a simple question about our portfolio used to mean a day in models and board decks. With Rengo, the answer comes back in minutes — with the source attached, so we can act on it.";
 
 const Testimonials = () => (
-  <Section name="testimonials" gap="56px" h={{ lg: "680px" }} overflow="hidden">
+  <Section name="testimonials" gap="60px" overflow="hidden">
     <RevealGroup>
-      <RevealBox>
-        <Subtitle color={brandSemantic["secondary-text"]}>
-          What our customers have said
-        </Subtitle>
+      <RevealBox pt="24px">
+        <BrandText variant="captionMd" color={brandSemantic["tertiary-text"]}>
+          What our customers say
+        </BrandText>
       </RevealBox>
       <Flex gap="56px" align="center" direction={{ base: "column", lg: "row" }}>
         {[1, 2, 3].map((i) => (

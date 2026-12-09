@@ -1,5 +1,6 @@
 import {
   BrandPage,
+  BrandText,
   Button,
   brandColor as c,
   brandFonts,
@@ -813,14 +814,9 @@ const Audiences = () => (
               gap="20px"
               p={{ base: "24px", lg: "40px" }}
             >
-              <Text
-                {...canon(400)}
-                fontSize="12px"
-                lineHeight="16px"
-                color={c.neutral.slate}
-              >
+              <BrandText variant="captionSm" color={c.neutral.slate}>
                 {label}
-              </Text>
+              </BrandText>
               <Text
                 {...geist()}
                 fontSize="24px"
