@@ -46,12 +46,13 @@ const homeHeroVersion: ParticleVersion = {
 
 /**
  * The dark hero's version: half again as big as the mockup (FRAMING.dark),
- * at about the light hero's density: 2.3× the count over 2.25× the area.
+ * a quarter sparser than the light hero's density: 12,656 dots over 2.25×
+ * the area.
  */
 const darkHeroVersion: ParticleVersion = {
   ...homeHeroVersion,
   id: "home-hero-dark",
-  count: 16875,
+  count: 12656,
 };
 
 const VERSION = { light: homeHeroVersion, dark: darkHeroVersion };
