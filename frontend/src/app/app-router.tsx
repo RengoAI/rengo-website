@@ -1,6 +1,11 @@
 import { SiteShell } from "@/app/site-shell";
 import NotFoundPage from "@/components/empty/app-not-found-page";
 import { RouteErrorPage } from "@/components/error/route-error-page";
+import { brandSiteRoutes } from "@/features/brand-site/brand-site-routes";
+import {
+  brandSystemColorsRoutes,
+  brandSystemRoutes,
+} from "@/features/brand-system/brand-system-routes";
 import { blogRoutes } from "@/features/blog/blog-routes";
 import { careersRoutes } from "@/features/careers/careers-routes";
 import {
@@ -9,6 +14,8 @@ import {
 } from "@/features/landing/landing-routes";
 import { legalRoutes } from "@/features/legal/legal-routes";
 import { styleguideRoutes } from "@/features/styleguide/styleguide-routes";
+import { motionLabRoutes } from "@/motion/motion-lab-routes";
+import { motionGraphicsLabRoutes } from "@/motion-graphics/motion-graphics-lab-routes";
 import { createBrowserRouter, Navigate, RouteObject } from "react-router";
 
 /**
@@ -21,6 +28,11 @@ const STANDALONE_ROUTES: RouteObject[] = [
   blogRoutes,
   legalRoutes,
   styleguideRoutes,
+  brandSystemRoutes,
+  brandSystemColorsRoutes,
+  motionLabRoutes,
+  motionGraphicsLabRoutes,
+  ...brandSiteRoutes,
   {
     id: "companyRedirect",
     path: "company",
