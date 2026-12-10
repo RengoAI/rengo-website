@@ -46,13 +46,12 @@ const homeHeroVersion: ParticleVersion = {
 
 /**
  * The dark hero's version: half again as big as the mockup (FRAMING.dark),
- * a quarter sparser than the light hero's density: 12,656 dots over 2.25×
- * the area.
+ * and sparse: 5,400 dots, as tuned in the dot panel.
  */
 const darkHeroVersion: ParticleVersion = {
   ...homeHeroVersion,
   id: "home-hero-dark",
-  count: 12656,
+  count: 5400,
 };
 
 const VERSION = { light: homeHeroVersion, dark: darkHeroVersion };
@@ -91,7 +90,21 @@ const HERO_PALETTE: ParticlePalette = {
  * keep the lab's muted contrast. Far dots fade toward the version's own
  * night-to-plum ground.
  */
-const DARK_PALETTE: ParticlePalette = particlePalette;
+/** The dark hero's dots, as tuned in the dot panel: slate blues, fading to near-black. */
+const DARK_PALETTE: ParticlePalette = {
+  ...particlePalette,
+  fade: "#11151d",
+  dots: [
+    { color: "#325671", share: 0.78, size: [2.1, 2.7], lift: 0.42 },
+    { color: "#293a56", share: 0.22, size: [1.6, 1.6], lift: 0.16 },
+  ],
+  highlight: {
+    color: "#8a9bc1",
+    lift: 0.2,
+    threshold: 0.55,
+    softness: 0.3,
+  },
+};
 
 /**
  * Half again the mockup's size (Brand Drafts, node 311:1826), centred above

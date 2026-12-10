@@ -16,7 +16,6 @@ import {
 import {
   Art,
   canon,
-  geist,
   IMG,
   RouterLink,
   SITE,
@@ -67,7 +66,8 @@ const HERO_BG_LIGHT = `linear-gradient(181.23deg, ${c.blue.periwinkle} calc(0% +
  * deepening into plum, which holds from 82% down to the hero's foot. Figma's
  * top stop is #353E50; night.600 is the nearest primitive.
  */
-const HERO_BG_DARK = `linear-gradient(180deg, ${c.night[600]} 0%, ${c.plum[900]} 82.465%)`;
+/** The dark hero's ground, as tuned in the dot panel: near-black, cooling to blue. */
+const HERO_BG_DARK = "linear-gradient(180deg, #12161c 0%, #10141e 82.465%)";
 
 /**
  * --hero-drift, registered so it animates (an unregistered custom property
@@ -298,10 +298,9 @@ type Photo = {
  * The Portfolio management and Investor relations photos are Unsplash
  * placeholders (photo-1497215842964, photo-1504384308090) until the shoot.
  */
-const USE_CASES: { title: string; body: string; photo: Photo }[] = [
+const USE_CASES: { title: string; photo: Photo }[] = [
   {
     title: "Portfolio management",
-    body: "“What did we originally forecast for this company this year?” Trace any figure back through models, budgets and restatements.",
     photo: {
       src: `${IMG}/use-case-portfolio-management.webp`,
       position: "center",
@@ -309,7 +308,6 @@ const USE_CASES: { title: string; body: string; photo: Photo }[] = [
   },
   {
     title: "Value creation",
-    body: "Bring KPIs and financials from monthly packs, board decks and lender reports into one consistent view across every company.",
     photo: {
       src: `${IMG}/use-case-value-creation.webp`,
       position: "89% center",
@@ -317,7 +315,6 @@ const USE_CASES: { title: string; body: string; photo: Photo }[] = [
   },
   {
     title: "Investor relations",
-    body: "Draft board materials and investor updates from figures that have already been reconciled and checked.",
     photo: {
       src: `${IMG}/use-case-investor-relations.webp`,
       position: "center",
@@ -325,7 +322,6 @@ const USE_CASES: { title: string; body: string; photo: Photo }[] = [
   },
   {
     title: "Legal & compliance",
-    body: "Ask questions across documents, spreadsheets and meeting notes, with every answer cited to where it came from.",
     photo: {
       src: `${IMG}/use-case-legal-compliance.webp`,
       position: "center 55%",
@@ -336,15 +332,7 @@ const USE_CASES: { title: string; body: string; photo: Photo }[] = [
 const Img = chakra("img");
 
 /** A card with no fill of its own: a photo, then its text flush below it. */
-const UseCaseCard = ({
-  title,
-  body,
-  photo,
-}: {
-  title: string;
-  body: string;
-  photo: Photo;
-}) => (
+const UseCaseCard = ({ title, photo }: { title: string; photo: Photo }) => (
   <Surface bg="transparent" flex="1">
     <Box flexShrink={0} h="299px">
       <Img
@@ -360,15 +348,6 @@ const UseCaseCard = ({
     <Stack flex="1" gap="12px" pt="16px">
       <Text {...brandTypeStyle("bodyLg")} color={brandSemantic["primary-text"]}>
         {title}
-      </Text>
-      <Text
-        {...geist(400)}
-        fontSize="14px"
-        lineHeight="21px"
-        letterSpacing="0.14px"
-        color={brandSemantic["secondary-text"]}
-      >
-        {body}
       </Text>
     </Stack>
   </Surface>

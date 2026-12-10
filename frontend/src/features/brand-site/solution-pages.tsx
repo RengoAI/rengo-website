@@ -97,22 +97,22 @@ const PORTFOLIO_MANAGEMENT: Solution = {
   work: [
     {
       title: "Monthly packs, collected and read",
-      body: "Packs arrive by email and data room as PDFs, workbooks and board decks, each in the company’s own format. Rengo collects them as they land, reads every statement and KPI table, and chases what is missing before the close, so nobody spends the second week of the month in an inbox.",
+      body: "Rengo collects each company’s pack as it lands, by email or data room, and reads every statement and KPI table. It chases what is missing before the close, so nobody spends the second week of the month in an inbox.",
       Visual: BoardThumbnail,
     },
     {
       title: "One chart of accounts across the portfolio",
-      body: "Each company’s ledger is mapped once to the fund’s standard lines, and the mapping holds as accounts change. Revenue, EBITDA, net debt and cash conversion mean the same thing in every company, so roll-ups and comparisons need no manual adjustment.",
+      body: "Each company’s ledger is mapped once to the fund’s standard lines, and the mapping holds as accounts change. Revenue, EBITDA and net debt mean the same thing in every company, so roll-ups need no manual adjustment.",
       Visual: VarianceThumbnail,
     },
     {
       title: "KPIs tracked against plan",
-      body: "Operating KPIs sit beside the financials: ARR, churn, utilisation, same-store sales, whatever leads each business. Rengo compares them with budget and prior year at every close and flags a trend before it reaches the P&L.",
+      body: "Rengo tracks the operating KPIs that lead each business against budget and prior year at every close. It flags a trend before it reaches the P&L.",
       Visual: AlertThumbnail,
     },
     {
       title: "Portfolio reviews, prepared from source",
-      body: "Quarterly portfolio reviews start from figures that already reconcile. Every number links to the page it came from, so the review is spent on what the numbers mean rather than whether they are right.",
+      body: "Quarterly reviews start from figures that already reconcile, each linked to the page it came from. The time goes on what the numbers mean, not whether they are right.",
       Visual: PlanThumbnail,
     },
   ],
@@ -173,22 +173,22 @@ const INVESTOR_RELATIONS: Solution = {
   work: [
     {
       title: "Quarterly LP letters",
-      body: "Each letter is drafted from the quarter’s reconciled company figures and the fund’s performance, in the house style of the letters before it. Every number is footnoted to its source, so review is about the story, not the arithmetic.",
+      body: "Rengo drafts each letter from the quarter’s reconciled figures, in the house style of the letters before it. Every number is footnoted to its source, so review is about the story, not the arithmetic.",
       Visual: BoardThumbnail,
     },
     {
       title: "Fund performance, calculated once",
-      body: "Net and gross IRR, TVPI, DPI and RVPI are calculated from the fund’s cash flows and the latest valuations, by vintage, strategy and investor. The same figures feed every letter, report and questionnaire, so they never disagree.",
+      body: "IRR, TVPI, DPI and RVPI are calculated once from the fund’s cash flows and latest valuations. The same figures feed every letter, report and questionnaire, so they never disagree.",
       Visual: VarianceThumbnail,
     },
     {
       title: "DDQs and investor requests",
-      body: "Due diligence questionnaires and ad hoc LP requests are answered from the fund’s documents and past responses. Rengo drafts each answer with its source, and flags where a previous answer no longer matches the data.",
+      body: "Rengo answers DDQs and LP requests from the fund’s documents and past responses, each answer with its source. It flags where a previous answer no longer matches the data.",
       Visual: PlanThumbnail,
     },
     {
       title: "Fundraising materials",
-      body: "Track records, case studies and data room indexes are assembled from the same reconciled figures as LP reporting, so what a prospective investor reads matches what existing investors receive.",
+      body: "Track records and case studies are built from the same reconciled figures as LP reporting. What a prospective investor reads matches what existing investors receive.",
       Visual: AlertThumbnail,
     },
   ],
@@ -249,22 +249,22 @@ const LEGAL_COMPLIANCE: Solution = {
   work: [
     {
       title: "Side letter obligations, in one register",
-      body: "Most-favoured-nation terms, reporting rights, excusal and exclusion provisions are extracted from every side letter into one register. Each obligation has an owner and a due date, and the register shows which investor each one applies to.",
+      body: "MFN terms, reporting rights and excusal provisions from every side letter go into one register. Each obligation has an owner, a due date and the investors it applies to.",
       Visual: BoardThumbnail,
     },
     {
       title: "Covenants tested at every close",
-      body: "Rengo reads each company’s credit agreement for its definitions and test dates, then tests leverage, interest cover and fixed charge cover from the monthly figures. Headroom is visible months before a test, not the week of it.",
+      body: "Rengo reads each credit agreement’s definitions and test dates, then tests the covenants from the monthly figures. Headroom is visible months before a test, not the week of it.",
       Visual: AlertThumbnail,
     },
     {
       title: "Investment restrictions, checked before the deal",
-      body: "Concentration limits, sector exclusions and geographic restrictions from the LPA are checked against the portfolio as it stands and as it would be after a new investment, so the investment committee sees any conflict in the memo.",
+      body: "LPA limits on concentration, sector and geography are checked against the portfolio as it is and as it would be after a new deal. Any conflict shows in the investment committee memo.",
       Visual: PlanThumbnail,
     },
     {
       title: "Regulatory filings from reconciled data",
-      body: "Form PF, Annex IV and other periodic filings are drafted from the same reconciled data as investor reporting. Each figure is cited, so compliance reviews the filing rather than rebuilding it.",
+      body: "Form PF, Annex IV and other filings are drafted from the same reconciled data as investor reporting. Each figure is cited, so compliance reviews the filing rather than rebuilding it.",
       Visual: VarianceThumbnail,
     },
   ],

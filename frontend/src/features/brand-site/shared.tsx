@@ -499,7 +499,7 @@ export const SiteNav = ({
         >
           <SiteLink to={SITE.platform}>Platform</SiteLink>
           <SolutionsMenu textProps={link} />
-          <Text>Company</Text>
+          <SiteLink to={SITE.careers}>Careers</SiteLink>
         </Flex>
         <Flex gap={{ base: "12px", md: "24px" }} align="center">
           <Text display={{ base: "none", md: "block" }} {...link}>
@@ -556,16 +556,22 @@ export const SiteNav = ({
               </SiteLink>
             ))}
           </Stack>
-          {["Company", "Log in"].map((label) => (
-            <Text
-              key={label}
-              py="14px"
-              borderTopWidth="1px"
-              borderColor={brandSemantic["hairline-divider"]}
-            >
-              {label}
-            </Text>
-          ))}
+          <SiteLink
+            to={SITE.careers}
+            onNavigate={() => setOpen(false)}
+            py="14px"
+            borderTopWidth="1px"
+            borderColor={brandSemantic["hairline-divider"]}
+          >
+            Careers
+          </SiteLink>
+          <Text
+            py="14px"
+            borderTopWidth="1px"
+            borderColor={brandSemantic["hairline-divider"]}
+          >
+            Log in
+          </Text>
         </Stack>
       )}
     </Box>

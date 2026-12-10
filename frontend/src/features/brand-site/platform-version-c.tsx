@@ -7,12 +7,9 @@ import {
   GridCol,
   Section,
 } from "@/brand-system";
-import {
-  HowWeWork,
-  Hero,
-  type Layer,
-  LAYERS,
-} from "@/features/brand-site/platform-page";
+import { Outro } from "@/features/brand-site/brand-site-page";
+import { HowWeWorkCards } from "@/features/brand-site/how-we-work-cards";
+import { Hero, type Layer, LAYERS } from "@/features/brand-site/platform-page";
 import { RevealBox } from "@/features/brand-site/reveal-box";
 import {
   canon,
@@ -186,7 +183,8 @@ export const PlatformVersionCPage = () => {
       <SiteNav hero="light" trigger={secondSection} />
       <Hero />
       <Layers sectionRef={secondSection} />
-      <HowWeWork geistTitles />
+      <HowWeWorkCards />
+      <Outro />
       <SiteFooter />
     </BrandPage>
   );

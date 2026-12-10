@@ -529,22 +529,22 @@ export type WorkItem = {
 const WORK: WorkItem[] = [
   {
     title: "Monthly variance, without re-keying",
-    body: "Management accounts arrive around working day ten, as PDFs and spreadsheets in each company’s own format. Rengo maps every chart of accounts to the fund’s standard lines and compares actuals with budget, prior year and the underwriting case. It drafts the EBITDA bridge — volume, price, mix and cost — with each figure linked to the cell it came from.",
+    body: "Rengo maps each company’s management accounts to the fund’s standard lines and compares actuals with budget, prior year and the underwriting case. It drafts the EBITDA bridge with every figure linked to the cell it came from.",
     Visual: VarianceThumbnail,
   },
   {
     title: "Early warnings when a KPI drifts",
-    body: "Each company has thresholds on the KPIs that lead EBITDA — gross margin, DSO, churn, backlog cover — and on covenant headroom before the next test date. Rengo checks them at every close and flags drift that holds over consecutive months, not one-off noise. The deal team gets the explanation with the alert: which line moved, by how much, and why.",
+    body: "Rengo checks the KPIs that lead EBITDA and covenant headroom at every close, and flags drift that holds across months, not one-off noise. Each alert says which line moved, by how much and why.",
     Visual: AlertThumbnail,
   },
   {
     title: "The value creation plan, measured in actuals",
-    body: "Every initiative in the plan — procurement savings, pricing, add-on synergies — has an owner, a target EBITDA uplift and a date. Rengo measures the run-rate captured from monthly actuals rather than self-reported status, so a stalled initiative shows in the numbers before it reaches the board.",
+    body: "Every initiative has an owner, a target EBITDA uplift and a date. Rengo measures progress from monthly actuals rather than self-reported status, so a stalled initiative shows up before the board meeting.",
     Visual: PlanThumbnail,
   },
   {
     title: "Board packs and LP updates",
-    body: "Quarterly board packs and LP updates are drafted from figures that have already been reconciled. Every number is footnoted to its source document and page, so review is about judgment, not re-checking arithmetic.",
+    body: "Rengo drafts quarterly board packs and LP updates from figures that already reconcile. Every number is footnoted to its source, so review is about judgment, not arithmetic.",
     Visual: BoardThumbnail,
   },
 ];

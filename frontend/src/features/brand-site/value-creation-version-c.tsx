@@ -177,9 +177,6 @@ export const Teams = ({
               outlineOffset: "2px",
             }}
           >
-            <Text as="span" color={brandSemantic["tertiary-text"]} pr="8px">
-              {String(i + 1).padStart(2, "0")}
-            </Text>
             For {tab}
           </chakra.button>
         ))}
