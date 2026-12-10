@@ -17,7 +17,7 @@ export const brandSystemRoutes: RouteObject = {
   },
 };
 
-/** The old colors page: now the design system's Color tab. */
+/** /brand-system/colors opens the design system's Color tab. */
 export const brandSystemColorsRoutes: RouteObject = {
   id: "brandSystemColors",
   path: "brand-system/colors",

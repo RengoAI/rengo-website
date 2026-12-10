@@ -3,6 +3,7 @@ import {
   brandColor as c,
   brandFonts,
   brandSemantic,
+  brandTypeStyle,
   brandShadow,
   brandSpace,
   Section,
@@ -11,14 +12,14 @@ import {
   canon,
   CapabilityRow,
   geist,
+  HeroIntro,
   Icon,
   IMG,
-  NavSpacer,
   SiteFooter,
   SiteNav,
   Text,
 } from "@/features/brand-site/shared";
-import { RevealBlock, RevealBox } from "@/features/brand-site/reveal-box";
+import { RevealBox } from "@/features/brand-site/reveal-box";
 import { RevealGroup } from "@/motion";
 import { Box, Flex, Stack } from "@chakra-ui/react";
 import React, { useRef } from "react";
@@ -29,49 +30,28 @@ import React, { useRef } from "react";
  * in Regular until that font file ships.
  */
 
-const Hero = () => (
+export const Hero = () => (
   <Section
     name="hero"
     pad="none"
     gutter="none"
     align="center"
-    pb={brandSpace.sectionY}
+    // The section padding, and 200px more on desktop.
+    pb={{
+      base: brandSpace.sectionY,
+      lg: `calc(${brandSpace.sectionY} + 200px)`,
+    }}
   >
-    <NavSpacer />
-    <Stack
-      gap={brandSpace.gap.sm}
-      w="full"
-      pt={{ base: "72px", lg: "136px" }}
-      pb={{ base: "48px", lg: "96px" }}
-      px={brandSpace.margin}
-    >
-      <RevealBlock immediate>
-        <Text
-          {...canon(500)}
-          fontSize="36px"
-          lineHeight="44px"
-          letterSpacing="-0.36px"
-          color={c.blue.void}
-        >
-          Platform
-        </Text>
-      </RevealBlock>
-      <RevealBlock immediate delay={0.3} w="400px" maxW="full">
-        <Text
-          {...geist(300)}
-          fontSize="16px"
-          lineHeight="24px"
-          color={c.blue.void}
-        >
-          Four layers turn your firm’s documents, spreadsheets, and systems into
-          a governed foundation that agents and applications can run on.
-        </Text>
-      </RevealBlock>
-    </Stack>
+    <HeroIntro
+      title="Data intelligence platform"
+      titleSpacing="-0.36px"
+      lede="Four layers turn your firm’s documents, spreadsheets, and systems into a governed foundation that agents and applications can run on."
+      ledeW="400px"
+    />
   </Section>
 );
 
-type Layer = {
+export type Layer = {
   title: string;
   body: string;
   capabilities: string[];
@@ -265,7 +245,7 @@ const AskRengoCard = () => (
   </Stack>
 );
 
-const LAYERS: Layer[] = [
+export const LAYERS: Layer[] = [
   {
     title: "Data infrastructure",
     body: "The ontology defines the things your firm cares about — funds, companies, metrics, periods, documents, people — and how they relate. Definitions are maintained once and applied everywhere, so “gross margin” means the same thing in every answer.",
@@ -356,7 +336,11 @@ const PRINCIPLES = [
   },
 ];
 
-const HowWeWork = () => (
+/**
+ * `geistTitles` sets the title in Geist Header 3 and the principles' titles
+ * in Header 4, as `<h2>` and `<h3>`, as platform version C does.
+ */
+export const HowWeWork = ({ geistTitles }: { geistTitles?: boolean }) => (
   <Section
     name="how-we-work"
     pad="none"
@@ -367,15 +351,25 @@ const HowWeWork = () => (
   >
     <RevealGroup>
       <RevealBox w="560px" maxW="full">
-        <Text
-          {...canon(500)}
-          fontSize="32px"
-          lineHeight="38px"
-          letterSpacing="-0.32px"
-          color={brandSemantic["primary-text"]}
-        >
-          How we work
-        </Text>
+        {geistTitles ? (
+          <Text
+            as="h2"
+            {...brandTypeStyle("h3")}
+            color={brandSemantic["primary-text"]}
+          >
+            How we work
+          </Text>
+        ) : (
+          <Text
+            {...canon(500)}
+            fontSize="32px"
+            lineHeight="38px"
+            letterSpacing="-0.32px"
+            color={brandSemantic["primary-text"]}
+          >
+            How we work
+          </Text>
+        )}
       </RevealBox>
       <Flex gap="20px" direction={{ base: "column", lg: "row" }}>
         {PRINCIPLES.map(({ n, title, body }) => (
@@ -403,15 +397,25 @@ const HowWeWork = () => (
                 {n}
               </Text>
               <Stack gap="12px">
-                <Text
-                  {...canon(500)}
-                  fontSize="22px"
-                  lineHeight="26px"
-                  letterSpacing="-0.44px"
-                  color={brandSemantic["primary-text"]}
-                >
-                  {title}
-                </Text>
+                {geistTitles ? (
+                  <Text
+                    as="h3"
+                    {...brandTypeStyle("h4")}
+                    color={brandSemantic["primary-text"]}
+                  >
+                    {title}
+                  </Text>
+                ) : (
+                  <Text
+                    {...canon(500)}
+                    fontSize="22px"
+                    lineHeight="26px"
+                    letterSpacing="-0.44px"
+                    color={brandSemantic["primary-text"]}
+                  >
+                    {title}
+                  </Text>
+                )}
                 <Text
                   {...geist()}
                   fontSize="16px"

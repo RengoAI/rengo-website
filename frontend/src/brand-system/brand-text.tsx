@@ -7,7 +7,7 @@ import { Text, TextProps } from "@chakra-ui/react";
 
 export type BrandTextProps = Omit<TextProps, "textStyle" | "variant"> & {
   variant: BrandTypeVariant;
-  /** The background the text sits on; sets GT Canon's weight. */
+  /** The background the text sits on: dark sets GT Canon Light and Geist 350. */
   tone?: BrandTone;
 };
 

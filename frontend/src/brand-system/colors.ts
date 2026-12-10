@@ -30,6 +30,7 @@ export const brandPalette = {
     frost: "#cedcf2",
     ice: "#c2daf7",
     mist: "#d8dedd",
+    periwinkle: "#8594bd",
     dusk: "#869eb0",
     harbor: "#4c5b76",
     signal: "#296ddb",

@@ -43,8 +43,9 @@ const GROUPS: Group[] = [
   },
   {
     title: "Body",
-    notes: ["Geist"],
+    notes: ["Geist", "Lead is Light (300), for the hero description"],
     variants: [
+      { variant: "lead", name: "Lead", sample: BODY },
       { variant: "bodyLg", name: "Body LG", sample: BODY },
       { variant: "bodyMd", name: "Body MD", sample: BODY },
       { variant: "bodySm", name: "Body SM", sample: BODY },

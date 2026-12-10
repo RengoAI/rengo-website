@@ -15,6 +15,7 @@ import {
 import { legalRoutes } from "@/features/legal/legal-routes";
 import { styleguideRoutes } from "@/features/styleguide/styleguide-routes";
 import { motionLabRoutes } from "@/motion/motion-lab-routes";
+import { motionGraphicsLabRoutes } from "@/motion-graphics/motion-graphics-lab-routes";
 import { createBrowserRouter, Navigate, RouteObject } from "react-router";
 
 /**
@@ -30,6 +31,7 @@ const STANDALONE_ROUTES: RouteObject[] = [
   brandSystemRoutes,
   brandSystemColorsRoutes,
   motionLabRoutes,
+  motionGraphicsLabRoutes,
   ...brandSiteRoutes,
   {
     id: "companyRedirect",

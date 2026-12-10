@@ -23,13 +23,27 @@ export const displayWeight: Record<BrandTone, number> = {
   dark: 300,
 };
 
+/**
+ * Geist on dark backgrounds is set at 350 at most: light text on a dark
+ * ground reads heavier than the same weight on light. Steps already lighter
+ * (`lead`, 300) keep their own weight; `h4` drops to 300 (`darkWeight`).
+ */
+export const sansWeightOnDark = 350;
+
+/** A Geist weight for a tone: the weight given on light, at most 350 on dark. */
+export const sansWeight = (weight: number, tone: BrandTone = "light") =>
+  tone === "dark" ? Math.min(weight, sansWeightOnDark) : weight;
+
 type ScaleStep = {
   family: "display" | "sans";
   fontSize: number;
   lineHeight: number;
   letterSpacing: number;
-  /** Absent for display steps: their weight comes from the tone. */
+  /** Absent for display steps: their weight comes from the tone. On a dark
+   * tone a sans step is capped at `sansWeightOnDark`, or takes `darkWeight`. */
   fontWeight?: number;
+  /** A sans step's own weight on dark tones, in place of the cap. */
+  darkWeight?: number;
 };
 
 export const brandTypeScale = {
@@ -62,10 +76,11 @@ export const brandTypeScale = {
   },
   h4: {
     family: "sans",
-    fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.3,
-    fontWeight: 450,
+    fontSize: 28,
+    lineHeight: 32,
+    letterSpacing: -0.28,
+    fontWeight: 400,
+    darkWeight: 300,
   },
   h5: {
     family: "sans",
@@ -73,6 +88,15 @@ export const brandTypeScale = {
     lineHeight: 28,
     letterSpacing: -0.11,
     fontWeight: 450,
+  },
+
+  /** Geist Light, between Body LG and MD: the hero's description. */
+  lead: {
+    family: "sans",
+    fontSize: 18,
+    lineHeight: 22,
+    letterSpacing: 0,
+    fontWeight: 300,
   },
 
   bodyLg: {
@@ -87,14 +111,14 @@ export const brandTypeScale = {
     fontSize: 16,
     lineHeight: 22,
     letterSpacing: 0,
-    fontWeight: 400,
+    fontWeight: 350,
   },
   bodySm: {
     family: "sans",
     fontSize: 14,
     lineHeight: 18,
     letterSpacing: 0,
-    fontWeight: 400,
+    fontWeight: 350,
   },
 
   captionMd: {
@@ -124,7 +148,7 @@ export const brandTypeScale = {
 
 export type BrandTypeVariant = keyof typeof brandTypeScale;
 
-/** CSS for one step of the scale, with display weight picked by tone. */
+/** CSS for one step of the scale, its weight picked by tone. */
 export const brandTypeStyle = (
   variant: BrandTypeVariant,
   tone: BrandTone = "light",
@@ -135,6 +159,11 @@ export const brandTypeStyle = (
     fontSize: `${step.fontSize}px`,
     lineHeight: `${step.lineHeight}px`,
     letterSpacing: `${step.letterSpacing}px`,
-    fontWeight: step.fontWeight ?? displayWeight[tone],
+    fontWeight:
+      step.fontWeight === undefined
+        ? displayWeight[tone]
+        : tone === "dark" && step.darkWeight !== undefined
+          ? step.darkWeight
+          : sansWeight(step.fontWeight, tone),
   };
 };

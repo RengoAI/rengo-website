@@ -4,21 +4,16 @@ export const ease = {
   out: [0.16, 1, 0.3, 1],
   /** Symmetric, for loops and progress. */
   inOut: [0.65, 0, 0.35, 1],
-  /** Exits. */
-  in: [0.7, 0, 0.84, 0],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 
 export const duration = {
   fast: 0.2,
   base: 0.6,
   slow: 0.9,
-  ambient: 24,
 } as const;
 
 export const stagger = {
-  tight: 0.04,
   base: 0.08,
-  loose: 0.15,
 } as const;
 
 /**

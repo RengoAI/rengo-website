@@ -1,34 +1,51 @@
-import { Box, BoxProps, Stack, StackProps } from "@chakra-ui/react";
-import React, { forwardRef } from "react";
+import {
+  Box,
+  BoxProps,
+  Grid,
+  GridItem,
+  GridItemProps,
+  GridProps,
+  Stack,
+  StackProps,
+} from "@chakra-ui/react";
+import { forwardRef, useEffect, useState } from "react";
 import { brandColor, brandColorVars, brandSemantic } from "./colors";
 
 /**
  * Page, section and surface primitives for brand pages.
  *
- * Spacing is five tokens: the page `margin` (60px), a section's vertical
+ * Spacing is five tokens: the page `margin` (32px), a section's vertical
  * padding `sectionY` (120px), and three gaps (16/24/32px). The margin and
  * section padding step down below desktop (mobile, then tablet at 768px,
  * then desktop at 1024px, matching Chakra's `md` and `lg`): they are CSS
  * variables that `BrandPage` redefines at those widths, so anything inside a
  * `BrandPage` can use `brandSpace.*` and stay responsive. Gaps are fixed.
- * Past `BRAND_CONTENT_MAX` the margin grows instead of the content, so
- * content holds at that width and centres while backgrounds run edge to edge.
+ * From tablet up the margin holds at 32px at every width, so content runs to
+ * the same inset from the window's edge however wide it is.
+ *
+ * Layouts sit on a column grid inside the margin: 12 columns on desktop, 8
+ * on tablets and 4 on phones, always with a 20px gutter (`Grid12`,
+ * `GridCol`). In development, `?grid=1` or Shift+G draws it over the page.
  */
-
-/** Width the mockups are drawn at; content stops growing past it. */
-export const BRAND_CONTENT_MAX = "1440px";
 
 /** Viewport widths the insets change at (Chakra's `md` and `lg`). */
 export const brandBreakpoints = { tablet: "768px", desktop: "1024px" } as const;
 
 /** Desktop values; `margin` and `sectionY` are smaller below desktop. */
 export const brandSpaceValues = {
-  margin: { mobile: "16px", tablet: "32px", desktop: "60px" },
+  margin: { mobile: "16px", tablet: "32px", desktop: "32px" },
   sectionY: { mobile: "72px", tablet: "96px", desktop: "120px" },
   gap: { sm: "16px", md: "24px", lg: "32px" },
 } as const;
 
+/** The column grid: columns per breakpoint, and the gutter between them. */
+export const brandGridValues = {
+  columns: { mobile: 4, tablet: 8, desktop: 12 },
+  gutter: "20px",
+} as const;
+
 const { margin, sectionY, gap } = brandSpaceValues;
+const { columns } = brandGridValues;
 
 const layoutVars = {
   "--brand-margin": margin.mobile,
@@ -36,16 +53,17 @@ const layoutVars = {
   "--brand-gap-sm": gap.sm,
   "--brand-gap-md": gap.md,
   "--brand-gap-lg": gap.lg,
+  "--brand-grid-columns": columns.mobile,
+  "--brand-gutter": brandGridValues.gutter,
   [`@media screen and (min-width: ${brandBreakpoints.tablet})`]: {
     "--brand-margin": margin.tablet,
     "--brand-section-y": sectionY.tablet,
+    "--brand-grid-columns": columns.tablet,
   },
   [`@media screen and (min-width: ${brandBreakpoints.desktop})`]: {
     "--brand-margin": margin.desktop,
     "--brand-section-y": sectionY.desktop,
-  },
-  [`@media screen and (min-width: ${BRAND_CONTENT_MAX})`]: {
-    "--brand-margin": `calc((100vw - ${BRAND_CONTENT_MAX}) / 2 + ${margin.desktop})`,
+    "--brand-grid-columns": columns.desktop,
   },
 };
 
@@ -68,8 +86,137 @@ export const brandSpace = {
 } as const;
 
 /**
- * A page's root: sets the color tokens and the responsive spacing, and
- * paints the page ground (paper).
+ * Grid tokens, valid inside a `BrandPage`: the live column count (12, 8 or
+ * 4) and the gutter.
+ */
+export const brandGrid = {
+  columns: "var(--brand-grid-columns)",
+  gutter: "var(--brand-gutter)",
+} as const;
+
+/**
+ * The width of `span` columns and the gutters between them, in a box
+ * `within` wide: for something sized to the grid but laid out outside it,
+ * such as a card in a marquee.
+ */
+export const brandGridSpanWidth = (span: number, within: string) =>
+  `calc((${within} - (${brandGrid.columns} - 1) * ${brandGrid.gutter}) / ${brandGrid.columns} * ${span} + ${span - 1} * ${brandGrid.gutter})`;
+
+/**
+ * The column grid, as wide as its parent (inside a `Section`, the content
+ * area between the margins). Rows are a gutter apart unless `rowGap` says
+ * otherwise. Named for the desktop grid; it has 8 columns on tablets and 4
+ * on phones.
+ */
+export const Grid12 = forwardRef<HTMLDivElement, GridProps>((props, ref) => (
+  <Grid
+    ref={ref}
+    templateColumns={`repeat(${brandGrid.columns}, minmax(0, 1fr))`}
+    columnGap={brandGrid.gutter}
+    rowGap={brandGrid.gutter}
+    w="full"
+    {...props}
+  />
+));
+Grid12.displayName = "Grid12";
+
+type Breakpoint = "base" | "md" | "lg";
+type Responsive<T> = T | Partial<Record<Breakpoint, T>>;
+const BREAKPOINTS: Breakpoint[] = ["base", "md", "lg"];
+
+const at = <T,>(
+  v: Responsive<T> | undefined,
+  bp: Breakpoint,
+): T | undefined => {
+  if (v === undefined || typeof v !== "object" || v === null) return v as T;
+  // A breakpoint without its own value takes the nearest smaller one's.
+  for (let i = BREAKPOINTS.indexOf(bp); i >= 0; i--) {
+    const own = (v as Partial<Record<Breakpoint, T>>)[BREAKPOINTS[i]];
+    if (own !== undefined) return own;
+  }
+  return undefined;
+};
+
+type GridColProps = Omit<GridItemProps, "colSpan" | "colStart" | "colEnd"> & {
+  /** First column, from 1; omit to follow the previous cell. */
+  start?: Responsive<number>;
+  /** Columns spanned, or "full" for the whole row. Defaults to 1. */
+  span?: Responsive<number | "full">;
+};
+
+/** A cell of `Grid12`, placed by start column and span per breakpoint. */
+export const GridCol = forwardRef<HTMLDivElement, GridColProps>(
+  ({ start, span, ...props }, ref) => {
+    const gridColumn = Object.fromEntries(
+      BREAKPOINTS.map((bp) => {
+        const s = at(span, bp) ?? 1;
+        const st = at(start, bp);
+        return [bp, s === "full" ? "1 / -1" : `${st ?? "auto"} / span ${s}`];
+      }),
+    );
+    return <GridItem ref={ref} gridColumn={gridColumn} minW="0" {...props} />;
+  },
+);
+GridCol.displayName = "GridCol";
+
+const OVERLAY_FILL = `color-mix(in srgb, ${brandColor.blue.signal} 9%, transparent)`;
+const OVERLAY_EDGE = `color-mix(in srgb, ${brandColor.blue.signal} 45%, transparent)`;
+
+/**
+ * Development only: the column grid drawn over the page, to check alignment.
+ * On with `?grid=1`; Shift+G toggles it.
+ */
+const GridOverlay = () => {
+  const [on, setOn] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("grid") === "1",
+  );
+  useEffect(() => {
+    const toggle = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest(
+        "input, textarea, select, [contenteditable]",
+      );
+      if (e.shiftKey && e.key.toLowerCase() === "g" && !typing)
+        setOn((o) => !o);
+    };
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, []);
+  if (!on) return null;
+  return (
+    <Box
+      aria-hidden
+      data-grid-overlay
+      // Over the whole page, so a full-page capture shows it on every section.
+      position="absolute"
+      inset="0"
+      zIndex={1000}
+      pointerEvents="none"
+      px={MARGIN}
+    >
+      <Grid12 h="full">
+        {Array.from({ length: columns.desktop }, (_, i) => (
+          <Box
+            key={i}
+            bg={OVERLAY_FILL}
+            borderInlineWidth="1px"
+            borderColor={OVERLAY_EDGE}
+            display={{
+              base: i < columns.mobile ? "block" : "none",
+              md: i < columns.tablet ? "block" : "none",
+              lg: "block",
+            }}
+          />
+        ))}
+      </Grid12>
+    </Box>
+  );
+};
+
+/**
+ * A page's root: sets the color tokens, the responsive spacing and the grid,
+ * and paints the page ground (paper).
  */
 export const BrandPage = ({ children, ...props }: BoxProps) => (
   <Box
@@ -78,9 +225,11 @@ export const BrandPage = ({ children, ...props }: BoxProps) => (
     bg={brandColor.neutral.paper}
     minH="100vh"
     overflowX="clip"
+    position="relative"
     {...props}
   >
     {children}
+    {import.meta.env.DEV && <GridOverlay />}
   </Box>
 );
 
@@ -179,5 +328,4 @@ export const Surface = forwardRef<HTMLDivElement, SurfaceProps>(
 );
 Surface.displayName = "Surface";
 
-export type { SectionProps, SurfaceProps };
-export type BrandPageProps = React.ComponentProps<typeof BrandPage>;
+export type { GridColProps, SectionProps, SurfaceProps };

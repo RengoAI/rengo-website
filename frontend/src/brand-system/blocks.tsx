@@ -1,7 +1,7 @@
 import { chakra, Flex, Stack, StackProps } from "@chakra-ui/react";
 import React from "react";
 import { BrandText } from "./brand-text";
-import { brandColor as c } from "./colors";
+import { brandColor as c, brandSemantic } from "./colors";
 import { Surface } from "./layout";
 import { BrandTone, BrandTypeVariant, brandFonts } from "./typography";
 
@@ -87,7 +87,7 @@ export const Quote = ({ quote, name, role, avatar, ...props }: QuoteProps) => (
       fontSize="24px"
       lineHeight="1.2"
       letterSpacing="-0.48px"
-      color={c.blue.ink}
+      color={brandSemantic["primary-text"]}
     >
       {quote}
     </P>
@@ -104,11 +104,15 @@ export const Quote = ({ quote, name, role, avatar, ...props }: QuoteProps) => (
           fontWeight={500}
           fontSize="16px"
           lineHeight="22px"
-          color={c.blue.ink}
+          color={brandSemantic["primary-text"]}
         >
           {name}
         </P>
-        <P fontSize="14px" lineHeight="1.5" color={c.neutral.slate}>
+        <P
+          fontSize="14px"
+          lineHeight="1.5"
+          color={brandSemantic["secondary-text"]}
+        >
           {role}
         </P>
       </Stack>

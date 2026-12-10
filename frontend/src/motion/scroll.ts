@@ -41,3 +41,37 @@ export const useParallax = <T extends HTMLElement>(
   );
   return { ref, y };
 };
+
+/**
+ * Fades an element out, rising a little, as `ref`'s element (e.g. a hero)
+ * scrolls up out of view, and back in as it returns: tied to the scroll
+ * position, so it reverses on its own. Spread the values onto a motion
+ * component's `style`. Fully shown when motion is reduced.
+ */
+export const useScrollFade = <T extends HTMLElement>(
+  distance = 40,
+  /** Fraction of `ref`'s height scrolled by which it has fully faded. */
+  by = 0.6,
+): {
+  ref: RefObject<T>;
+  opacity: MotionValue<number>;
+  y: MotionValue<number>;
+} => {
+  const enabled = useMotionEnabled();
+  const ref = useRef<T>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, by],
+    enabled ? [1, 0] : [1, 1],
+  );
+  const y = useTransform(
+    scrollYProgress,
+    [0, by],
+    enabled ? [0, -distance] : [0, 0],
+  );
+  return { ref, opacity, y };
+};

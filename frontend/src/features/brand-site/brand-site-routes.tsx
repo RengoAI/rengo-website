@@ -15,11 +15,11 @@ export const brandSiteRoutes: RouteObject[] = [
   {
     id: "brandSitePlatform",
     path: "platform",
-    handle: { pageTitle: "Brand site · Platform" },
+    handle: { pageTitle: "Brand site · Data intelligence platform" },
     lazy: async () => {
-      const { PlatformPage } =
-        await import("@/features/brand-site/platform-page");
-      return { Component: PlatformPage };
+      const { PlatformVersionCPage } =
+        await import("@/features/brand-site/platform-version-c");
+      return { Component: PlatformVersionCPage };
     },
   },
   {
@@ -27,9 +27,39 @@ export const brandSiteRoutes: RouteObject[] = [
     path: "value-creation",
     handle: { pageTitle: "Brand site · Value creation" },
     lazy: async () => {
-      const { ValueCreationPage } =
-        await import("@/features/brand-site/value-creation-page");
-      return { Component: ValueCreationPage };
+      const { ValueCreationVersionCPage } =
+        await import("@/features/brand-site/value-creation-version-c");
+      return { Component: ValueCreationVersionCPage };
+    },
+  },
+  {
+    id: "brandSitePortfolioManagement",
+    path: "portfolio-management",
+    handle: { pageTitle: "Brand site · Portfolio management" },
+    lazy: async () => {
+      const { PortfolioManagementPage } =
+        await import("@/features/brand-site/solution-pages");
+      return { Component: PortfolioManagementPage };
+    },
+  },
+  {
+    id: "brandSiteInvestorRelations",
+    path: "investor-relations",
+    handle: { pageTitle: "Brand site · Investor relations" },
+    lazy: async () => {
+      const { InvestorRelationsPage } =
+        await import("@/features/brand-site/solution-pages");
+      return { Component: InvestorRelationsPage };
+    },
+  },
+  {
+    id: "brandSiteLegalCompliance",
+    path: "legal-compliance",
+    handle: { pageTitle: "Brand site · Legal & compliance" },
+    lazy: async () => {
+      const { LegalCompliancePage } =
+        await import("@/features/brand-site/solution-pages");
+      return { Component: LegalCompliancePage };
     },
   },
   // The pages' first addresses, kept working for links already shared.

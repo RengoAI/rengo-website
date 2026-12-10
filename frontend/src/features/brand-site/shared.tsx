@@ -6,7 +6,13 @@ import {
   brandSemantic,
   brandShadow,
   brandSpace,
+  BrandTone,
+  brandTypeStyle,
+  Grid12,
+  GridCol,
+  sansWeight,
 } from "@/brand-system";
+import { RevealBlock } from "@/features/brand-site/reveal-box";
 import { Box, BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -32,9 +38,10 @@ export const canon = (fontWeight: number): Face => ({
   fontFamily: brandFonts.display,
   fontWeight,
 });
-export const geist = (fontWeight = 400): Face => ({
+/** Geist at a weight; on a dark tone it is 350 (`sansWeight`). */
+export const geist = (fontWeight = 400, tone: BrandTone = "light"): Face => ({
   fontFamily: brandFonts.sans,
-  fontWeight,
+  fontWeight: sansWeight(fontWeight, tone),
 });
 
 /** An SVG from a mockup at its own size, placed as the mockup places it. */
@@ -70,21 +77,93 @@ const useReachedNav = (ref: React.RefObject<HTMLElement | null>) => {
   return reached;
 };
 
-/** Space the fixed nav takes over a hero, so the hero lays out below it. */
-export const NavSpacer = () => <Box h={`${NAV_HEIGHT}px`} flexShrink={0} />;
+/**
+ * A subpage hero's opening: space for the fixed nav, then the title and its
+ * lede, which fade in on load. `titleSpacing` is the title's letter spacing;
+ * `ledeW` the lede's width.
+ */
+/** Display 1 from tablets up, Display 3 on phones. */
+const D1 = brandTypeStyle("d1");
+const D3 = brandTypeStyle("d3");
+const display1Title = {
+  fontFamily: D1.fontFamily,
+  fontWeight: D1.fontWeight,
+  fontSize: { base: D3.fontSize, md: D1.fontSize },
+  lineHeight: { base: D3.lineHeight, md: D1.lineHeight },
+  letterSpacing: { base: D3.letterSpacing, md: D1.letterSpacing },
+};
+
+export const HeroIntro = ({
+  title,
+  titleSpacing,
+  lede,
+  ledeW,
+  display1,
+}: {
+  title: string;
+  titleSpacing: string;
+  lede: string;
+  ledeW: string;
+  /** Sets the title in Display 1, as the page's `<h1>`. */
+  display1?: boolean;
+}) => (
+  <>
+    <Box h={`${NAV_HEIGHT}px`} flexShrink={0} />
+    <Stack
+      gap={brandSpace.gap.sm}
+      w="full"
+      pt={{ base: "72px", lg: "136px" }}
+      pb={{ base: "48px", lg: "96px" }}
+      px={brandSpace.margin}
+    >
+      <RevealBlock immediate>
+        {display1 ? (
+          <Text as="h1" {...display1Title} color={c.blue.void}>
+            {title}
+          </Text>
+        ) : (
+          <Text
+            {...canon(500)}
+            // Display 2's size, one step up from Display 3; Display 3 on
+            // phones, so a long title holds to two lines.
+            fontSize={{ base: "36px", md: "44px" }}
+            lineHeight={{ base: "40px", md: "48px" }}
+            letterSpacing={titleSpacing}
+            color={c.blue.void}
+          >
+            {title}
+          </Text>
+        )}
+      </RevealBlock>
+      <RevealBlock immediate delay={0.3} w={ledeW} maxW="full">
+        <Text
+          {...geist(300)}
+          fontSize="16px"
+          lineHeight="24px"
+          color={c.blue.void}
+        >
+          {lede}
+        </Text>
+      </RevealBlock>
+    </Stack>
+  </>
+);
 
 /** Where the site's pages live; an entry with no page has no target. */
-const SITE = {
+export const SITE = {
   home: rootRoute({}).brandSite({}).$,
   platform: rootRoute({}).brandSitePlatform({}).$,
   valueCreation: rootRoute({}).brandSiteValueCreation({}).$,
+  portfolioManagement: rootRoute({}).brandSitePortfolioManagement({}).$,
+  investorRelations: rootRoute({}).brandSiteInvestorRelations({}).$,
+  legalCompliance: rootRoute({}).brandSiteLegalCompliance({}).$,
   blog: rootRoute({}).blog({}).$,
   careers: rootRoute({}).careers({}).$,
   privacy: rootRoute({}).legal({}).privacyPolicy({}).$,
   terms: rootRoute({}).legal({}).termsOfService({}).$,
 };
 
-const RouterLink = chakra(Link);
+export const RouterLink = chakra(Link);
 const Svg = chakra("svg");
 const TriggerButton = chakra("button");
 
@@ -133,9 +212,9 @@ const SiteLink = ({ to, onNavigate, children, ...props }: SiteLinkProps) =>
 
 const SOLUTIONS: { label: string; to?: string }[] = [
   { label: "Value Creation", to: SITE.valueCreation },
-  { label: "Legal & Compliance" },
-  { label: "Portfolio Management" },
-  { label: "Investor Relations" },
+  { label: "Legal & Compliance", to: SITE.legalCompliance },
+  { label: "Portfolio Management", to: SITE.portfolioManagement },
+  { label: "Investor Relations", to: SITE.investorRelations },
 ];
 
 const Chevron = ({ open }: { open: boolean }) => (
@@ -164,7 +243,11 @@ const Chevron = ({ open }: { open: boolean }) => (
 const SolutionsMenu = ({
   textProps,
 }: {
-  textProps: Face & { fontSize: string; lineHeight: string };
+  textProps: Face & {
+    fontSize: string;
+    lineHeight: string;
+    transition?: string;
+  };
 }) => {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -369,7 +452,14 @@ export const SiteNav = ({
     };
   }, [open]);
 
-  const link = { ...geist(), fontSize: "15px", lineHeight: "20px" };
+  // Paper links over a dark hero are Geist 350, void ones 400.
+  const tone: BrandTone = dark ? "light" : "dark";
+  const link = {
+    ...geist(400, tone),
+    fontSize: "15px",
+    lineHeight: "20px",
+    transition: "font-weight 200ms ease",
+  };
   return (
     <Box
       position="fixed"
@@ -518,6 +608,9 @@ export const CapabilityRow = ({
   </Stack>
 );
 
+/** Every piece of the footer is set Light. */
+const FOOTER_WEIGHT = 300;
+
 const FOOTER_LINKS: {
   heading: string;
   links: { label: string; to?: string }[];
@@ -525,10 +618,18 @@ const FOOTER_LINKS: {
   {
     heading: "About us",
     links: [
-      { label: "Home", to: SITE.home },
       { label: "Data intelligence platform", to: SITE.platform },
       { label: "Applied AI services" },
       { label: "Blog", to: SITE.blog },
+    ],
+  },
+  {
+    heading: "Solutions",
+    links: [
+      { label: "Portfolio Management", to: SITE.portfolioManagement },
+      { label: "Value Creation", to: SITE.valueCreation },
+      { label: "Investor Relations", to: SITE.investorRelations },
+      { label: "Legal & Compliance", to: SITE.legalCompliance },
     ],
   },
   {
@@ -540,21 +641,12 @@ const FOOTER_LINKS: {
       { label: "Terms & Conditions", to: SITE.terms },
     ],
   },
-  {
-    heading: "Solutions",
-    links: [
-      { label: "Portfolio Management" },
-      { label: "Value Creation", to: SITE.valueCreation },
-      { label: "Investor Relations" },
-      { label: "Legal & Compliance" },
-    ],
-  },
 ];
 
 const Copyright = (props: BoxProps) => (
   <Box {...props}>
     <Text
-      {...geist()}
+      {...geist(FOOTER_WEIGHT, "dark")}
       fontSize="10px"
       lineHeight="1.5"
       color={c.neutral.graphite}
@@ -565,92 +657,97 @@ const Copyright = (props: BoxProps) => (
 );
 
 /**
- * The site footer. From `lg` up it is the mockup's 400px band, brand block
- * left and three link columns right; below `lg` they stack, the columns side
- * by side from `md` and one above another below it, and the copyright moves
- * to the end.
+ * The site footer, on the brand grid. From `lg` up it is the mockup's 400px
+ * band: the brand block on columns 1–3 and the three link columns on 4–6,
+ * 7–9 and 10–12, each with its divider on its first column's edge. On
+ * tablets the brand block spans all 8 columns and the link columns 4 each
+ * (two to a row); on phones everything spans the 4. Below `lg` the
+ * copyright moves to the end.
  */
 export const SiteFooter = () => (
-  <Flex
+  <Box
     bg={c.neutral.noir}
     h={{ base: "auto", lg: "400px" }}
     px={brandSpace.margin}
     py="40px"
-    gap={{ base: "48px", lg: "0" }}
-    direction={{ base: "column", lg: "row" }}
-    justify="space-between"
     overflow="hidden"
   >
-    <Stack h={{ lg: "full" }} justify="space-between" align="flex-start">
-      <Stack gap="32px" align="flex-start">
-        <Stack gap="12px">
-          <SiteLink
-            to={SITE.home}
-            aria-label="Rengo home"
-            {...canon(300)}
-            fontSize="32px"
-            lineHeight="1"
-            letterSpacing="-0.64px"
-            color={c.neutral.paper}
-          >
-            rengo
-          </SiteLink>
-          <Text
-            {...geist()}
-            fontSize="12px"
-            lineHeight="1.25"
-            color={c.neutral.slate}
-            w="163px"
-          >
-            Data intelligence platform and applied AI services
-          </Text>
-        </Stack>
-        <Button variant="secondary" size="sm">
-          {"Book a call -->"}
-        </Button>
-      </Stack>
-      <Box h="21px" w="55px" display={{ base: "none", lg: "block" }} />
-      <Copyright display={{ base: "none", lg: "block" }} />
-    </Stack>
-    <Flex
-      gap={{ base: "32px", md: "20px" }}
-      h={{ lg: "full" }}
-      direction={{ base: "column", md: "row" }}
+    <Grid12
+      h="full"
+      rowGap={{ base: "48px", md: "32px", lg: "0" }}
+      alignItems="stretch"
     >
-      {FOOTER_LINKS.map(({ heading, links }) => (
-        <Stack
-          key={heading}
-          w={{ base: "full", lg: "267px" }}
-          flex={{ md: "1 0 0", lg: "none" }}
-          h={{ lg: "full" }}
-          gap={{ base: "24px", lg: "0" }}
-          justify="space-between"
-          px="12px"
-          pb="8px"
-          borderLeftWidth="1px"
-          borderColor={c.night[750]}
-        >
-          <Stack gap="20px" {...geist()} lineHeight="1.5">
-            <Text fontSize="10px" color={c.gray[600]}>
-              {heading}
-            </Text>
-            <Stack gap="8px" fontSize="14px" color={c.neutral.paper}>
-              {links.map(({ label, to }) => (
-                <SiteLink
-                  key={label}
-                  to={to}
-                  whiteSpace="nowrap"
-                  _hover={to ? { opacity: 0.75 } : undefined}
-                >
-                  {label}
-                </SiteLink>
-              ))}
+      <GridCol span={{ base: "full", lg: 3 }}>
+        <Stack h={{ lg: "full" }} justify="space-between" align="flex-start">
+          <Stack gap="32px" align="flex-start">
+            <Stack gap="12px">
+              <SiteLink
+                to={SITE.home}
+                aria-label="Rengo home"
+                {...canon(300)}
+                fontSize="32px"
+                lineHeight="1"
+                letterSpacing="-0.64px"
+                color={c.neutral.paper}
+              >
+                rengo
+              </SiteLink>
+              <Text
+                {...geist(FOOTER_WEIGHT, "dark")}
+                fontSize="12px"
+                lineHeight="1.25"
+                color={c.neutral.slate}
+                w="163px"
+              >
+                Data intelligence platform and applied AI services
+              </Text>
             </Stack>
+            <Button variant="secondary" size="sm" fontWeight={FOOTER_WEIGHT}>
+              {"Book a call -->"}
+            </Button>
           </Stack>
-          <Box boxSize="4px" bg={c.night[750]} />
+          <Copyright display={{ base: "none", lg: "block" }} />
         </Stack>
+      </GridCol>
+      {FOOTER_LINKS.map(({ heading, links }) => (
+        <GridCol key={heading} span={{ base: "full", md: 4, lg: 3 }}>
+          <Stack
+            h={{ lg: "full" }}
+            gap={{ base: "24px", lg: "0" }}
+            justify="space-between"
+            px="12px"
+            pb="8px"
+            borderLeftWidth="1px"
+            borderColor={c.night[750]}
+          >
+            <Stack
+              gap="20px"
+              {...geist(FOOTER_WEIGHT, "dark")}
+              lineHeight="1.5"
+            >
+              <Text fontSize="10px" color={c.gray[600]}>
+                {heading}
+              </Text>
+              <Stack gap="8px" fontSize="14px" color={c.neutral.paper}>
+                {links.map(({ label, to }) => (
+                  <SiteLink
+                    key={label}
+                    to={to}
+                    whiteSpace="nowrap"
+                    _hover={to ? { opacity: 0.75 } : undefined}
+                  >
+                    {label}
+                  </SiteLink>
+                ))}
+              </Stack>
+            </Stack>
+            <Box boxSize="4px" bg={c.night[750]} />
+          </Stack>
+        </GridCol>
       ))}
-    </Flex>
-    <Copyright display={{ base: "block", lg: "none" }} />
-  </Flex>
+      <GridCol span="full" display={{ base: "block", lg: "none" }}>
+        <Copyright />
+      </GridCol>
+    </Grid12>
+  </Box>
 );

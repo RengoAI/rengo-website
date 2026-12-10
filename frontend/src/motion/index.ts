@@ -1,7 +1,8 @@
 export { AmbientField } from "@/motion/ambient-field";
+export { CharReveal } from "@/motion/char-reveal";
 export { HoverLift, Magnetic, UnderlineLink } from "@/motion/interactions";
 export { Reveal, RevealGroup, RevealItem, RevealText } from "@/motion/reveal";
-export { usePageProgress, useParallax } from "@/motion/scroll";
+export { usePageProgress, useParallax, useScrollFade } from "@/motion/scroll";
 export {
   duration,
   ease,

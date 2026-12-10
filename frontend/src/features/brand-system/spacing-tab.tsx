@@ -1,8 +1,11 @@
 import {
   brandColor,
+  brandGridValues,
   brandSpace,
   brandSpaceValues,
   BrandText,
+  Grid12,
+  GridCol,
 } from "@/brand-system";
 import { Box, Flex, Grid, Stack } from "@chakra-ui/react";
 import { INK, MUTED, Row, RULE, TabIntro } from "./showcase-kit";
@@ -80,14 +83,69 @@ const SectionDiagram = () => (
   </Box>
 );
 
+/** The live grid: one tinted cell per column, then sample spans on it. */
+const GridDemo = () => {
+  const { columns, gutter } = brandGridValues;
+  const cell = (label: string) => (
+    <Box h="40px" bg={FILL} borderInlineWidth="1px" borderColor={EDGE} px="4px">
+      <BrandText variant="captionSm" color={INK}>
+        {label}
+      </BrandText>
+    </Box>
+  );
+  return (
+    <Stack gap={brandSpace.gap.sm}>
+      <Grid12 rowGap="8px">
+        {Array.from({ length: columns.desktop }, (_, i) => (
+          <GridCol
+            key={i}
+            display={{
+              base: i < columns.mobile ? "block" : "none",
+              md: i < columns.tablet ? "block" : "none",
+              lg: "block",
+            }}
+          >
+            {cell(String(i + 1))}
+          </GridCol>
+        ))}
+        <GridCol span={{ base: "full", md: 4, lg: 3 }}>
+          {cell("3 / 4 / 4")}
+        </GridCol>
+        <GridCol span={{ base: "full", md: 4, lg: 3 }}>
+          {cell("3 / 4 / 4")}
+        </GridCol>
+        <GridCol span={{ base: "full", md: 8, lg: 6 }}>
+          {cell("6 / 8 / 4")}
+        </GridCol>
+        <GridCol start={{ base: 1, lg: 3 }} span={{ base: "full", lg: 8 }}>
+          {cell("start 3, span 8 / full / full")}
+        </GridCol>
+      </Grid12>
+      <Grid templateColumns="auto 1fr" columnGap="12px" rowGap="2px">
+        {(["desktop", "tablet", "mobile"] as const).map((bp) => (
+          <Box key={bp} display="contents">
+            <BrandText variant="captionSm" color={MUTED}>
+              {bp}
+            </BrandText>
+            <BrandText variant="captionSm" color={INK}>
+              {columns[bp]} columns · {gutter} gutter
+            </BrandText>
+          </Box>
+        ))}
+      </Grid>
+    </Stack>
+  );
+};
+
 export const SpacingTab = () => {
   const { margin, sectionY, gap } = brandSpaceValues;
   return (
     <Stack gap={brandSpace.gap.lg}>
       <TabIntro title="Spacing">
-        Five tokens. margin and sectionY step down below desktop (tablet from
-        768px, desktop from 1024px); the gaps are fixed. Bars show this
-        viewport&apos;s value. Section applies margin and sectionY by default.
+        Five tokens and a grid. margin and sectionY step down below desktop
+        (tablet from 768px, desktop from 1024px); the gaps are fixed. Bars show
+        this viewport&apos;s value. Section applies margin and sectionY by
+        default. Layouts sit on the column grid inside the margin.
       </TabIntro>
       <Row title="margin" notes={["brandSpace.margin", "Page left and right"]}>
         <Stack gap={brandSpace.gap.sm}>
@@ -114,6 +172,16 @@ export const SpacingTab = () => {
             />
           ))}
         </Stack>
+      </Row>
+      <Row
+        title="Grid"
+        notes={[
+          "Grid12 · GridCol start / span",
+          "brandGrid.columns · brandGrid.gutter",
+          "In development: ?grid=1 or Shift+G overlays it",
+        ]}
+      >
+        <GridDemo />
       </Row>
       <Row title="In a section" notes={["How the tokens combine"]}>
         <SectionDiagram />
