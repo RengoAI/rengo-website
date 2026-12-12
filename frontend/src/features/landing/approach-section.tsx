@@ -48,14 +48,8 @@ export const ApproachSection = () => {
   };
 
   return (
-    <Section
-      id="how-we-work"
-      data-nav-dark=""
-      rhythm="compact"
-      bg={INK_BG}
-      bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.45) 65%, transparent)"
-    >
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+    <Section id="how-we-work" bg="site.bg.surface" rhythm="tight">
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
         A partner from strategy to deployment
       </Text>
       <Box

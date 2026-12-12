@@ -64,8 +64,8 @@ export const PlatformPage = () => (
         </Box>
       </Section>
       <FoundationSection />
-      <ApproachSection />
       <SecuritySection />
+      <ApproachSection />
       <BookingBand />
     </Box>
     <SiteFooter />

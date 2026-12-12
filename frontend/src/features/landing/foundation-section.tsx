@@ -27,18 +27,38 @@ const FOUNDATION_LAYERS = [
 ] as const;
 
 export const FoundationSection = () => (
-  <Section bg="site.bg.surface">
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+  <Section
+    bg="site.bg.surface"
+    px={0}
+    pb={{ base: "gutterY", md: "50px", lg: "60px" }}
+  >
+    <Text
+      as="h2"
+      {...SECTION_TITLE}
+      px="gutter"
+      maxW="full"
+      color="site.fg.strong"
+    >
       The operating layer for enterprise AI
     </Text>
     <chakra.ul
       display="grid"
       listStyleType="none"
-      mt="gutterY"
-      gap={{ base: "72px", md: "80px", lg: "gutterY" }}
+      mt={{ base: "gutterY", md: "50px", lg: "60px" }}
+      gap={{ base: "72px", md: 0 }}
     >
       {FOUNDATION_LAYERS.map(({ title, description }, i) => (
-        <Grid as="li" key={title} alignItems="start" rowGap="20px">
+        <Grid
+          as="li"
+          key={title}
+          alignItems="start"
+          rowGap="20px"
+          px="gutter"
+          py={{ md: "50px", lg: "60px" }}
+          transition="background-color 200ms ease"
+          _motionReduce={{ transition: "none" }}
+          _hover={{ bg: "blackAlpha.50" }}
+        >
           <GridCol span={{ base: 16, md: 6, lg: 7 }}>
             <Text
               as="h3"
