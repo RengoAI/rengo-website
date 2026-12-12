@@ -23,6 +23,7 @@ export type OpenRole = {
   /** The team within the group, "Applied AI": what the careers list and the
    * role page's byline show, under the group's own name. */
   team: string;
+  image: string;
   location: string;
   group: StaffGroup;
   employmentType: string;
@@ -68,12 +69,15 @@ const benefits = (salaryRange: string): JobSection => ({
   ],
 });
 
+export const TEAM_STATEMENT =
+  "A typical engineer here owns a product surface area that would normally be covered by an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.";
+
 const HOW_RENGO_IS_DIFFERENT: JobSection = {
   heading: "How Rengo is different",
   blocks: [
     {
       type: "paragraph",
-      text: "A typical engineer here owns a product surface area that would normally be covered by an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.",
+      text: TEAM_STATEMENT,
     },
     {
       type: "paragraph",
@@ -88,6 +92,7 @@ const ENGINEERING_SALARY_RANGE = "$165,000 - $290,000";
 const engineeringRole = ({
   id,
   team,
+  image,
   summary,
   roleFocus,
   whatYoullDo,
@@ -95,6 +100,7 @@ const engineeringRole = ({
 }: {
   id: string;
   team: string;
+  image: string;
   summary: string;
   roleFocus: string;
   whatYoullDo: string[];
@@ -103,6 +109,7 @@ const engineeringRole = ({
   id,
   title: `Member of Technical Staff, ${team}`,
   team,
+  image,
   location: "New York",
   group: "Technical Staff",
   employmentType: "Full-time",
@@ -139,6 +146,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-data-infrastructure",
     team: "Data Infrastructure",
+    image: "/img/rebrand/use-case-portfolio-management.webp",
     summary:
       "Build the governed data foundation that turns fragmented knowledge into a source of truth applications and agents can run on.",
     roleFocus:
@@ -155,6 +163,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-applied-ai",
     team: "Applied AI",
+    image: "/img/rebrand/use-case-legal-compliance.webp",
     summary:
       "Build the applications and agents that turn proprietary knowledge into operating leverage.",
     roleFocus:

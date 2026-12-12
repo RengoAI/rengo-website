@@ -1,14 +1,11 @@
 import { rootRoute } from "@/app/app-routes";
 import {
-  ArticleBody,
-  ArticleFlow,
-  ArticleHeader,
   ArticleHeading,
   ArticleList,
   ArticleParagraph,
 } from "@/components/site/article";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteNav } from "@/components/site/site-nav";
+import { Editorial } from "@/components/site/editorial";
+
 import { SolidCta } from "@/components/site/solid-cta";
 import {
   getOpenRoleById,
@@ -17,7 +14,7 @@ import {
   type JobContentBlock,
 } from "@/features/careers/open-roles";
 import { useRequiredStringParams } from "@/shared/hooks/use-required-string-params";
-import { Box } from "@chakra-ui/react";
+
 import React from "react";
 import { Navigate } from "react-router";
 
@@ -28,12 +25,6 @@ const JobBlock: React.FC<{ block: JobContentBlock }> = ({ block }) =>
     <ArticleList items={block.items} />
   );
 
-/**
- * One open role, in the site's long-read layout like a blog post: the
- * header on the colour wash (back to careers, the title - "Member of
- * Technical Staff" - and the team and location as its properties), then the sections in
- * one reading column, ending on the apply button.
- */
 export const JobListingPage: React.FC = () => {
   const { roleId } = useRequiredStringParams();
   const role = getOpenRoleById(roleId);
@@ -54,47 +45,25 @@ export const JobListingPage: React.FC = () => {
   }
 
   return (
-    <Box bg="site.bg.page">
-      <SiteNav edge />
-
-      <Box as="main" id="main">
-        <Box as="article">
-          <ArticleHeader
-            // Twin pools of slate-light framing the title.
-            light="bandTwin"
-            back={{ to: rootRoute({}).careers({}).$, label: "Careers" }}
-            title={`Member of ${role.group}`}
-            properties={[role.team, role.location]}
-          />
-
-          <ArticleBody
-            contents={role.sections.map((section) => section.heading)}
-          >
-            <ArticleFlow>
-              {role.sections.map((section, s) => (
-                <React.Fragment key={section.heading}>
-                  {/* The first heading sits at the top of the column. */}
-                  <Box mt={s === 0 ? "-28px" : 0}>
-                    <ArticleHeading text={section.heading} />
-                  </Box>
-                  {section.blocks.map((block, i) => (
-                    <JobBlock key={`${section.heading}-${i}`} block={block} />
-                  ))}
-                </React.Fragment>
-              ))}
-            </ArticleFlow>
-
-            {/* The site's one button, as in the hero. */}
-            <Box mt={{ base: "40px", md: "48px" }}>
-              <SolidCta href={roleMailto(role.title)}>
-                Apply for this job
-              </SolidCta>
-            </Box>
-          </ArticleBody>
-        </Box>
-      </Box>
-
-      <SiteFooter />
-    </Box>
+    <Editorial
+      title={role.title}
+      description={role.summary}
+      image={role.image}
+      meta={[role.location, role.employmentType]}
+      back={{
+        to: rootRoute({}).careers({}).$ + "#open-roles",
+        label: "Open roles",
+      }}
+    >
+      {role.sections.map((section) => (
+        <React.Fragment key={section.heading}>
+          <ArticleHeading text={section.heading} />
+          {section.blocks.map((block, i) => (
+            <JobBlock key={i} block={block} />
+          ))}
+        </React.Fragment>
+      ))}
+      <SolidCta href={roleMailto(role.title)}>Apply for this job</SolidCta>
+    </Editorial>
   );
 };

@@ -1,0 +1,295 @@
+.careers {
+  --inset: 24px;
+  --section-space: 80px;
+  --heading: 34px;
+  --role-size: 24px;
+  color: var(--rengo-colors-site-fg-strong);
+}
+.careers h2 {
+  font-size: var(--heading);
+}
+.careers-intro {
+  padding: 68px var(--inset) 0;
+  display: grid;
+  gap: 10px;
+  align-items: start;
+}
+.careers-intro h1 {
+  font-size: 38px;
+  line-height: 1.2;
+}
+.careers-intro p {
+  line-height: 24px;
+  letter-spacing: -0.02em;
+}
+.careers-intro img {
+  margin-top: 54px;
+  width: 100%;
+  aspect-ratio: 342 / 400;
+  object-fit: cover;
+  grid-column: 1/-1;
+}
+.careers-statement {
+  display: grid;
+  place-items: center;
+  min-height: 150svh;
+  padding: 100px 7%;
+}
+.careers-statement p {
+  font-size: 28px;
+  max-width: 1053px;
+  text-wrap: pretty;
+}
+@keyframes reveal-word {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .careers-statement p {
+      view-timeline-name: --statement;
+    }
+    .careers-statement span {
+      animation: reveal-word linear both;
+      animation-timeline: --statement;
+    }
+  }
+}
+.careers-team canvas {
+  width: min(1100px, 100vw);
+  aspect-ratio: 1;
+  max-width: none;
+  mix-blend-mode: screen;
+}
+.careers-team h2 {
+  max-width: 320px;
+  text-wrap: balance;
+}
+.careers-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: white;
+  padding: var(--section-space) var(--inset);
+  gap: 16px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.careers-team p {
+  color: rgba(255, 255, 255, 0.8);
+}
+.careers-team > a {
+  margin: 24px 0 0;
+}
+.careers-roles {
+  padding-block: var(--section-space);
+}
+.careers-roles > h2 {
+  margin: 0 var(--inset) 65px;
+  line-height: 1.23;
+}
+.careers-roles ul {
+  list-style: none;
+}
+.careers-role {
+  display: grid;
+  align-items: start;
+  padding: 24px var(--inset) 65px;
+  text-decoration: none;
+  color: inherit;
+}
+.careers-role h3 {
+  font-size: var(--role-size);
+  position: relative;
+}
+.careers-role p,
+.careers-contact div {
+  margin-top: 24px;
+  color: var(--rengo-colors-site-fg-muted);
+  font-size: 17px;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+.careers-role img {
+  margin-top: 42px;
+  width: 100%;
+  aspect-ratio: 1.585;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.careers-contact {
+  margin-inline: var(--inset);
+  padding-block: 36px;
+  border-top: 1px solid rgba(21, 23, 24, 0.1);
+}
+.careers-contact div {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.careers-contact a:hover {
+  text-decoration: underline;
+}
+.careers-close {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  color: white;
+  text-align: center;
+  padding-inline: var(--inset);
+  background: #1b2639;
+}
+.careers-close::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background: url("/img/rebrand/use-case-investor-relations.webp") center/cover;
+  filter: blur(24px) grayscale(0.7);
+  transform: scaleX(4);
+  opacity: 0.32;
+}
+.careers-close h2 {
+  max-width: 660px;
+  text-wrap: balance;
+}
+@media (min-width: 810px) {
+  .careers {
+    --inset: 40px;
+    --heading: 42px;
+    --role-size: 22px;
+    --section-space: 100px;
+  }
+  .careers-intro h1 {
+    font-size: 48px;
+    line-height: 1.05;
+  }
+  .careers-intro p {
+    max-width: 500px;
+  }
+  .careers-intro img {
+    aspect-ratio: 0.9125;
+  }
+  .careers-statement {
+    padding-inline: 6%;
+    min-height: calc(100svh + 90px);
+  }
+  .careers-statement p {
+    font-size: 42px;
+    max-width: 1128px;
+  }
+  .careers-roles > h2 {
+    margin-bottom: 89px;
+  }
+}
+@media (min-width: 1200px) {
+  .careers-intro h1 {
+    font-size: 64px;
+  }
+  .careers-roles > h2 {
+    font-size: 48px;
+    line-height: 1.1;
+  }
+}
+/* Wide screens have a fixed image and summary. The title takes the remaining space. */
+@media (min-width: 1440px) {
+  .careers {
+    --inset: max(60px, (100% - 1680px) / 2);
+    --heading: 40px;
+    --role-size: 28px;
+    --section-space: 120px;
+  }
+  .careers-intro {
+    grid-template-columns: 1fr 500px;
+    padding-top: 108px;
+  }
+  .careers-intro img {
+    aspect-ratio: auto;
+    height: 800px;
+    margin-top: 50px;
+  }
+  .careers-statement p {
+    font-size: 62px;
+    max-width: 1053px;
+  }
+  .careers-roles > h2 {
+    font-size: 40px;
+    line-height: 1.225;
+    margin-bottom: 65px;
+  }
+  .careers-role {
+    grid-template-columns: minmax(0, 1fr) 310px 74px 318px;
+    padding: 60px var(--inset) 61px;
+    padding-right: min(var(--inset), calc(100% - var(--inset) - 1330px));
+  }
+  .careers-role h3 {
+    margin-top: 8px;
+    max-width: 628px;
+  }
+  .careers-role p,
+  .careers-contact div {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .careers-role p {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .careers-role img {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    height: 196px;
+  }
+  .careers-contact {
+    display: grid;
+    grid-template-columns: 1fr 318px;
+    align-items: center;
+    padding-block: 60px;
+  }
+}
+@media (hover: hover) {
+  .careers-role h3::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 32px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .careers-role:is(:hover, :focus-visible) {
+    background: #f5f5f5;
+  }
+  .careers-role:is(:hover, :focus-visible) h3 {
+    padding-left: 52px;
+  }
+  .careers-role:is(:hover, :focus-visible) h3::before {
+    transform: scaleX(1);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .careers-role {
+    transition: background-color 200ms ease;
+  }
+  .careers-role h3 {
+    transition: padding-left 240ms ease;
+  }
+  .careers-role h3::before {
+    transition: transform 240ms ease;
+  }
+}

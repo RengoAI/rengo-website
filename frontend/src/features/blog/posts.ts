@@ -32,6 +32,8 @@ export type PostBlock =
 
 export type Post = {
   slug: string;
+  cover: string;
+  category: string;
   title: string;
   /** A line under the title, if the source has one. */
   dek?: string;
@@ -51,6 +53,8 @@ export type Post = {
  * Rengo". Don't add to it here; change the source first.
  */
 const FILES_VS_DATABASE: Post = {
+  cover: "/img/rebrand/use-case-portfolio-management.webp",
+  category: "Data Infrastructure",
   slug: "shared-file-drive-vs-structured-database",
   title: "Shared File Drive vs. Structured Database",
   dek: "AI is only as reliable as the information it works from.",
@@ -159,6 +163,8 @@ const FILES_VS_DATABASE: Post = {
  * the source first.
  */
 const THE_OPPORTUNITY: Post = {
+  cover: "/img/rebrand/use-case-value-creation.webp",
+  category: "Applied AI",
   slug: "the-opportunity",
   title: "The Opportunity",
   dek: "Rethinking what\u2019s possible",
