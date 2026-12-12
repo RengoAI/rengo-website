@@ -78,7 +78,7 @@ export const SolutionsSection = () => {
   }, [reduced]);
 
   return (
-    <Section bg="site.bg.surface">
+    <Section bg="site.bg.surface" pb="0">
       <Box
         display="flex"
         alignItems="center"

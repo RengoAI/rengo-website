@@ -88,8 +88,8 @@ export const LandingPage: React.FC = () => (
         each line rolls in its own gentle wave. */}
       <LandingHero />
 
-      <LandingIntro />
       <SolutionsSection />
+      <LandingIntro />
       <WhatWeDoSection />
 
       {/* --- Customer stories ------------------------------------------- */}
