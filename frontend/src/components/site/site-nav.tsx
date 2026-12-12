@@ -12,10 +12,10 @@ import { Link } from "react-router";
 
 const RouterLink = chakra(Link);
 
-/** The nav's in-app pages, beside the wordmark from tablets up and in the
+/** The nav's in-app pages, centered in the bar from tablets up and in the
  * mobile sheet below. */
 const LINKS: { label: string; to: string }[] = [
-  { label: "Blog", to: rootRoute({}).blog({}).$ },
+  { label: "Platform", to: rootRoute({}).platform({}).$ },
   { label: "Careers", to: rootRoute({}).careers({}).$ },
 ];
 
@@ -157,13 +157,8 @@ export const SiteNav: React.FC<{
         Skip to content
       </chakra.a>
       <Grid alignItems="center">
-        {/* From md: the wordmark on the left, the links from column 4 —
-            column 3 from lg, where the wordmark leaves room (and, from xl,
-            the hero title's left edge) — and "Log in" and the CTA on the
-            right half. Below md the links are in the menu, so the wordmark
-            takes the left half. */}
         <GridCol
-          span={{ base: 8, md: 3, lg: 2 }}
+          span={{ base: 8, md: 5 }}
           display="flex"
           alignItems="center"
           minW={0}
@@ -178,12 +173,10 @@ export const SiteNav: React.FC<{
         </GridCol>
         <GridCol
           as="ul"
-          span={{ md: 5, lg: 6 }}
-          start={{ md: 4, lg: 3 }}
+          span={6}
           display={{ base: "none", md: "flex" }}
           alignItems="center"
-          // Clear of the wordmark, and spaced so each link reads alone.
-          pl={{ md: "16px", lg: "32px" }}
+          justifyContent="center"
           gap={{ md: "24px", lg: "32px" }}
         >
           {LINKS.map((link) => (
@@ -195,8 +188,7 @@ export const SiteNav: React.FC<{
           ))}
         </GridCol>
         <GridCol
-          span={8}
-          start={{ md: 9 }}
+          span={{ base: 8, md: 5 }}
           display="flex"
           alignItems="center"
           justifyContent="flex-end"
