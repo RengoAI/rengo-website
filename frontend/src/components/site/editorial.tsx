@@ -1,7 +1,6 @@
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import "@fontsource-variable/inter";
 import "./editorial.css";
 
@@ -10,7 +9,6 @@ type EditorialProps = {
   description?: string;
   meta: [ReactNode, ReactNode];
   image: string;
-  back: { to: string; label: string };
   children: ReactNode;
 };
 
@@ -19,7 +17,6 @@ export const Editorial = ({
   description,
   meta,
   image,
-  back,
   children,
 }: EditorialProps) => (
   <>
@@ -36,10 +33,7 @@ export const Editorial = ({
           {description && <p>{description}</p>}
         </header>
         <img src={image} alt="" />
-        <div className="editorial-body">
-          {children}
-          <Link to={back.to}>{back.label}</Link>
-        </div>
+        <div className="editorial-body">{children}</div>
       </article>
     </main>
     <SiteFooter />

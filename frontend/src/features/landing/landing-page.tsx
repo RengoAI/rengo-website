@@ -1,5 +1,6 @@
 import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
+import { INTRO_MIN_H } from "@/components/site/site-constants";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { BookingBand } from "@/components/site/booking-band";
@@ -56,11 +57,7 @@ const LandingIntro = () => {
         ));
 
   return (
-    <Section
-      display="grid"
-      placeItems="center"
-      minH={{ base: "500px", md: "560px", lg: "690px" }}
-    >
+    <Section display="grid" placeItems="center" minH={INTRO_MIN_H}>
       <Text
         as="h2"
         ref={heading}

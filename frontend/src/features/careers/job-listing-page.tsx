@@ -5,7 +5,6 @@ import {
   ArticleParagraph,
 } from "@/components/site/article";
 import { Editorial } from "@/components/site/editorial";
-
 import { SolidCta } from "@/components/site/solid-cta";
 import {
   getOpenRoleById,
@@ -14,7 +13,6 @@ import {
   type JobContentBlock,
 } from "@/features/careers/open-roles";
 import { useRequiredStringParams } from "@/shared/hooks/use-required-string-params";
-
 import React from "react";
 import { Navigate } from "react-router";
 
@@ -50,10 +48,6 @@ export const JobListingPage: React.FC = () => {
       description={role.summary}
       image={role.image}
       meta={[role.location, role.employmentType]}
-      back={{
-        to: rootRoute({}).careers({}).$ + "#open-roles",
-        label: "Open roles",
-      }}
     >
       {role.sections.map((section) => (
         <React.Fragment key={section.heading}>

@@ -1,6 +1,7 @@
 import { rootRoute } from "@/app/app-routes";
+import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
-import { NAV_H } from "@/components/site/site-constants";
+import { INTRO_MIN_H, NAV_H } from "@/components/site/site-constants";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { OPEN_ROLES } from "@/features/careers/open-roles";
@@ -10,7 +11,19 @@ import { Box, Image } from "@chakra-ui/react";
 import { Link } from "react-router";
 import "./careers.css";
 
-const TEAM_WORDS = "We are a team of builders".split(" ");
+const revealWords = (line: string, start: number) =>
+  line.split(" ").map((word, index) => {
+    const from = start + index * 3;
+    return (
+      <span
+        key={word}
+        style={{ animationRange: `cover ${from}% cover ${from + 18}%` }}
+      >
+        {index > 0 && " "}
+        {word}
+      </span>
+    );
+  });
 
 export const CareersPage = () => (
   <Box bg="white">
@@ -21,20 +34,12 @@ export const CareersPage = () => (
           <h1>Careers at Rengo AI</h1>
           <Image src="/img/rebrand/use-case-investor-relations.webp" alt="" />
         </header>
-        <section className="careers-statement">
+        <Section className="careers-statement" minH={INTRO_MIN_H}>
           <h2>
-            {TEAM_WORDS.map((word, index) => (
-              <span
-                key={word}
-                style={{
-                  animationRange: `cover ${index * 5}% cover ${index * 5 + 18}%`,
-                }}
-              >
-                {word}{" "}
-              </span>
-            ))}
+            <span>{revealWords("We’re a team of builders", 0)}</span>
+            <span>{revealWords("From world-class engineering teams", 15)}</span>
           </h2>
-        </section>
+        </Section>
         <Box
           as="section"
           className="careers-roles"

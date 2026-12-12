@@ -259,7 +259,6 @@ export const BlogPostPage: React.FC = () => {
           {formatPostDateShort(post.date)}
         </time>,
       ]}
-      back={{ to: rootRoute({}).blog({}).$, label: "All Posts" }}
     >
       {post.shortVersion && (
         <>

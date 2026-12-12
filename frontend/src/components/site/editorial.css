@@ -68,10 +68,6 @@
 .editorial-body > a {
   align-self: flex-start;
 }
-.editorial-body > a:last-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 @media (max-width: 809px) {
   .editorial {
     padding-block: 68px 80px;

@@ -24,12 +24,13 @@
 .careers-statement {
   display: grid;
   place-items: center;
-  padding: calc(1.5 * var(--section-space)) var(--inset)
-    calc(0.5 * var(--section-space));
   text-align: center;
 }
 .careers-statement h2 {
   font-size: 28px;
+}
+.careers-statement h2 > span {
+  display: block;
   text-wrap: balance;
 }
 @keyframes reveal-word {
@@ -45,7 +46,7 @@
     .careers-statement h2 {
       view-timeline-name: --statement;
     }
-    .careers-statement span {
+    .careers-statement span span {
       animation: reveal-word linear both;
       animation-timeline: --statement;
     }
