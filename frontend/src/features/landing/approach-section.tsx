@@ -1,8 +1,11 @@
 import { Section } from "@/components/layout/section";
-import { GRAIN_TILE, SECTION_TITLE } from "@/components/site/site-styles";
+import { INK_BG } from "@/components/site/site-constants";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
+
+import { PhotoFinish } from "./photo-finish";
 
 const HOW_WE_WORK = [
   {
@@ -45,8 +48,13 @@ export const ApproachSection = () => {
   };
 
   return (
-    <Section id="how-we-work" bg="site.bg.surface">
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+    <Section
+      id="how-we-work"
+      rhythm="compact"
+      bg={INK_BG}
+      bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.45) 65%, transparent)"
+    >
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
         A partner from strategy to deployment
       </Text>
       <Box
@@ -73,7 +81,8 @@ export const ApproachSection = () => {
               minH={{ base: "280px", md: "clamp(360px, 31vw, 480px)" }}
               display="flex"
               alignItems="flex-end"
-              bg="#19191b"
+              isolation="isolate"
+              bg={INK_BG}
               color="site.fg.onDark"
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1)"
               _motionReduce={{ transition: "none" }}
@@ -82,20 +91,14 @@ export const ApproachSection = () => {
                 position="absolute"
                 inset="-24px"
                 bgImage={background}
-                filter="blur(15px)"
+                filter="blur(15px) saturate(0.62)"
               />
               <Box
                 position="absolute"
                 inset="0"
-                bgImage="linear-gradient(transparent 15%, rgba(15,15,17,0.75) 65%, #151517)"
+                bgImage={`linear-gradient(transparent 15%, ${INK_BG}99 65%, ${INK_BG})`}
               />
-              <Box
-                position="absolute"
-                inset="0"
-                bgImage={GRAIN_TILE}
-                bgSize="200px 200px"
-                opacity={0.07}
-              />
+              <PhotoFinish />
               <Box
                 position="relative"
                 w="full"
