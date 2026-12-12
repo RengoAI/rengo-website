@@ -114,6 +114,7 @@ export const CareersPage: React.FC = () => (
       <Section
         grid
         bg="overview.navyDeep"
+        data-nav-dark=""
         position="relative"
         overflow="hidden"
         // As tall as its content, with the site's section padding: the

@@ -36,6 +36,7 @@ const offerings = [
 export const WhatWeDoSection = () => (
   <Section
     rhythm="compact"
+    data-nav-dark=""
     bg={INK_BG}
     bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.45) 85%)"
   >

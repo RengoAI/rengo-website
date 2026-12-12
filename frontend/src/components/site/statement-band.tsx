@@ -310,6 +310,7 @@ export const StatementBand: React.FC<{
 
   return (
     <Section
+      data-nav-dark={!fade && tone === "dark" ? "" : undefined}
       position="relative"
       overflow="hidden"
       {...(fade

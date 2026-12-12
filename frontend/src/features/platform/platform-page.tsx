@@ -12,18 +12,20 @@ import { Box, Text } from "@chakra-ui/react";
 
 export const PlatformPage = () => (
   <Box bg="site.bg.page">
-    <SiteNav darkHero />
+    <SiteNav overlay darkHero />
     <Box as="main" id="main">
       <Section
         position="relative"
         overflow="hidden"
         bg={INK_BG}
+        data-nav-dark=""
         _before={DARK_HERO_GRAIN}
         rhythm="none"
-        minH={`calc(100svh - ${NAV_H}px)`}
+        minH="100svh"
         display="flex"
         alignItems="center"
-        py="clamp(32px, 8svh, 96px)"
+        pt={`calc(${NAV_H}px + clamp(32px, 8svh, 96px))`}
+        pb="clamp(32px, 8svh, 96px)"
       >
         <Box
           position="absolute"

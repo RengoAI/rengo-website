@@ -42,6 +42,7 @@ const GROUPS = [
 export const SiteFooter = () => (
   <Section
     as="footer"
+    data-nav-dark=""
     rhythm="none"
     py={{ base: "40px", md: "64px" }}
     bg={INK_BG}

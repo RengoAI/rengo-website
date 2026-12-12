@@ -119,6 +119,7 @@ export const LandingHero: React.FC = () => {
   return (
     <Box
       as="section"
+      data-nav-dark=""
       position="relative"
       overflow="hidden"
       minH="100svh"

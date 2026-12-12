@@ -50,6 +50,7 @@ export const ApproachSection = () => {
   return (
     <Section
       id="how-we-work"
+      data-nav-dark=""
       rhythm="compact"
       bg={INK_BG}
       bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.45) 65%, transparent)"
