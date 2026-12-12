@@ -1,7 +1,7 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
-import { CLOSING_BG } from "@/components/site/site-constants";
+import { CHARCOAL_BG } from "@/components/site/site-constants";
 import { hoverFade } from "@/components/site/site-styles";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { Link } from "react-router";
@@ -44,7 +44,7 @@ export const SiteFooter = () => (
     as="footer"
     rhythm="none"
     py={{ base: "40px", md: "64px" }}
-    bg={CLOSING_BG}
+    bg={CHARCOAL_BG}
     color="white"
   >
     <Box

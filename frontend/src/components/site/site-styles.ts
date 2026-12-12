@@ -19,7 +19,7 @@ export const hoverFade = {
 } as const;
 
 /**
- * The light bands' ground grain (hero, footer): a duotone of fine speckles,
+ * The site's grain texture: a duotone of fine speckles,
  * a light grey and white, each on about half the pixels of a stitched 200px
  * tile and laid on faintly, so the ground reads as paper rather than flat
  * colour. Two noise seeds, so the tones don't share pixels. Lay it at
@@ -34,6 +34,18 @@ export const GRAIN_TILE = `url("data:image/svg+xml,${encodeURIComponent(
     `<rect width="100%" height="100%" filter="url(#a)" opacity="0.45"/>` +
     `<rect width="100%" height="100%" filter="url(#b)" opacity="0.6"/></svg>`,
 )}")`;
+
+/** Fade the grain in below the solid navigation bar. */
+export const DARK_HERO_GRAIN = {
+  content: '""',
+  position: "absolute",
+  inset: 0,
+  bgImage: GRAIN_TILE,
+  bgSize: "200px 200px",
+  opacity: 0.035,
+  pointerEvents: "none",
+  maskImage: "linear-gradient(transparent 52px, black 180px)",
+} as const;
 
 /** A 1px dotted rule along the top edge, in the site's dashed-rule colour. */
 export const dottedTop = (color = "site.border.dashed") =>

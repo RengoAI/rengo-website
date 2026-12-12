@@ -16,10 +16,13 @@ import {
   siteDotAt,
   DOT_FLECK,
 } from "@/components/site/canvas/hero-dots";
-import { INK } from "@/components/site/canvas/ink";
 import { useCanvasLoop } from "@/components/site/canvas/use-canvas-loop";
-import { CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
-import { GRAIN_TILE } from "@/components/site/site-styles";
+import {
+  CHARCOAL_BG,
+  CONTACT_HREF,
+  NAV_H,
+} from "@/components/site/site-constants";
+import { DARK_HERO_GRAIN } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, Text } from "@chakra-ui/react";
 import { parseToRgba } from "color2k";
@@ -119,7 +122,7 @@ const PAUSE_GAP = 0.25;
 
 // ---- Colour ----------------------------------------------------------------
 /** The ground: the site surface. The canvas is transparent over it. */
-const GROUND = parseToRgba(INK.canvas200);
+const GROUND = parseToRgba(CHARCOAL_BG);
 /** Unsettled dots sit this far from the ground toward their shade; landed,
  * they take it in full. */
 const DRIFT_STRENGTH = 0.6;
@@ -132,14 +135,14 @@ const FLECK_SHARE = 0.08;
 const toRgb = (c: string) => parseToRgba(c).slice(0, 3);
 const FLECK_RGB = toRgb(DOT_FLECK);
 const ACCENT_RGB = toRgb(HERO_ACCENT.color);
-const HIGHLIGHT_RGB = toRgb(HERO_HIGHLIGHT.color);
+const HIGHLIGHT_RGB = toRgb("#FFFFFF");
 const PALE_RGB = toRgb(PALE.color);
 const GREYS_RGB = HERO_GREYS.map(toRgb);
 const BLUES_RGB = HERO_BLUES.map(toRgb);
 
 /**
  * A dot's shade: FLECK_SHARE in the fleck colour; the rest split as before — the
- * accent's share, then the navy's, then the pale grey's, then half greys
+ * accent's share, then the white highlight's, then the pale grey's, then half greys
  * and half blues, each a random mix of two of its family.
  */
 const dotShade = () => {
@@ -598,9 +601,8 @@ export const LandingHero: React.FC = () => {
       pt={`${NAV_H}px`}
       display="flex"
       flexDirection="column"
-      bg="site.bg.surface"
-      bgImage={GRAIN_TILE}
-      bgSize="200px 200px"
+      bg={CHARCOAL_BG}
+      _before={DARK_HERO_GRAIN}
       onClick={restart}
       cursor="default"
     >
@@ -633,7 +635,7 @@ export const LandingHero: React.FC = () => {
           lineHeight={{ base: "38px", lg: "52px" }}
           fontWeight={300}
           letterSpacing={{ base: "-0.025em", lg: "-0.03em" }}
-          color="site.fg"
+          color="white"
           gridColumn={{ md: "1 / span 6", lg: "1 / span 5" }}
         >
           {HEADLINE}
@@ -651,7 +653,7 @@ export const LandingHero: React.FC = () => {
             fontSize="18px"
             lineHeight="22px"
             letterSpacing="normal"
-            color="site.fg"
+            color="white"
             w="full"
           >
             Rengo helps organizations realize the full{" "}
@@ -665,7 +667,12 @@ export const LandingHero: React.FC = () => {
             // The CTA shouldn't restart the animation.
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
-            <SolidCta h="24px" href={CONTACT_HREF} labelProps={{ gap: "8px" }}>
+            <SolidCta
+              tone="light"
+              h="24px"
+              href={CONTACT_HREF}
+              labelProps={{ gap: "8px" }}
+            >
               Book a call
             </SolidCta>
           </Box>

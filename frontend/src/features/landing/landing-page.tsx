@@ -80,7 +80,7 @@ const LandingIntro = () => {
 
 export const LandingPage: React.FC = () => (
   <Box bg="site.bg.page">
-    <SiteNav overlay />
+    <SiteNav overlay darkHero />
 
     <Box as="main" id="main">
       {/* --- Hero ---------------------------------------------------------- */}

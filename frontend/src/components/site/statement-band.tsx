@@ -10,7 +10,7 @@ import {
   type LightFieldVariant,
 } from "@/components/site/light-field";
 import {
-  CLOSING_BG,
+  CHARCOAL_BG,
   FEATURE_BAND_MIN_H,
 } from "@/components/site/site-constants";
 import { TESTIMONIAL_WASHES } from "@/components/site/split-card";
@@ -173,6 +173,14 @@ const OrderingDots: React.FC<{
   );
 };
 
+/** A still, sparse version of the closing statement's dot field. */
+export const StillDots = () => {
+  const progress = React.useRef(0.55);
+  return (
+    <OrderingDots progress={progress} tick={0} rest={1} share={0.65} luminous />
+  );
+};
+
 /**
  * A one-line moment: the display serif, centred in a band most of a screen
  * tall, the line in two halves, the second on its own line from
@@ -296,7 +304,7 @@ export const StatementBand: React.FC<{
         ? // The page's own ground, which the light dissolves into.
           { bg: "site.bg.page", bgImage: "none" }
         : tone === "dark"
-          ? { bg: CLOSING_BG, bgImage: "none" }
+          ? { bg: CHARCOAL_BG, bgImage: "none" }
           : TESTIMONIAL_WASHES.mid)}
       // Most of a screen, not all of it.
       minH={minH}

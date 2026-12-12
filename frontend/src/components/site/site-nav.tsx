@@ -2,7 +2,11 @@ import { rootRoute } from "@/app/app-routes";
 import { Grid, GridCol } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
-import { CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
+import {
+  CHARCOAL_BG,
+  CONTACT_HREF,
+  NAV_H,
+} from "@/components/site/site-constants";
 import { dottedTop, hoverFade } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, chakra } from "@chakra-ui/react";
@@ -49,7 +53,6 @@ const DESKTOP_LINK = {
   textStyle: "body.sm",
   letterSpacing: "0",
   pt: "2px",
-  color: "site.fg.strong",
   whiteSpace: "nowrap",
   ...hoverFade,
 } as const;
@@ -78,15 +81,18 @@ const useScrolled = () => {
 
 export const SiteNav: React.FC<{
   overlay?: boolean;
+  darkHero?: boolean;
   /**
    * Show the hairline under the bar from the start, not only once the page
    * scrolls: for pages whose first section is coloured (the colour wash),
    * where the bar would otherwise sit on it without an edge.
    */
   edge?: boolean;
-}> = ({ overlay = false, edge = false }) => {
+}> = ({ overlay = false, edge = false, darkHero = false }) => {
   const scrolled = useScrolled();
   const [isOpen, setIsOpen] = React.useState(false);
+  const dark = darkHero && !scrolled && !isOpen;
+  const ink = dark ? "white" : "site.fg.strong";
   const close = React.useCallback(() => setIsOpen(false), []);
 
   React.useEffect(() => {
@@ -118,7 +124,7 @@ export const SiteNav: React.FC<{
       top={0}
       zIndex={10}
       // Opaque, including while content scrolls underneath.
-      bg="site.bg.surface"
+      bg={dark ? CHARCOAL_BG : "site.bg.surface"}
       borderBottom="1px solid"
       // The hairline once the page scrolls, or from the start over a
       // coloured first section; otherwise transparent, keeping the bar's
@@ -168,7 +174,7 @@ export const SiteNav: React.FC<{
             aria-label="Rengo AI home"
             style={{ display: "flex", textDecoration: "none" }}
           >
-            <Logo color="indigo.900" />
+            <Logo color={dark ? "white" : "indigo.900"} />
           </Link>
         </GridCol>
         <GridCol
@@ -181,7 +187,7 @@ export const SiteNav: React.FC<{
         >
           {LINKS.map((link) => (
             <chakra.li key={link.label}>
-              <RouterLink to={link.to} {...DESKTOP_LINK}>
+              <RouterLink to={link.to} {...DESKTOP_LINK} color={ink}>
                 {link.label}
               </RouterLink>
             </chakra.li>
@@ -200,13 +206,13 @@ export const SiteNav: React.FC<{
             rel="noopener noreferrer"
             display={{ base: "none", md: "block" }}
             {...DESKTOP_LINK}
+            color={ink}
           >
             Log in
           </chakra.a>
           <Box display={{ base: "none", md: "block" }}>
-            {/* "Book a call" at the hero button's 27px, in the secondary tone. */}
             <SolidCta
-              tone="secondary"
+              tone={dark ? "light" : "secondary"}
               h="27px"
               href={CONTACT_HREF}
               labelProps={{ gap: "8px" }}
@@ -225,7 +231,7 @@ export const SiteNav: React.FC<{
             boxSize="44px"
             my="-14px"
             mr="-12px"
-            color="site.fg.strong"
+            color={ink}
             cursor="pointer"
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}

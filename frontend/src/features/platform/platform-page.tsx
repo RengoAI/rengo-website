@@ -1,26 +1,39 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
+import { CHARCOAL_BG } from "@/components/site/site-constants";
+import { StillDots } from "@/components/site/statement-band";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { GRAIN_TILE } from "@/components/site/site-styles";
+import { DARK_HERO_GRAIN } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
 
 export const PlatformPage = () => (
   <Box bg="site.bg.page">
-    <SiteNav />
+    <SiteNav darkHero />
     <Box as="main" id="main">
       <Section
-        bg="site.bg.surface"
-        bgImage={GRAIN_TILE}
-        bgSize="200px 200px"
+        position="relative"
+        overflow="hidden"
+        bg={CHARCOAL_BG}
+        _before={DARK_HERO_GRAIN}
         rhythm="none"
         pt={{ base: "80px", lg: "144px" }}
         pb={{ base: "120px", md: "144px", lg: "288px" }}
       >
-        <Box color="site.fg" w="fit-content" maxW="full">
+        <Box
+          position="absolute"
+          inset="0"
+          pointerEvents="none"
+          css={{
+            maskImage: "linear-gradient(110deg, transparent 22%, black 85%)",
+          }}
+        >
+          <StillDots />
+        </Box>
+        <Box position="relative" color="white" w="fit-content" maxW="full">
           <Text
             as="h1"
             fontFamily="display"
