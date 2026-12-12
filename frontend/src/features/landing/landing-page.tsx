@@ -5,6 +5,7 @@ import { BookingBand } from "@/components/site/booking-band";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { LandingHero } from "@/features/landing/landing-hero";
 import { SolutionsSection } from "@/features/landing/solutions-section";
+import { WhatWeDoSection } from "@/features/landing/what-we-do-section";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
@@ -89,6 +90,7 @@ export const LandingPage: React.FC = () => (
 
       <LandingIntro />
       <SolutionsSection />
+      <WhatWeDoSection />
 
       {/* --- Customer stories ------------------------------------------- */}
       <CustomerQuotes />

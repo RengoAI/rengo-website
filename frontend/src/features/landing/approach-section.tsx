@@ -93,6 +93,7 @@ const ApproachAccordion: React.FC = () => {
     // Plain, so the strips carry the light: one gradient at a time. The
     // big moments' height, the strips growing to fill it under the heading.
     <Section
+      id="how-we-work"
       grid
       bg="site.bg.surface"
       minH={FEATURE_BAND_MIN_H}
