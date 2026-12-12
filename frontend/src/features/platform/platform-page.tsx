@@ -9,6 +9,7 @@ import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
+import { SecuritySection } from "./security-section";
 
 export const PlatformPage = () => (
   <Box bg="site.bg.page">
@@ -64,6 +65,7 @@ export const PlatformPage = () => (
       </Section>
       <FoundationSection />
       <ApproachSection />
+      <SecuritySection />
       <BookingBand />
     </Box>
     <SiteFooter />
