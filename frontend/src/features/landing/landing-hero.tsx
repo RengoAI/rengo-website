@@ -108,7 +108,7 @@ export const LandingHero: React.FC = () => {
         ctx,
         w / 2 + lerp(d.scatterX * w, px * radius, form),
         lerp(h * (0.54 + 0.72 * d.scatterY), centerY + radius * py, form),
-        dotSize * perspective * (0.59 + d.size * (0.5 + 0.62 * pulse)),
+        dotSize * perspective * (0.65 + d.size * (0.36 + 0.38 * pulse)),
         d.tint,
         strength * lerp(0.36, 1, form),
       );

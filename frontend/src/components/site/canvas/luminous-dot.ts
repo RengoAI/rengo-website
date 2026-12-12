@@ -1,10 +1,10 @@
 // Cache the radial falloff once per tint. Thousands of dots share these
 // textures, including the soft edge of the central point of light.
-const tints = ["#daeaff", "#80bcff", "#ffd9ae"] as const;
+const tints = ["#ccd6e0", "#91acc6", "#758da8"] as const;
 const sprites: HTMLCanvasElement[] = [];
 
 export const lightTint = (sample: number) =>
-  sample < 0.07 ? 2 : sample < 0.36 ? 1 : 0;
+  sample < 0.18 ? 2 : sample < 0.56 ? 1 : 0;
 
 const sprite = (tint: number) => {
   const tile = document.createElement("canvas");
@@ -12,12 +12,13 @@ const sprite = (tint: number) => {
   const ctx = tile.getContext("2d")!;
   const glow = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
   const color = tints[tint];
-  glow.addColorStop(0, "white");
-  glow.addColorStop(0.065, "#fffffffa");
-  glow.addColorStop(0.12, color + "df");
-  glow.addColorStop(0.2, color + "45");
-  glow.addColorStop(0.42, color + "18");
-  glow.addColorStop(1, color + "00");
+  // Keep the core legible, with only a short falloff between adjacent dots.
+  glow.addColorStop(0, color);
+  glow.addColorStop(0.09, color + "f2");
+  glow.addColorStop(0.13, color + "b0");
+  glow.addColorStop(0.2, color + "22");
+  glow.addColorStop(0.34, color + "09");
+  glow.addColorStop(0.65, color + "00");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, 96, 96);
   return tile;
