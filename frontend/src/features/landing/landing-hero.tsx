@@ -60,7 +60,7 @@ export const LandingHero: React.FC = () => {
 
   const canvasRef = useCanvasLoop(({ ctx, w, h, dt, reduced }) => {
     // Size against the space between the nav and copy, including portrait screens.
-    const radius = Math.min(w * 0.36, h * 0.56);
+    const radius = Math.min(w * 0.375, h * 0.61);
     const count = Math.min(5400, Math.max(1500, Math.round(radius * 11)));
     if (cloud.current.length !== count) cloud.current = makeCloud(count);
     time.current += dt;
