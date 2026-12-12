@@ -8,8 +8,8 @@ import { Link } from "react-router";
 const Card = chakra(Link);
 
 const offerings = [
-  { title: "Data Intelligence Platform", hash: "" },
-  { title: "Applied AI Services", hash: "#how-we-work" },
+  { title: "Data Intelligence Platform", hash: "", background: "#222326" },
+  { title: "Applied AI Services", hash: "#how-we-work", background: "#302E2C" },
 ];
 
 export const WhatWeDoSection = () => (
@@ -22,12 +22,12 @@ export const WhatWeDoSection = () => (
       gap="gridGutter"
       mt={{ base: "24px", md: "40px" }}
     >
-      {offerings.map(({ title, hash }) => (
+      {offerings.map(({ title, hash, background }) => (
         <Card
           key={title}
           to={{ pathname: rootRoute({}).platform({}).$, hash }}
           borderRadius="12px"
-          bg="#242424"
+          bg={background}
           color="site.fg.onDark"
           display="flex"
           alignItems="flex-end"
@@ -47,7 +47,6 @@ export const WhatWeDoSection = () => (
               transition: "opacity 180ms ease",
               _motionReduce: { transition: "none" },
             },
-            "&:focus-visible svg": { opacity: 1 },
             "@media (hover: hover)": {
               "&:hover svg": { opacity: 1 },
             },
