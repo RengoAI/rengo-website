@@ -6,28 +6,22 @@ import { useEffect, useState } from "react";
 
 const HOW_WE_WORK = [
   {
-    title: "Understand your business",
+    title: "Define the strategy",
     background:
       "linear-gradient(169deg, #25272c 5%, #746e65 19%, #c6bbaa 25%, #5f5c59 30%, #222328 35%, #777675 41%, #202126 54%)",
-    body: "We work with your team to understand how decisions are made, where work slows down, and what’s missing from the data.",
+    body: "We work with your team to understand your business, identify opportunities, and prioritize where AI can have the greatest impact.",
   },
   {
-    title: "Set priorities",
+    title: "Build and deploy",
     background:
       "radial-gradient(ellipse 34% 85% at 69% 0%, #e2cfac, transparent 65%), linear-gradient(115deg, #172621 12%, #627f73 31%, #263935 41%, #869483 53%, #24332c 65%)",
-    body: "We identify where better data and tools can make the biggest difference, then build a roadmap around your business priorities and existing systems.",
-  },
-  {
-    title: "Build and implement",
-    background:
-      "linear-gradient(186deg, #a8b4bf 4%, #607789 19%, #314150 25%, #94a5ae 31%, #566c80 40%, #1e2831 52%)",
     body: "We connect your systems, organize your data, and build the tools your team needs to put it to work.",
   },
   {
-    title: "Support and grow",
+    title: "Support and scale",
     background:
-      "radial-gradient(ellipse 100% 38% at 16% 19%, #d7aa7d, transparent 62%), linear-gradient(147deg, #796456 20%, #432f29 36%, #a8785d 42%, #302623 52%)",
-    body: "We maintain the systems we build and work with your team to bring new departments, data sources, and workflows onto the platform.",
+      "linear-gradient(186deg, #a8b4bf 4%, #607789 19%, #314150 25%, #94a5ae 31%, #566c80 40%, #1e2831 52%)",
+    body: "We maintain what we build and expand into new departments, data sources, and workflows.",
   },
 ] as const;
 
@@ -74,7 +68,7 @@ export const ApproachSection = () => {
               overflow="hidden"
               borderRadius="12px"
               flexBasis={{ md: 0 }}
-              flexGrow={{ md: open ? 2.2 : 1 }}
+              flexGrow={{ md: open ? 2 : 1 }}
               minW="0"
               minH={{ base: "280px", md: "clamp(360px, 31vw, 480px)" }}
               display="flex"
@@ -141,7 +135,7 @@ export const ApproachSection = () => {
                       fontSize={{ base: "16px", md: "14px", lg: "16px" }}
                       lineHeight="1.45"
                       // Keep line breaks stable while the panel expands.
-                      w={{ md: "min(35cqw, 44ch)" }}
+                      w={{ md: "min(42cqw, 44ch)" }}
                       textWrap="pretty"
                     >
                       {body}
