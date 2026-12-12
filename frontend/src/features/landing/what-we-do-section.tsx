@@ -20,7 +20,7 @@ const offerings = [
   },
   {
     title: "Applied AI",
-    description: "AI that handles work across systems",
+    description: "Hands-on expertise from strategy through deployment",
     action: "How we work",
     hash: "#how-we-work",
     photo: "legal-compliance",
@@ -119,7 +119,7 @@ export const WhatWeDoSection = () => (
             </Text>
             <Text
               mt="12px"
-              maxW="32ch"
+              minH={{ md: "3em", lg: "auto" }}
               fontSize="16px"
               lineHeight="1.5"
               textWrap="balance"
