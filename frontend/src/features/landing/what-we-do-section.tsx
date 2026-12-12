@@ -1,5 +1,6 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
+import { INK_BG } from "@/components/site/site-constants";
 import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
@@ -33,13 +34,17 @@ const offerings = [
 ];
 
 export const WhatWeDoSection = () => (
-  <Section bg="site.bg.surface" pt="0">
+  <Section
+    rhythm="compact"
+    bg={INK_BG}
+    bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.45) 85%)"
+  >
     <Text
       as="h2"
       {...SECTION_TITLE}
       maxW="full"
       fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
-      color="site.fg.strong"
+      color="site.fg.onDark"
     >
       Our technology and expertise
     </Text>
