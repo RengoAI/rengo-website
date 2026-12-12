@@ -37,13 +37,7 @@ const FoundationLayer: React.FC<{ title: string; description: string }> = ({
   title,
   description,
 }) => (
-  <Box
-    display="flex"
-    flexDirection="column"
-    gap="10px"
-    alignItems="flex-start"
-    maxW="400px"
-  >
+  <Box display="flex" flexDirection="column" gap="10px" alignItems="flex-start">
     <Text
       as="h3"
       fontFamily="body"
@@ -56,7 +50,7 @@ const FoundationLayer: React.FC<{ title: string; description: string }> = ({
       {title}
     </Text>
     <Text
-      fontSize={{ base: "1rem", lg: "1.0625rem" }}
+      fontSize="clamp(1rem, 1.55vw, 1.0625rem)"
       lineHeight="1.45"
       color="site.fg"
     >
@@ -183,7 +177,6 @@ export const FoundationSection: React.FC = () => {
                 start={{ lg: 1 }}
                 gridRow={{ lg: 1 }}
                 alignSelf="center"
-                pr={{ lg: "32px" }}
                 // The row's parts fade on their own rather than the row as a
                 // whole, which would flatten the renders' stacking order.
                 data-row-fade
