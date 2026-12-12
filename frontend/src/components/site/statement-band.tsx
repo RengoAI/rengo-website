@@ -164,9 +164,9 @@ const OrderingDots: React.FC<{
 
 /**
  * A one-line moment: the display serif, centred in a band most of a screen
- * tall, the line in two halves, the second in blue on its own line from
+ * tall, the line in two halves, the second on its own line from
  * tablets up. As the band scrolls in, its words fill in from faint to
- * full, the blue half last, while a field of scattered dots behind it
+ * full, the second half last, while a field of scattered dots behind it
  * settles into a loose grid: information being put in order. Anything
  * passed as children (a button) sits under the line. Reduced motion shows
  * the line, and the grid, at rest.
@@ -177,10 +177,10 @@ const OrderingDots: React.FC<{
 export const StatementBand: React.FC<{
   /** The plain first half. */
   lead: string;
-  /** The second half, in blue. */
+  /** The second half, highlighted on the wash. */
   point: string;
   /**
-   * Run the blue half on inline and balance the whole line, at most this
+   * Run the second half on inline and balance the whole line, at most this
    * wide from tablets up, for a long statement whose halves would otherwise
    * set as uneven rows.
    */
@@ -213,7 +213,7 @@ export const StatementBand: React.FC<{
   /**
    * A sentence under the line, in body type: the line is the tagline, this
    * describes it. With one, the line stays on one row from tablets up
-   * instead of breaking before the blue half.
+   * instead of breaking before the second half.
    */
   description?: string;
   /**
@@ -350,7 +350,7 @@ export const StatementBand: React.FC<{
         <Box
           as="span"
           display={description || measure ? undefined : { md: "block" }}
-          color="site.highlight"
+          color={tone === "plain" ? "inherit" : "site.highlight"}
         >
           {words.slice(leadCount).map(({ w }, j) => (
             <Box

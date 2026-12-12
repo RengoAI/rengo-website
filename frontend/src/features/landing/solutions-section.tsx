@@ -92,12 +92,9 @@ export const SolutionsSection = () => {
           maxW="full"
           textWrap="nowrap"
           fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
-          color="site.fg.heading"
+          color="site.fg.strong"
         >
-          Bringing AI to the{" "}
-          <Box as="span" color="site.highlight">
-            heart of your business
-          </Box>
+          Bringing AI to the heart of your business
         </Text>
         <Box display="flex" ml="auto" gap="8px">
           {[
@@ -150,7 +147,7 @@ export const SolutionsSection = () => {
             position="relative"
             overflow="hidden"
             borderRadius="10px"
-            bg="overview.navyDeep"
+            bg="site.fg.strong"
             flex="none"
             w="min(92%, clamp(330px, 34vw, 480px))"
             aspectRatio={1}
@@ -177,7 +174,7 @@ export const SolutionsSection = () => {
               pt="96px"
               px="24px"
               pb="24px"
-              bgImage="linear-gradient(transparent, rgba(9, 25, 43, 0.72) 65%, rgba(9, 25, 43, 0.85))"
+              bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.72) 65%, rgba(0, 0, 0, 0.85))"
               fontFamily="body"
               fontSize="22px"
               fontWeight="300"

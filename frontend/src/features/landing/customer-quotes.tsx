@@ -60,7 +60,7 @@ const QuoteControls: React.FC<{
             cursor="pointer"
             _focusVisible={{
               outline: "2px solid",
-              outlineColor: "site.highlight",
+              outlineColor: "site.fg.strong",
               outlineOffset: "2px",
               borderRadius: "2px",
             }}
@@ -69,9 +69,9 @@ const QuoteControls: React.FC<{
               h="2px"
               w={k === i ? "32px" : "16px"}
               borderRadius="full"
-              bg={k === i ? "overview.navy" : "overview.rule"}
+              bg={k === i ? "site.fg.strong" : "site.border"}
               transition="width 300ms ease, background-color 300ms ease"
-              _groupHover={{ bg: "overview.navy" }}
+              _groupHover={{ bg: "site.fg.strong" }}
               _motionReduce={{ transition: "none" }}
             />
           </chakra.button>
@@ -84,10 +84,10 @@ const QuoteControls: React.FC<{
 /** Who said it: the role, then the fund, quietly. */
 const Attribution: React.FC<{ q: (typeof QUOTES)[number] }> = ({ q }) => (
   <Box>
-    <Text textStyle="body.sm" color="overview.navy" fontWeight={500}>
+    <Text textStyle="body.sm" color="site.fg.strong" fontWeight={500}>
       {q.role}
     </Text>
-    <Text textStyle="body.sm" color="overview.slate">
+    <Text textStyle="body.sm" color="site.fg.muted">
       {q.size} {q.firm}
     </Text>
   </Box>
@@ -100,12 +100,9 @@ const Heading: React.FC = () => (
     {...SECTION_TITLE}
     fontSize={{ ...SECTION_TITLE.fontSize, base: "min(8vw, 28px)" }}
     textWrap="nowrap"
-    color="site.fg.heading"
+    color="site.fg.strong"
   >
-    What our{" "}
-    <Box as="span" color="site.highlight">
-      customers say
-    </Box>
+    What our customers say
   </Text>
 );
 
@@ -143,10 +140,10 @@ const QuoteFeature: React.FC = () => {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      // The Business Overview's panel tint, at the big moments' height:
+      // At the other feature sections’ height:
       // the heading at the top like the other sections', who said it and
       // the controls at the foot, the quote centred between them.
-      bg="overview.tint"
+      bg="site.bg.footer"
       minH={FEATURE_BAND_MIN_H}
       display="flex"
       flexDirection="column"
@@ -164,7 +161,7 @@ const QuoteFeature: React.FC = () => {
           // A step under the section title (40px), so the title leads.
           fontSize={{ base: "1.5rem", md: "1.75rem", lg: "2rem" }}
           lineHeight="1.2"
-          color="overview.navy"
+          color="site.fg.strong"
           animation="fade-in 400ms ease"
           _motionReduce={{ animation: "none" }}
         >

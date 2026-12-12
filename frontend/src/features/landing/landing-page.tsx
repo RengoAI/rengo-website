@@ -9,9 +9,8 @@ import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
 
-const LEAD =
-  "We combine our platform, engineering, and strategic expertise to change";
-const POINT = "the economics of how organizations operate";
+const INTRO =
+  "We combine our platform, engineering, and strategic expertise to change the economics of how organizations operate";
 
 const LandingIntro = () => {
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -63,19 +62,16 @@ const LandingIntro = () => {
       <Text
         as="h2"
         ref={heading}
-        aria-label={`${LEAD} ${POINT}`}
+        aria-label={INTRO}
         textStyle="d1"
         fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
         lineHeight="1.1"
-        color="site.fg.heading"
+        color="site.fg.strong"
         textWrap="balance"
         textAlign="center"
         maxW={{ md: "75%", lg: "66.667%" }}
       >
-        {reveal(LEAD)}{" "}
-        <Box as="span" color="site.highlight">
-          {reveal(POINT)}
-        </Box>
+        {reveal(INTRO)}
       </Text>
     </Section>
   );
