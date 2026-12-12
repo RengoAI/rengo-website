@@ -95,13 +95,16 @@ const Attribution: React.FC<{ q: (typeof QUOTES)[number] }> = ({ q }) => (
 
 /** The section's heading, as the other sections' headings. */
 const Heading: React.FC = () => (
-  <Text as="h2" {...SECTION_TITLE} color="site.fg.heading">
-    Our customers
-    {/* The emphasis in the highlight blue, as the other light sections'
-      headings. */}
-    {/* Its own line, as the blue half of every section title. */}
-    <Box as="span" display="block" color="site.highlight">
-      in their own words
+  <Text
+    as="h2"
+    {...SECTION_TITLE}
+    fontSize={{ ...SECTION_TITLE.fontSize, base: "min(8vw, 28px)" }}
+    textWrap="nowrap"
+    color="site.fg.heading"
+  >
+    What our{" "}
+    <Box as="span" color="site.highlight">
+      customers say
     </Box>
   </Text>
 );
