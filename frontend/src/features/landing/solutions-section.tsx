@@ -1,9 +1,12 @@
 import { Section } from "@/components/layout/section";
-import { GRAIN_TILE, SECTION_TITLE } from "@/components/site/site-styles";
+import { INK_BG } from "@/components/site/site-constants";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+
+import { PhotoFinish } from "./photo-finish";
 
 const SOLUTIONS = [
   {
@@ -154,6 +157,7 @@ export const SolutionsSection = () => {
           <Box
             as="li"
             key={photo}
+            isolation="isolate"
             position="relative"
             overflow="hidden"
             borderRadius="10px"
@@ -180,18 +184,12 @@ export const SolutionsSection = () => {
             <Box
               position="absolute"
               inset={0}
-              backdropFilter="blur(4px)"
+              backdropFilter="blur(6px) saturate(0.8)"
               css={{
                 maskImage: `radial-gradient(circle at ${focus}, transparent 18%, black 65%)`,
               }}
             />
-            <Box
-              position="absolute"
-              inset={0}
-              bgImage={GRAIN_TILE}
-              bgSize="200px 200px"
-              opacity={0.08}
-            />
+            <PhotoFinish />
             <Text
               as="h3"
               position="relative"
@@ -199,7 +197,7 @@ export const SolutionsSection = () => {
               pt="96px"
               px="24px"
               pb="24px"
-              bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.72) 65%, rgba(0, 0, 0, 0.85))"
+              bgImage={`linear-gradient(transparent, ${INK_BG}bf 65%, ${INK_BG}eb)`}
               fontFamily="body"
               fontSize="22px"
               fontWeight="300"

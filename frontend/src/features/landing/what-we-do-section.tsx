@@ -5,6 +5,8 @@ import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
+import { PhotoFinish } from "./photo-finish";
+
 const Card = chakra(Link);
 
 const offerings = [
@@ -14,8 +16,8 @@ const offerings = [
     action: "Explore the platform",
     hash: "",
     photo: "investor-relations",
-    background: "#15181C",
-    filter: "blur(10px) saturate(0.6)",
+    background: "#172338",
+    filter: "blur(12px) saturate(0.52)",
     scale: "scale(3, 1.12)",
   },
   {
@@ -24,8 +26,8 @@ const offerings = [
     action: "How we work",
     hash: "#how-we-work",
     photo: "legal-compliance",
-    background: "#1C1916",
-    filter: "blur(3px) saturate(0.75)",
+    background: "#25282D",
+    filter: "blur(4px) saturate(0.62)",
     scale: "scale(1.08)",
   },
 ];
@@ -106,7 +108,9 @@ export const WhatWeDoSection = () => (
                   "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
               }}
             />
+            <PhotoFinish />
             <Text
+              position="relative"
               as="h3"
               fontFamily="body"
               fontWeight="300"
@@ -118,6 +122,7 @@ export const WhatWeDoSection = () => (
               {title}
             </Text>
             <Text
+              position="relative"
               mt="12px"
               minH={{ md: "3em", lg: "auto" }}
               fontSize="16px"
