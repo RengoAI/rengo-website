@@ -1,7 +1,7 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { INK_BG } from "@/components/site/site-constants";
-import { SECTION_TITLE } from "@/components/site/site-styles";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
@@ -118,11 +118,8 @@ export const WhatWeDoSection = () => (
             <Text
               position="relative"
               as="h3"
-              fontFamily="body"
-              fontWeight="300"
-              fontSize={{ base: "min(8.5cqw, 26px)", lg: "min(8.5cqw, 32px)" }}
-              letterSpacing="-0.035em"
-              lineHeight="1.1"
+              {...CARD_TITLE}
+              fontSize={{ base: "min(8.5cqw, 26px)", lg: "min(8.5cqw, 28px)" }}
               whiteSpace="nowrap"
             >
               {title}
@@ -132,7 +129,7 @@ export const WhatWeDoSection = () => (
               mt="12px"
               minH={{ md: "3em", lg: "auto" }}
               fontSize="16px"
-              lineHeight="1.5"
+              lineHeight="25px"
               textWrap="balance"
             >
               {description}

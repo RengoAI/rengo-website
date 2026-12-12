@@ -1,4 +1,5 @@
 import { drawLight, lightTint } from "@/components/site/canvas/luminous-dot";
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
 import {
   dotScale,
@@ -358,14 +359,14 @@ export const StatementBand: React.FC<{
         as="h2"
         id={id}
         position="relative"
-        textStyle="d1"
+        {...DISPLAY_TYPE}
         // A step over the section headings (32px).
         fontSize={
           tone === "dark"
             ? { base: "2rem", md: "2.75rem", lg: "3.5rem" }
             : { base: "1.75rem", md: "2.25rem", lg: "2.75rem" }
         }
-        lineHeight="1.1"
+        lineHeight="1.18"
         color={tone === "dark" ? "white" : "site.fg.heading"}
         textAlign="center"
         textWrap="balance"

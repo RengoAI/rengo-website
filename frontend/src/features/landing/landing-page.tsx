@@ -1,3 +1,4 @@
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -64,9 +65,9 @@ const LandingIntro = () => {
         as="h2"
         ref={heading}
         aria-label={INTRO}
-        textStyle="d1"
+        {...DISPLAY_TYPE}
         fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
-        lineHeight="1.1"
+        lineHeight="1.18"
         color="site.fg.strong"
         textWrap="balance"
         textAlign="center"

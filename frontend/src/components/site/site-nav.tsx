@@ -47,7 +47,7 @@ const DESKTOP_QUERY = "(min-width: 768px)";
 /** The bar's links, "Log in" among them, from `md` up. */
 const DESKTOP_LINK = {
   textStyle: "body.sm",
-  letterSpacing: "0",
+  letterSpacing: "-0.02em",
   pt: "2px",
   whiteSpace: "nowrap",
   ...hoverFade,
@@ -217,8 +217,9 @@ export const SiteNav: React.FC<{
           </chakra.a>
           <Box display={{ base: "none", md: "block" }}>
             <SolidCta
-              tone={dark ? "light" : "secondary"}
+              tone={dark ? "light" : "dark"}
               h="27px"
+              transition="none"
               href={CONTACT_HREF}
               labelProps={{ gap: "8px" }}
             >
@@ -297,7 +298,6 @@ export const SiteNav: React.FC<{
             </Box>
           </Box>
           <SolidCta
-            tone="secondary"
             href={CONTACT_HREF}
             w="full"
             justifyContent="center"

@@ -4,7 +4,7 @@ import { easeInOut, lerp } from "@/components/site/canvas/canvas-utils";
 import { drawLight, lightTint } from "@/components/site/canvas/luminous-dot";
 import { useCanvasLoop } from "@/components/site/canvas/use-canvas-loop";
 import { INK_BG, CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
-import { DARK_HERO_GRAIN } from "@/components/site/site-styles";
+import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
@@ -157,17 +157,14 @@ export const LandingHero: React.FC = () => {
       >
         <Text
           as="h1"
-          fontFamily="body"
-          // Fit the longer headline into the branded site's five-column measure.
+          {...DISPLAY_TYPE}
           fontSize={{
             base: "clamp(26px, calc(8.8vw - 3px), 36px)",
-            lg: "min(51px, calc(3.8vw - 4px))",
+            lg: "min(56px, 4vw)",
           }}
-          lineHeight={{ base: "38px", lg: "52px" }}
-          fontWeight={300}
-          letterSpacing={{ base: "-0.025em", lg: "-0.03em" }}
+          textWrap="balance"
           color="white"
-          gridColumn={{ md: "1 / span 6", lg: "1 / span 5" }}
+          gridColumn={{ md: "1 / span 6" }}
         >
           {HEADLINE}
         </Text>
@@ -182,7 +179,7 @@ export const LandingHero: React.FC = () => {
           <Text
             textStyle="body.md"
             fontSize="18px"
-            lineHeight="22px"
+            lineHeight="28px"
             letterSpacing="normal"
             color="white"
             w="full"

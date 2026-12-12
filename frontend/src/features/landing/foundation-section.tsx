@@ -1,4 +1,5 @@
 import { colSpanWidth, Grid, GridCol } from "@/components/layout/grid";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
 import { NAV_H } from "@/components/site/site-constants";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
@@ -49,11 +50,7 @@ const FoundationLayer: React.FC<{ title: string; description: string }> = ({
     >
       {title}
     </Text>
-    <Text
-      fontSize="clamp(1rem, 1.55vw, 1.0625rem)"
-      lineHeight="1.45"
-      color="site.fg"
-    >
+    <Text fontSize="16px" lineHeight="25px" color="site.fg">
       {description}
     </Text>
   </Box>
@@ -133,9 +130,8 @@ export const FoundationSection: React.FC = () => {
     >
       <Text
         as="h2"
-        textStyle="d1"
-        fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
-        lineHeight="1.1"
+        {...SECTION_TITLE}
+        maxW="full"
         color="site.fg.strong"
         textWrap="balance"
         textAlign="center"

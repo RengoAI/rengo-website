@@ -1,6 +1,6 @@
 import { Section } from "@/components/layout/section";
 import { INK_BG } from "@/components/site/site-constants";
-import { SECTION_TITLE } from "@/components/site/site-styles";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
@@ -107,16 +107,12 @@ export const ApproachSection = () => {
               >
                 <Text
                   as="h3"
-                  fontFamily="body"
-                  fontWeight="300"
+                  {...CARD_TITLE}
                   fontSize={{
                     base: "24px",
                     md: "17px",
-                    lg: "21px",
-                    xl: "24px",
+                    lg: "clamp(21px, 2vw, 28px)",
                   }}
-                  letterSpacing="-0.035em"
-                  lineHeight="1.12"
                   textWrap="balance"
                 >
                   {title}
@@ -137,7 +133,7 @@ export const ApproachSection = () => {
                       id={`deployment-step-${index}`}
                       pt="12px"
                       fontSize={{ base: "16px", md: "14px", lg: "16px" }}
-                      lineHeight="1.45"
+                      lineHeight="1.5625"
                       // Keep line breaks stable while the panel expands.
                       w={{ md: "min(42cqw, 44ch)" }}
                       textWrap="pretty"

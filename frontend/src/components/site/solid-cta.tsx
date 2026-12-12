@@ -1,4 +1,5 @@
 import { ArrowLink, type ArrowLinkProps } from "@/components/site/arrow-link";
+import { INK_BG } from "@/components/site/site-constants";
 import { Box, type BoxProps } from "@chakra-ui/react";
 import React from "react";
 
@@ -15,7 +16,7 @@ const HOVER_EASE = "300ms ease-in-out";
  * crimson) stay off buttons.
  */
 const TONE_BG = {
-  dark: "overview.navy",
+  dark: INK_BG,
   light: "site.bg.raised",
   // Blue-grey, a step deeper than the tints; the Overview's haze leans teal.
   secondary: "silver.200",
@@ -30,7 +31,7 @@ const TONE_HOVER = {
 /** The label: white on navy, navy on the light tones. */
 const TONE_INK = {
   dark: "site.fg.onDark",
-  light: "overview.navy",
+  light: INK_BG,
   secondary: "overview.navy",
 } as const;
 
@@ -70,7 +71,7 @@ export const SolidCta: React.FC<
   >
     <ArrowLink
       color={TONE_INK[tone]}
-      fontWeight={300}
+      fontWeight={400}
       gap="20px"
       _hover={{}}
       {...labelProps}

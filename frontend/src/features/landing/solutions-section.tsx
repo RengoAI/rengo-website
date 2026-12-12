@@ -1,6 +1,6 @@
 import { Section } from "@/components/layout/section";
 import { INK_BG } from "@/components/site/site-constants";
-import { SECTION_TITLE } from "@/components/site/site-styles";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -198,11 +198,8 @@ export const SolutionsSection = () => {
               px="24px"
               pb="24px"
               bgImage={`linear-gradient(transparent, ${INK_BG}bf 65%, ${INK_BG}eb)`}
-              fontFamily="body"
-              fontSize="22px"
-              fontWeight="300"
-              lineHeight="1.1"
-              letterSpacing="-0.035em"
+              {...CARD_TITLE}
+              fontSize={{ base: "22px", lg: "clamp(22px, 2vw, 28px)" }}
               textWrap="balance"
               color="site.fg.onDark"
             >

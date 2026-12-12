@@ -5,7 +5,7 @@ import { INK_BG, NAV_H } from "@/components/site/site-constants";
 import { StillDots } from "@/components/site/statement-band";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { DARK_HERO_GRAIN } from "@/components/site/site-styles";
+import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
@@ -40,23 +40,20 @@ export const PlatformPage = () => (
         <Box position="relative" color="white" w="fit-content" maxW="full">
           <Text
             as="h1"
-            fontFamily="display"
-            fontWeight="400"
+            {...DISPLAY_TYPE}
             fontSize={{
               base: "36px",
               md: "44px",
               lg: "clamp(44px, 4vw, 56px)",
             }}
-            lineHeight="1.1"
-            letterSpacing="-0.36px"
           >
             Data Intelligence Platform
           </Text>
           <Text
             fontFamily="body"
             fontSize={{ base: "16px", lg: "18px" }}
-            fontWeight="300"
-            lineHeight="1.5"
+            fontWeight="400"
+            lineHeight={{ base: "25px", lg: "28px" }}
             mt="16px"
             // Let the heading determine the width of the whole block.
             css={{ contain: "inline-size" }}
