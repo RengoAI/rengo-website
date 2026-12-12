@@ -1,7 +1,7 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
-import { CHARCOAL_BG } from "@/components/site/site-constants";
+import { CHARCOAL_BG, NAV_H } from "@/components/site/site-constants";
 import { StillDots } from "@/components/site/statement-band";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -20,8 +20,10 @@ export const PlatformPage = () => (
         bg={CHARCOAL_BG}
         _before={DARK_HERO_GRAIN}
         rhythm="none"
-        pt={{ base: "80px", lg: "144px" }}
-        pb={{ base: "120px", md: "144px", lg: "288px" }}
+        minH={`calc(100svh - ${NAV_H}px)`}
+        display="flex"
+        alignItems="center"
+        py="clamp(32px, 8svh, 96px)"
       >
         <Box
           position="absolute"
@@ -38,17 +40,21 @@ export const PlatformPage = () => (
             as="h1"
             fontFamily="display"
             fontWeight="400"
-            fontSize={{ base: "36px", md: "44px" }}
-            lineHeight={{ base: "40px", md: "48px" }}
+            fontSize={{
+              base: "36px",
+              md: "44px",
+              lg: "clamp(44px, 4vw, 56px)",
+            }}
+            lineHeight="1.1"
             letterSpacing="-0.36px"
           >
             Data Intelligence Platform
           </Text>
           <Text
             fontFamily="body"
-            fontSize="16px"
+            fontSize={{ base: "16px", lg: "18px" }}
             fontWeight="300"
-            lineHeight="24px"
+            lineHeight="1.5"
             mt="16px"
             // Let the heading determine the width of the whole block.
             css={{ contain: "inline-size" }}
