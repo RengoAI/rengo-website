@@ -2,7 +2,6 @@ import { Section } from "@/components/layout/section";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { BookingBand } from "@/components/site/booking-band";
-import { ApproachSection } from "@/features/landing/approach-section";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { LandingHero } from "@/features/landing/landing-hero";
 import { SolutionsSection } from "@/features/landing/solutions-section";
@@ -94,9 +93,6 @@ export const LandingPage: React.FC = () => (
 
       <LandingIntro />
       <SolutionsSection />
-
-      {/* --- How we work ---------------------------------------------- */}
-      <ApproachSection />
 
       {/* --- Customer stories ------------------------------------------- */}
       <CustomerQuotes />
