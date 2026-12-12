@@ -149,8 +149,6 @@ export const CareersPage: React.FC = () => (
 
       <Section
         id="open-roles"
-        // The last section, so like the landing's close: with the footer
-        // under it, one screen (up to the shared cap).
         bg="site.bg.surface"
         minH={CLOSE_BAND_MIN_H}
         scrollMarginTop={`${NAV_H}px`}

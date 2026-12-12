@@ -16,18 +16,14 @@ export const FEATURE_BAND_CAP = 900;
  */
 export const FEATURE_BAND_MIN_H = `min(calc(100svh - ${NAV_H}px), ${FEATURE_BAND_CAP}px)`;
 
-/** The footer's height from tablets up (one row: 20px, 44px, 20px, 1px rule). */
-export const FOOTER_H = 85;
-
-/**
- * The closing band's minimum: the shared height less the footer's from
- * tablets up, so the close and the footer fill one screen together. Phones
- * stack the footer tall, so the close keeps the shared height there.
- */
+/** The footer has a 100px link group and 64px padding on either side from md. */
 export const CLOSE_BAND_MIN_H = {
-  base: FEATURE_BAND_MIN_H,
-  md: `calc(${FEATURE_BAND_MIN_H} - ${FOOTER_H}px)`,
+  base: "440px",
+  md: `max(440px, calc(${FEATURE_BAND_MIN_H} - 228px))`,
 };
 
 /** Where every "Book a call" CTA leads. */
 export const CONTACT_HREF = "mailto:sales@rengoai.com";
+
+/** Shared by the closing statement and its adjoining footer. */
+export const CLOSING_BG = "#191A1D";

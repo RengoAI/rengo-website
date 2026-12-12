@@ -9,7 +9,10 @@ import {
   LightField,
   type LightFieldVariant,
 } from "@/components/site/light-field";
-import { FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
+import {
+  CLOSING_BG,
+  FEATURE_BAND_MIN_H,
+} from "@/components/site/site-constants";
 import { TESTIMONIAL_WASHES } from "@/components/site/split-card";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
@@ -70,7 +73,8 @@ const OrderingDots: React.FC<{
   rest: number;
   /** Share of the grid's dots drawn, 0 to 1. */
   share: number;
-}> = ({ progress, tick, rest, share }) => {
+  luminous: boolean;
+}> = ({ progress, tick, rest, share, luminous }) => {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const dots = React.useRef<Dot[]>([]);
   const size = React.useRef({ w: 0, h: 0 });
@@ -152,11 +156,18 @@ const OrderingDots: React.FC<{
       w="full"
       h="full"
       pointerEvents="none"
+      opacity={luminous ? 0.65 : 1}
+      filter={luminous ? "drop-shadow(0 0 3px #d6e6ff)" : undefined}
       // Clear behind the statement and thinning out toward it, so the dots
       // gather at the band's edges and never touch the type.
       css={{
         maskImage:
           "radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, black 100%)",
+        ...(luminous && {
+          maskImage:
+            "radial-gradient(ellipse 60% 60% at center, transparent 35%, black 90%), linear-gradient(black 68%, transparent)",
+          maskComposite: "intersect",
+        }),
       }}
     />
   );
@@ -187,12 +198,8 @@ export const StatementBand: React.FC<{
   measure?: string;
   /** The heading's id, for a band labelled by it. */
   id?: string;
-  /**
-   * The band's ground: the blue wash (the opening statement), or "plain",
-   * the footer's light grey with the line in the strongest ink, so it pops
-   * (the close, running into the footer).
-   */
-  tone?: "wash" | "plain";
+  /** The dark close shares its ground with the footer. */
+  tone?: "wash" | "dark";
   /**
    * Hold the band still instead of animating on scroll: the dots stay this
    * far through their settle (0 scattered, 1 the grid) and the line shows
@@ -288,8 +295,8 @@ export const StatementBand: React.FC<{
       {...(fade
         ? // The page's own ground, which the light dissolves into.
           { bg: "site.bg.page", bgImage: "none" }
-        : tone === "plain"
-          ? { bg: "site.bg.footer", bgImage: "none" }
+        : tone === "dark"
+          ? { bg: CLOSING_BG, bgImage: "none" }
           : TESTIMONIAL_WASHES.mid)}
       // Most of a screen, not all of it.
       minH={minH}
@@ -318,6 +325,7 @@ export const StatementBand: React.FC<{
         />
       ) : (
         <OrderingDots
+          luminous={tone === "dark"}
           progress={progress}
           tick={tick}
           rest={dots?.rest ?? 1}
@@ -331,9 +339,13 @@ export const StatementBand: React.FC<{
         position="relative"
         textStyle="d1"
         // A step over the section headings (32px).
-        fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
+        fontSize={
+          tone === "dark"
+            ? { base: "2rem", md: "2.75rem", lg: "3.5rem" }
+            : { base: "1.75rem", md: "2.25rem", lg: "2.75rem" }
+        }
         lineHeight="1.1"
-        color={tone === "plain" ? "site.fg.strong" : "site.fg.heading"}
+        color={tone === "dark" ? "white" : "site.fg.heading"}
         textAlign="center"
         textWrap="balance"
         maxW={measure ? { md: measure } : undefined}
@@ -350,7 +362,7 @@ export const StatementBand: React.FC<{
         <Box
           as="span"
           display={description || measure ? undefined : { md: "block" }}
-          color={tone === "plain" ? "inherit" : "site.highlight"}
+          color={tone === "dark" ? "inherit" : "site.highlight"}
         >
           {words.slice(leadCount).map(({ w }, j) => (
             <Box
