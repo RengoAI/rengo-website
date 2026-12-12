@@ -4,7 +4,6 @@ import { SiteNav } from "@/components/site/site-nav";
 import { BookingBand } from "@/components/site/booking-band";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
-import { FoundationSection } from "@/features/landing/foundation-section";
 import { LandingHero } from "@/features/landing/landing-hero";
 import { SolutionsSection } from "@/features/landing/solutions-section";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
@@ -95,9 +94,6 @@ export const LandingPage: React.FC = () => (
 
       <LandingIntro />
       <SolutionsSection />
-
-      {/* Light band, static: the foundation's layers. */}
-      <FoundationSection />
 
       {/* --- How we work ---------------------------------------------- */}
       <ApproachSection />
