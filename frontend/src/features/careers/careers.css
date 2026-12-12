@@ -10,35 +10,27 @@
 }
 .careers-intro {
   padding: 68px var(--inset) 0;
-  display: grid;
-  gap: 10px;
-  align-items: start;
 }
 .careers-intro h1 {
   font-size: 38px;
   line-height: 1.2;
-}
-.careers-intro p {
-  line-height: 24px;
-  letter-spacing: -0.02em;
 }
 .careers-intro img {
   margin-top: 54px;
   width: 100%;
   aspect-ratio: 342 / 400;
   object-fit: cover;
-  grid-column: 1/-1;
 }
 .careers-statement {
   display: grid;
   place-items: center;
-  min-height: 150svh;
-  padding: 100px 7%;
+  padding: calc(1.5 * var(--section-space)) var(--inset)
+    calc(0.5 * var(--section-space));
+  text-align: center;
 }
-.careers-statement p {
+.careers-statement h2 {
   font-size: 28px;
-  max-width: 1053px;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 @keyframes reveal-word {
   from {
@@ -50,7 +42,7 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .careers-statement p {
+    .careers-statement h2 {
       view-timeline-name: --statement;
     }
     .careers-statement span {
@@ -58,33 +50,6 @@
       animation-timeline: --statement;
     }
   }
-}
-.careers-team canvas {
-  width: min(1100px, 100vw);
-  aspect-ratio: 1;
-  max-width: none;
-  mix-blend-mode: screen;
-}
-.careers-team h2 {
-  max-width: 320px;
-  text-wrap: balance;
-}
-.careers-team {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  color: white;
-  padding: var(--section-space) var(--inset);
-  gap: 16px;
-  isolation: isolate;
-  overflow: hidden;
-}
-.careers-team p {
-  color: rgba(255, 255, 255, 0.8);
-}
-.careers-team > a {
-  margin: 24px 0 0;
 }
 .careers-roles {
   padding-block: var(--section-space);
@@ -135,35 +100,6 @@
 .careers-contact a:hover {
   text-decoration: underline;
 }
-.careers-close {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 640px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 36px;
-  color: white;
-  text-align: center;
-  padding-inline: var(--inset);
-  background: #1b2639;
-}
-.careers-close::before {
-  content: "";
-  position: absolute;
-  inset: -40px;
-  z-index: -1;
-  background: url("/img/rebrand/use-case-investor-relations.webp") center/cover;
-  filter: blur(24px) grayscale(0.7);
-  transform: scaleX(4);
-  opacity: 0.32;
-}
-.careers-close h2 {
-  max-width: 660px;
-  text-wrap: balance;
-}
 @media (min-width: 810px) {
   .careers {
     --inset: 40px;
@@ -175,19 +111,11 @@
     font-size: 48px;
     line-height: 1.05;
   }
-  .careers-intro p {
-    max-width: 500px;
-  }
   .careers-intro img {
     aspect-ratio: 0.9125;
   }
-  .careers-statement {
-    padding-inline: 6%;
-    min-height: calc(100svh + 90px);
-  }
-  .careers-statement p {
+  .careers-statement h2 {
     font-size: 42px;
-    max-width: 1128px;
   }
   .careers-roles > h2 {
     margin-bottom: 89px;
@@ -211,17 +139,15 @@
     --section-space: 120px;
   }
   .careers-intro {
-    grid-template-columns: 1fr 500px;
     padding-top: 108px;
   }
   .careers-intro img {
     aspect-ratio: auto;
     height: 800px;
-    margin-top: 50px;
+    margin-top: 60px;
   }
-  .careers-statement p {
+  .careers-statement h2 {
     font-size: 62px;
-    max-width: 1053px;
   }
   .careers-roles > h2 {
     font-size: 40px;

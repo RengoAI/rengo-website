@@ -69,15 +69,12 @@ const benefits = (salaryRange: string): JobSection => ({
   ],
 });
 
-export const TEAM_STATEMENT =
-  "A typical engineer here owns a product surface area that would normally be covered by an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.";
-
 const HOW_RENGO_IS_DIFFERENT: JobSection = {
   heading: "How Rengo is different",
   blocks: [
     {
       type: "paragraph",
-      text: TEAM_STATEMENT,
+      text: "A typical engineer here owns a product surface area that would normally be covered by an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.",
     },
     {
       type: "paragraph",

@@ -6,8 +6,7 @@
   font-size: 16px;
   line-height: 1.5;
 }
-:is(.editorial, .blog, .careers) :is(h1, h2, h3),
-.careers-statement p {
+:is(.editorial, .blog, .careers) :is(h1, h2, h3) {
   font-family: Geist, "Inter Variable", sans-serif;
   font-size: 28px;
   font-weight: 300;
