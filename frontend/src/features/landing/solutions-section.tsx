@@ -1,7 +1,8 @@
 import { Section } from "@/components/layout/section";
-import { GRAIN_TILE, SECTION_TITLE } from "@/components/site/site-styles";
+import { SECTION_TITLE } from "@/components/site/site-styles";
+import { PhotoCard } from "./photo-card";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { Box, chakra, Image, Text } from "@chakra-ui/react";
+import { Box, chakra, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,26 +10,20 @@ const SOLUTIONS = [
   {
     title: "Operational Value Creation",
     photo: "value-creation",
-    position: "62% center",
-    focus: "39% 26%",
   },
   {
     title: "Portfolio Management",
     photo: "portfolio-management",
-    focus: "32% 57%",
   },
   {
     title: "Investor Relations",
     photo: "investor-relations",
-    focus: "47% 50%",
   },
   {
     title: "Legal & Compliance",
     photo: "legal-compliance",
-    position: "center 55%",
-    focus: "53% 42%",
   },
-];
+] as const;
 
 export const SolutionsSection = () => {
   const list = useRef<HTMLUListElement>(null);
@@ -150,66 +145,15 @@ export const SolutionsSection = () => {
         mt={{ base: "16px", md: "40px" }}
         gap="gridGutter"
       >
-        {SOLUTIONS.map(({ title, photo, position, focus }) => (
+        {SOLUTIONS.map(({ title, photo }) => (
           <Box
             as="li"
             key={photo}
-            position="relative"
-            overflow="hidden"
-            borderRadius="10px"
-            bg="site.fg.strong"
             flex="none"
             w="min(92%, clamp(330px, 34vw, 480px))"
-            aspectRatio={1}
             scrollSnapAlign="start"
-            display="flex"
-            alignItems="flex-end"
           >
-            <Image
-              src={`/img/rebrand/use-case-${photo}.webp`}
-              alt=""
-              loading="lazy"
-              position="absolute"
-              inset={0}
-              w="full"
-              h="full"
-              objectFit="cover"
-              objectPosition={position}
-              filter="saturate(0.65)"
-            />
-            <Box
-              position="absolute"
-              inset={0}
-              backdropFilter="blur(4px)"
-              css={{
-                maskImage: `radial-gradient(circle at ${focus}, transparent 18%, black 65%)`,
-              }}
-            />
-            <Box
-              position="absolute"
-              inset={0}
-              bgImage={GRAIN_TILE}
-              bgSize="200px 200px"
-              opacity={0.08}
-            />
-            <Text
-              as="h3"
-              position="relative"
-              w="full"
-              pt="96px"
-              px="24px"
-              pb="24px"
-              bgImage="linear-gradient(transparent, rgba(0, 0, 0, 0.72) 65%, rgba(0, 0, 0, 0.85))"
-              fontFamily="body"
-              fontSize="22px"
-              fontWeight="300"
-              lineHeight="1.1"
-              letterSpacing="-0.035em"
-              textWrap="balance"
-              color="site.fg.onDark"
-            >
-              {title}
-            </Text>
+            <PhotoCard photo={photo} title={title} />
           </Box>
         ))}
       </chakra.ul>
