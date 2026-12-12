@@ -9,7 +9,7 @@ const Card = chakra(Link);
 
 const offerings = [
   { title: "Data Intelligence Platform", hash: "", background: "#222326" },
-  { title: "Applied AI Services", hash: "#how-we-work", background: "#302E2C" },
+  { title: "Applied AI", hash: "#how-we-work", background: "#302E2C" },
 ];
 
 export const WhatWeDoSection = () => (
