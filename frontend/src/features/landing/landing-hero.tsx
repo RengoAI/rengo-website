@@ -1,595 +1,119 @@
 import { Section } from "@/components/layout/section";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { easeInOut, lerp } from "@/components/site/canvas/canvas-utils";
-import {
-  firstPulseAt,
-  HERO_ACCENT,
-  HERO_BLUES,
-  HERO_DOT,
-  HERO_DOT_GROW,
-  SITE_SPACING,
-  dotScale,
-  HERO_GREYS,
-  HERO_HIGHLIGHT,
-  HERO_PALE,
-  pulseGrowth,
-  siteDotAt,
-  DOT_FLECK,
-} from "@/components/site/canvas/hero-dots";
+import { drawLight, lightTint } from "@/components/site/canvas/luminous-dot";
 import { useCanvasLoop } from "@/components/site/canvas/use-canvas-loop";
-import {
-  CHARCOAL_BG,
-  CONTACT_HREF,
-  NAV_H,
-} from "@/components/site/site-constants";
+import { INK_BG, CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
 import { DARK_HERO_GRAIN } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, Text } from "@chakra-ui/react";
-import { parseToRgba } from "color2k";
 import React from "react";
 
-/**
- * Dots gather into sixteen rolling lines above the headline and CTA.
- * Each dot returns to its starting point before the next pass.
- *
- * Click the hero (or press R) to restart with a fresh scatter. Reduced
- * motion gets the formed bed, still.
- */
-
-/** The hero's copy. */
 const HEADLINE = "Accelerating enterprise transformation through AI";
 
-// ---- Formation ---------------------------------------------------------
-/**
- * Column spacing, px: designed as 108 columns over a 1440px desktop (13⅓px
- * apart for 4px dots), tightened by SITE_SPACING for the site's smaller
- * dots — about 6px. Narrower canvases get fewer columns at the same spacing
- * (never more than a 1440px desktop's), so a phone's bed is as dense as a
- * desktop's.
- */
-const DOT_COL_SPACING = (1440 / 108) * SITE_SPACING;
-const MAX_COLS = Math.ceil(1440 / DOT_COL_SPACING);
-const dotCount = (w: number) =>
-  Math.min(MAX_COLS, Math.ceil(w / (DOT_COL_SPACING * figureScale(w)))) * 16;
-const LINES = 16;
-const LINE_GAP = 4; // px, centre to centre
-const DURATION = 25; // seconds until the last dot is fully pulled in
-/** Spread of per-dot start delays, as a share of DURATION. */
-const STAGGER = 0.04;
-/**
- * The pull's ease-out exponent: front-loaded so dots leave the scatter
- * almost at once, with a long gentle settle that still ends at DURATION.
- */
-const EASE = (() => {
-  const half = (1 - 0.5 ** (1 / 3)) * 0.2;
-  return Math.log(0.5) / Math.log(1 - half);
-})();
-const PULL = 0.02; // spring strength toward the slot
-const FLOAT_BAND = 400; // maximum scatter height at full size
-
-// ---- The wave ------------------------------------------------------------
-// Each line of the formed bed rolls in its own slow travelling wave — its own
-// phase, wavelength, speed and direction — so the rows move independently.
-const WAVE_AMP = 24; // px, peak displacement
-/** Each line's share of WAVE_AMP: 12–24px. */
-const WAVE_AMP_RANGE: [number, number] = [0.5, 1];
-/** This many lines, picked once, swell to WAVE_BIG_SCALE × WAVE_AMP. */
-const WAVE_BIG_LINES = 3;
-const WAVE_BIG_SCALE = 3;
-const WAVE_LENGTH: [number, number] = [480, 800]; // px, crest to crest
-const WAVE_PERIOD: [number, number] = [5, 9]; // seconds per cycle
-/** px from its slot at which a landing dot starts to join the wave. */
-const WAVE_JOIN = 8;
-/**
- * The figure's px sizes are set for a full-width canvas. A narrower canvas
- * shrinks the figure evenly — wavelength, wave height, line gap and column
- * spacing alike — so it keeps the desktop's proportions, stopping at half
- * size (see `dotScale`).
- */
-const figureScale = dotScale;
-
-// ---- The loop ------------------------------------------------------------
-/** Seconds the formed bed holds its wave before the dots drift back. */
-const LOOP_HOLD = 10;
-/**
- * Seconds the dots take to drift back to where they started, each one
- * setting off within the first LOOP_SCATTER_SPREAD of it so they peel away
- * gradually rather than all at once.
- */
-const LOOP_SCATTER = 4.5;
-const LOOP_SCATTER_SPREAD = 0.35;
-/** The share of dots that must have landed for the bed to count as formed,
- * and how close (px) a dot must be to its slot. */
-const LOOP_FORMED_SHARE = 0.98;
-const LOOP_LANDED = 1;
-
-// ---- Trails ----------------------------------------------------------------
-/**
- * Each dot keeps its recent positions and draws them behind it, each step
- * back RETAIN dimmer, so moving dots leave a short trail. Kept short: a long
- * one smears fast dots into a blur.
- */
-const RETAIN = 0.55;
-const TRAIL_LEN = 6; // RETAIN^6 ≈ 3%, past which a trail point is invisible
-
-/**
- * A gap this long (s) between frames means the loop was paused: the hero
- * scrolled off screen or the tab was hidden. The clock skips the gap, so the
- * animation resumes where it left off instead of jumping ahead, and trails
- * are dropped so no dot streaks from where it was.
- */
-const PAUSE_GAP = 0.25;
-
-// ---- Colour ----------------------------------------------------------------
-/** The ground: the site surface. The canvas is transparent over it. */
-const GROUND = parseToRgba(CHARCOAL_BG);
-/** Unsettled dots sit this far from the ground toward their shade; landed,
- * they take it in full. */
-const DRIFT_STRENGTH = 0.6;
-/** The lightest grey on 60% of the dots, more than the shared palette's. */
-const PALE = { ...HERO_PALE, share: 0.6 };
-
-/** Share of dots in the fleck colour (DOT_FLECK). */
-const FLECK_SHARE = 0.08;
-
-const toRgb = (c: string) => parseToRgba(c).slice(0, 3);
-const FLECK_RGB = toRgb(DOT_FLECK);
-const ACCENT_RGB = toRgb(HERO_ACCENT.color);
-const HIGHLIGHT_RGB = toRgb("#FFFFFF");
-const PALE_RGB = toRgb(PALE.color);
-const GREYS_RGB = HERO_GREYS.map(toRgb);
-const BLUES_RGB = HERO_BLUES.map(toRgb);
-
-/**
- * A dot's shade: FLECK_SHARE in the fleck colour; the rest split as before — the
- * accent's share, then the white highlight's, then the pale grey's, then half greys
- * and half blues, each a random mix of two of its family.
- */
-const dotShade = () => {
-  if (Math.random() < FLECK_SHARE) return FLECK_RGB;
-  let u = Math.random();
-  if (u < HERO_ACCENT.share) return ACCENT_RGB;
-  u -= HERO_ACCENT.share;
-  if (u < HERO_HIGHLIGHT.share) return HIGHLIGHT_RGB;
-  u -= HERO_HIGHLIGHT.share;
-  if (u < PALE.share) return PALE_RGB;
-  const family = Math.random() < 0.5 ? GREYS_RGB : BLUES_RGB;
-  const a = family[Math.floor(Math.random() * family.length)];
-  const b = family[Math.floor(Math.random() * family.length)];
-  const f = Math.random();
-  return [0, 1, 2].map((c) => lerp(a[c], b[c], f));
-};
-
-/** A dot's colour `k` of the way from the ground to its shade, as CSS. */
-const groundToShade = (shade: number[], k: number) =>
-  `rgb(${lerp(GROUND[0], shade[0], k)},${lerp(GROUND[1], shade[1], k)},${lerp(
-    GROUND[2],
-    shade[2],
-    k,
-  )})`;
-
-/** A stable 0..1 value per line and channel. */
-const lineHash = (line: number, k: number) => {
-  const v = Math.sin(line * 127.1 + k * 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
-
-/** One line's travelling wave. */
-type WaveLine = {
-  /** px, crest to crest. */
-  length: number;
-  /** Seconds per cycle. */
-  period: number;
-  /** Travel direction, ±1. */
-  dir: number;
-  /** Phase offset, in cycles. */
-  offset: number;
-  /** px, peak displacement. */
-  amp: number;
-};
-
-/** The lines that swell to WAVE_BIG_SCALE, keyed by offset, rounded. */
-const BIG_LINES = new Set(
-  Array.from({ length: LINES }, (_, i) => Math.round(i * LINE_GAP))
-    .sort((a, b) => lineHash(a, 4) - lineHash(b, 4))
-    .slice(0, WAVE_BIG_LINES),
-);
-
-/** Each line's wave, worked out once per line rather than per dot. */
-const WAVES = new Map<number, WaveLine>();
-const waveLine = (line: number) => {
-  let v = WAVES.get(line);
-  if (!v) {
-    v = {
-      length: lerp(...WAVE_LENGTH, lineHash(line, 0)),
-      period: lerp(...WAVE_PERIOD, lineHash(line, 1)),
-      dir: lineHash(line, 2) < 0.5 ? -1 : 1,
-      offset: lineHash(line, 3),
-      amp: BIG_LINES.has(line)
-        ? WAVE_AMP * WAVE_BIG_SCALE
-        : WAVE_AMP * lerp(...WAVE_AMP_RANGE, lineHash(line, 5)),
+// Give each point a permanent position on both surfaces. The Fibonacci
+// distribution and equal-angle cube projection follow the brand-site hero.
+const makeCloud = (count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const y = 1 - (2 * (i + 0.5)) / count;
+    const ring = Math.sqrt(1 - y * y);
+    const angle = Math.PI * (3 - Math.sqrt(5)) * i;
+    const x = ring * Math.cos(angle),
+      z = ring * Math.sin(angle);
+    const major = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+    const face = (n: number) => ((0.81 * 4) / Math.PI) * Math.atan(n / major);
+    const normal = (n: number) => (Math.abs(n) === major ? Math.sign(n) : 0);
+    return {
+      x,
+      y,
+      z,
+      cx: face(x),
+      cy: face(y),
+      cz: face(z),
+      nx: normal(x),
+      ny: normal(y),
+      nz: normal(z),
+      phase: Math.random() * 2 * Math.PI,
+      delay: Math.random(),
+      tint: lightTint(Math.random()),
+      size: Math.random() ** 6,
+      scatterX: Math.random() - 0.5,
+      scatterY: Math.random() - 0.5,
     };
-    WAVES.set(line, v);
-  }
-  return v;
-};
+  });
 
-type Dot = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  /** Share of DURATION before this dot's pull begins. */
-  delay: number;
-  /** Its slot: x, its line (0 is the top), and that line's offset below the
-   * first. */
-  tx: number;
-  line: number;
-  ty: number;
-  /** Its shade, [r, g, b]. */
-  shade: number[];
-  /** Seconds into the pass at which its current or next swell begins. */
-  pulseAt: number;
-  /** Last TRAIL_LEN positions as x,y pairs, a ring buffer at `head`. */
-  trail: Float32Array;
-  head: number;
-  count: number;
-  /** The strength `fill` was last built for, and that colour as CSS, so a
-   * settled dot doesn't rebuild the same string every frame. */
-  k: number;
-  fill: string;
-  /** Starting fractions across the canvas and down the scatter band. */
-  sxN: number;
-  syN: number;
-  /** Its strength when the drift began; and when in the drift it sets off,
-   * 0..1. */
-  sk: number;
-  stagger: number;
-  /** Where it was last drawn, so a retrigger can disperse from there. */
-  lx: number;
-  ly: number;
-};
-
-/**
- * Evenly spaced slots along the lines, handed out in order of each dot's
- * starting x so dots travel mostly vertically and don't cross. Each run of
- * LINES dots shares a column, and within it the dot that starts highest
- * takes the top line. The smaller-wave lines' dots share each column's x,
- * so they stack on one vertical axis; the BIG_LINES are slid along by a
- * golden-ratio fraction of the spacing, off those columns.
- */
-const assignSlots = (dots: Dot[], width: number) => {
-  const cols = Math.ceil(dots.length / LINES);
-  const spacing = width / cols;
-  const byX = [...dots].sort((a, b) => a.x - b.x);
-  for (let col = 0; col < cols; col++) {
-    byX
-      .slice(col * LINES, (col + 1) * LINES)
-      .sort((a, b) => a.y - b.y)
-      .forEach((d, line) => {
-        const shift = BIG_LINES.has(Math.round(line * LINE_GAP))
-          ? (line * 0.618034) % 1
-          : 0;
-        d.tx = ((col + shift) * spacing) % width;
-        d.line = line;
-        d.ty = line * LINE_GAP * SITE_SPACING * figureScale(width);
-      });
-  }
-};
-
-/** A square dot, half-width `r`, centred on x, y. */
-const mark = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) =>
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+const smooth = (n: number) => easeInOut(Math.min(1, Math.max(0, n)));
 
 export const LandingHero: React.FC = () => {
-  const sim = React.useRef({
-    dots: [] as Dot[],
-    start: 0,
-    restart: true,
-    /** When (seconds into this pass) the bed formed, and when the dots
-     * began drifting back to their starts. */
-    formedAt: null as number | null,
-    scatterAt: null as number | null,
-    /** The previous frame's time, to spot a pause. */
-    lastT: 0,
-    /** The canvas width and bed position last frame, to carry the dots
-     * across a resize. */
-    w: 0,
-    layerY: 0,
-    /** A click or R asked for a fresh pass. */
-    retrigger: false,
-    /** The current drift starts from where the dots were drawn (a
-     * retrigger) rather than from the formed bed. */
-    driftFromDrawn: false,
-  });
+  const cloud = React.useRef<ReturnType<typeof makeCloud>>([]);
+  const time = React.useRef(0);
   const restart = React.useCallback(() => {
-    sim.current.retrigger = true;
+    time.current = 0;
   }, []);
-
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "r" || e.key === "R") restart();
+      if (e.key.toLowerCase() === "r") restart();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [restart]);
 
-  const canvasRef = useCanvasLoop(({ ctx, w, h, t, dt, reduced, resized }) => {
-    const s = sim.current;
-    const g = figureScale(w);
-    const bedHeight = (LINES - 1) * LINE_GAP * SITE_SPACING * g;
-    const layerY = (h - bedHeight) / 2;
-    const scatterHeight = Math.min(h, FLOAT_BAND * g);
-    // A resize carries the dots with the layout: stretched to the new width
-    // and moved with the bed, so nothing bunches up or jumps.
-    if (resized && s.w && s.dots.length) {
-      const kx = w / s.w;
-      const dy = layerY - s.layerY;
-      for (const d of s.dots) {
-        d.x *= kx;
-        d.lx *= kx;
-        d.y += dy;
-        d.ly += dy;
-        d.count = 0;
-      }
-    }
-    s.w = w;
-    s.layerY = layerY;
-
-    /** A new dot, its start not yet picked. */
-    const makeDot = (): Dot => ({
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      delay: Math.random() * STAGGER,
-      tx: 0,
-      line: 0,
-      ty: 0,
-      shade: dotShade(),
-      pulseAt: firstPulseAt(),
-      trail: new Float32Array(TRAIL_LEN * 2),
-      head: 0,
-      count: 0,
-      k: NaN,
-      fill: "",
-      sxN: 0,
-      syN: 0,
-      sk: 1,
-      stagger: Math.random(),
-      lx: 0,
-      ly: 0,
-    });
-
-    /** A fresh random start in the band around the bed, as stored on a dot. */
-    const pickStart = (d: Pick<Dot, "sxN" | "syN">) => {
-      d.sxN = Math.random();
-      d.syN = Math.random();
-    };
-    const startX = (d: Dot) => d.sxN * w;
-    const startY = (d: Dot) => h / 2 + (d.syN - 0.5) * scatterHeight;
-
-    // A resize that changes how many dots fit: add or drop dots to match,
-    // the new ones appearing in the scatter, then disperse and form again.
-    const count = dotCount(w);
-    if (resized && s.dots.length && count !== s.dots.length && !s.restart) {
-      if (count < s.dots.length) {
-        s.dots.length = count;
-      } else {
-        while (s.dots.length < count) {
-          const d = makeDot();
-          pickStart(d);
-          d.lx = startX(d);
-          d.ly = startY(d);
-          s.dots.push(d);
-        }
-      }
-      if (reduced) assignSlots(s.dots, w);
-      else s.retrigger = true;
-    }
-
-    if (s.retrigger) {
-      s.retrigger = false;
-      if (s.dots.length && !s.restart && !reduced) {
-        // Disperse from wherever the dots are drawn now to fresh starts,
-        // then form again, rather than jumping to a new scatter.
-        const elapsedNow = t - s.start;
-        for (const d of s.dots) {
-          d.x = d.lx;
-          d.y = d.ly;
-          d.vx = 0;
-          d.vy = 0;
-          d.sk = Number.isNaN(d.k) ? DRIFT_STRENGTH : d.k;
-          d.count = 0;
-          pickStart(d);
-        }
-        s.formedAt = null;
-        s.scatterAt = elapsedNow;
-        s.driftFromDrawn = true;
-      } else {
-        s.restart = true;
-      }
-    }
-
-    if (s.restart) {
-      s.dots = Array.from({ length: count }, makeDot);
-      for (const d of s.dots) {
-        pickStart(d);
-        d.x = startX(d);
-        d.y = startY(d);
-      }
-      assignSlots(s.dots, w);
-      s.driftFromDrawn = false;
-      s.start = t;
-      s.restart = false;
-      s.formedAt = null;
-      s.scatterAt = null;
-    } else if (resized) {
-      assignSlots(s.dots, w);
-    }
-
+  const canvasRef = useCanvasLoop(({ ctx, w, h, dt, reduced }) => {
+    // Size against the space between the nav and copy, including portrait screens.
+    const radius = Math.min(w * 0.36, h * 0.56);
+    const count = Math.min(5400, Math.max(1500, Math.round(radius * 11)));
+    if (cloud.current.length !== count) cloud.current = makeCloud(count);
+    time.current += dt;
+    const t = reduced ? 3 : time.current;
+    // Hold each form for four seconds and ease directly into the next.
+    const cycle = t % 16;
+    const cube = smooth((cycle - 4) / 4) - smooth((cycle - 12) / 4);
+    // The tilted cube projects a higher corner than the sphere. Lower its
+    // centre during the morph to keep the upper silhouettes level.
+    const centerY = h * 0.54 + radius * (0.4 + 0.42 * cube);
+    const turn = 0.26 + t * 0.054;
+    const tilt = 0.34 + 0.06 * Math.sin(t * 0.27);
+    const ct = Math.cos(turn),
+      st = Math.sin(turn),
+      cp = Math.cos(tilt),
+      sp = Math.sin(tilt);
+    const dotSize = Math.min(1.45, Math.max(0.8, radius / 290));
     ctx.clearRect(0, 0, w, h);
-    // HERO_DOT, growing on larger screens (siteDotAt).
-    const dot = siteDotAt(g);
-    const r = dot / 2;
-    // A swell takes it HERO_DOT_GROW's share (40%) wider, at any size.
-    const grow = dot * (HERO_DOT_GROW / HERO_DOT);
-
-    // Reduced motion: skip the journey, show the formed layer.
-    if (reduced) {
-      for (const d of s.dots) {
-        ctx.fillStyle = `rgb(${d.shade[0]},${d.shade[1]},${d.shade[2]})`;
-        mark(ctx, d.tx, layerY + d.ty, r);
-      }
-      return;
-    }
-
-    // Skip over a pause rather than jumping ahead by it.
-    if (s.lastT && t - s.lastT > PAUSE_GAP) {
-      s.start += t - s.lastT;
-      for (const d of s.dots) d.count = 0;
-    }
-    s.lastT = t;
-
-    // The motion is tuned per 60fps frame; scale to real frame time.
-    const f = dt * 60;
-    const damp = 1 - (1 - 0.08) ** f;
-    const elapsed = t - s.start;
-    const global = Math.min(elapsed / DURATION, 1);
-    // How far through drifting back to the start this pass is, or -1 while
-    // forming and holding.
-    const scatter =
-      s.scatterAt !== null ? (elapsed - s.scatterAt) / LOOP_SCATTER : -1;
-    let landed = 0;
-
-    /** A dot's wave offset, eased in over its last few px of landing so the
-     * bed only moves once it has formed. */
-
-    const waveAt = (d: Dot) => {
-      const join = Math.min(
-        Math.max(1 - Math.abs(layerY + d.ty - d.y) / WAVE_JOIN, 0),
-        1,
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const d of cloud.current) {
+      const form = smooth((t - d.delay * 0.6) / 1.65);
+      const x = lerp(d.x, d.cx, cube),
+        y = lerp(d.y, d.cy, cube),
+        z = lerp(d.z, d.cz, cube);
+      const depth = z * ct - x * st;
+      const front = depth * cp + y * sp;
+      const perspective = 4.2 / (4.2 - front);
+      const px = (x * ct + z * st) * perspective;
+      const py = (y * cp - depth * sp) * perspective;
+      const facing = lerp(
+        front,
+        (d.nz * ct - d.nx * st) * cp + d.ny * sp,
+        cube,
       );
-      const { length, period, dir, offset, amp } = waveLine(
-        // Keyed by the line's desktop offset, so each line keeps its own wave
-        // at every size.
-        Math.round(d.line * LINE_GAP),
+      const light = Math.max(
+        0,
+        Math.min(1, 0.48 - 0.48 * py - 0.22 * px + 0.2 * facing),
       );
-      const phase =
-        (d.tx / (length * g)) * Math.PI * 2 +
-        offset * Math.PI * 2 -
-        dir * (elapsed / period) * Math.PI * 2;
-      return amp * g * Math.sin(phase) * join * join * (3 - 2 * join);
-    };
-
-    /** One dot at x, y and strength k, behind its trail unless `still`. */
-    const drawDot = (
-      d: Dot,
-      x: number,
-      y: number,
-      k: number,
-      still: boolean,
-    ) => {
-      if (k !== d.k) {
-        d.k = k;
-        d.fill = groundToShade(d.shade, k);
-      }
-      ctx.fillStyle = d.fill;
-      // The trail: oldest first, each step back one RETAIN dimmer.
-      for (let age = still ? 0 : d.count; age >= 1; age--) {
-        const i = (d.head - age + TRAIL_LEN) % TRAIL_LEN;
-        ctx.globalAlpha = RETAIN ** age;
-        ctx.fillRect(d.trail[i * 2] - r, d.trail[i * 2 + 1] - r, r * 2, r * 2);
-      }
-      ctx.globalAlpha = 1;
-      mark(ctx, x, y, r + pulseGrowth(d, elapsed, grow));
-      d.lx = x;
-      d.ly = y;
-      d.trail[d.head * 2] = x;
-      d.trail[d.head * 2 + 1] = y;
-      d.head = (d.head + 1) % TRAIL_LEN;
-      d.count = Math.min(d.count + 1, TRAIL_LEN);
-    };
-
-    for (const d of s.dots) {
-      if (scatter >= 0) {
-        // Drifting back: from its place in the wave to where it started,
-        // fading back to its starting strength, setting off at its own
-        // moment early in the drift.
-        const own =
-          (scatter - d.stagger * LOOP_SCATTER_SPREAD) /
-          (1 - LOOP_SCATTER_SPREAD);
-        const e = easeInOut(Math.min(Math.max(own, 0), 1));
-        drawDot(
-          d,
-          lerp(d.x, startX(d), e),
-          lerp(s.driftFromDrawn ? d.y : d.y + waveAt(d), startY(d), e),
-          lerp(d.sk, DRIFT_STRENGTH, e),
-          false,
-        );
-        continue;
-      }
-
-      // Per-dot eased progress (staggered so they arrive gradually).
-      let p = Math.min(Math.max((global - d.delay) / (1 - d.delay), 0), 1);
-      p = 1 - (1 - p) ** EASE;
-
-      // Spring toward the dot's slot (shortest wrapped distance in x).
-      let dx = d.tx - d.x;
-      if (dx > w / 2) dx -= w;
-      if (dx < -w / 2) dx += w;
-      d.vx = lerp(d.vx, dx * PULL * p, damp);
-      d.vy = lerp(d.vy, (layerY + d.ty - d.y) * PULL * p, damp);
-      d.x += d.vx * f;
-      d.y += d.vy * f;
-      if (d.x < 0) d.x += w;
-      if (d.x > w) d.x -= w;
-
-      if (
-        p > 0.98 &&
-        Math.abs(d.tx - d.x) < LOOP_LANDED &&
-        Math.abs(layerY + d.ty - d.y) < LOOP_LANDED
-      ) {
-        landed++;
-      }
-
-      // Dots come up to full strength as they join the layer.
-      drawDot(
-        d,
-        d.x,
-        d.y + waveAt(d),
-        lerp(DRIFT_STRENGTH, 1, p),
-        p > 0.99 && Math.abs(d.vx) + Math.abs(d.vy) < 0.02,
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.6 + d.phase);
+      const strength =
+        (0.24 + 0.65 * light + 0.18 * d.size) *
+        (0.2 + 0.8 * smooth((facing + 0.2) / 0.5));
+      drawLight(
+        ctx,
+        w / 2 + lerp(d.scatterX * w, px * radius, form),
+        lerp(h * (0.54 + 0.72 * d.scatterY), centerY + radius * py, form),
+        dotSize * perspective * (0.59 + d.size * (0.5 + 0.62 * pulse)),
+        d.tint,
+        strength * lerp(0.36, 1, form),
       );
     }
-
-    if (s.scatterAt === null) {
-      if (s.formedAt === null && landed >= s.dots.length * LOOP_FORMED_SHARE) {
-        s.formedAt = elapsed;
-      }
-      if (s.formedAt !== null && elapsed - s.formedAt >= LOOP_HOLD) {
-        s.scatterAt = elapsed;
-        for (const d of s.dots) d.sk = d.k;
-      }
-    } else if (scatter >= 1) {
-      // Back where they started: form the bed again from here, keeping each
-      // dot's pulse on its schedule across the new pass's clock.
-      for (const d of s.dots) {
-        d.x = startX(d);
-        d.y = startY(d);
-        d.vx = 0;
-        d.vy = 0;
-        d.count = 0;
-        d.pulseAt -= elapsed;
-      }
-      // Slots by the dots' new starting x, so they travel straight down or
-      // up to the bed, even if the starts or the layout have changed.
-      assignSlots(s.dots, w);
-      s.driftFromDrawn = false;
-      s.start = t;
-      s.formedAt = null;
-      s.scatterAt = null;
-    }
+    ctx.restore();
   });
 
   return (
@@ -601,13 +125,19 @@ export const LandingHero: React.FC = () => {
       pt={`${NAV_H}px`}
       display="flex"
       flexDirection="column"
-      bg={CHARCOAL_BG}
+      bg={INK_BG}
       _before={DARK_HERO_GRAIN}
       onClick={restart}
       cursor="default"
     >
       <Box position="relative" flex="1" minH={{ base: "200px", lg: "280px" }}>
-        <CanvasFill ref={canvasRef} />
+        <CanvasFill
+          ref={canvasRef}
+          css={{
+            maskImage:
+              "linear-gradient(transparent, black 8%, black 56%, transparent 100%)",
+          }}
+        />
       </Box>
       <Section
         as="div"

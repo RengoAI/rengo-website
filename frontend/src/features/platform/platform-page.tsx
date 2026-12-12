@@ -1,7 +1,7 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
-import { CHARCOAL_BG, NAV_H } from "@/components/site/site-constants";
+import { INK_BG, NAV_H } from "@/components/site/site-constants";
 import { StillDots } from "@/components/site/statement-band";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -17,7 +17,7 @@ export const PlatformPage = () => (
       <Section
         position="relative"
         overflow="hidden"
-        bg={CHARCOAL_BG}
+        bg={INK_BG}
         _before={DARK_HERO_GRAIN}
         rhythm="none"
         minH={`calc(100svh - ${NAV_H}px)`}

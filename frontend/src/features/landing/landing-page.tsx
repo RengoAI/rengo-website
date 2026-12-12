@@ -84,8 +84,6 @@ export const LandingPage: React.FC = () => (
 
     <Box as="main" id="main">
       {/* --- Hero ---------------------------------------------------------- */}
-      {/* Scattered dots are pulled into the data layer above the copy, where
-        each line rolls in its own gentle wave. */}
       <LandingHero />
 
       <SolutionsSection />

@@ -1,8 +1,9 @@
 import { colSpanWidth, Grid, GridCol } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
-import { NAV_H } from "@/components/site/site-constants";
+import { LayerLights } from "./layer-lights";
+import { INK_BG, NAV_H } from "@/components/site/site-constants";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
-import { prefersReducedMotion } from "@/shared/utils/motion";
+import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { GRID_COLUMNS } from "@/theme/tokens/layout";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import React from "react";
@@ -10,7 +11,7 @@ import React from "react";
 const ART = "/img/rebrand/";
 
 /** The four layers of the foundation, top to bottom. */
-const FOUNDATION_LAYERS: { title: string; description: string }[] = [
+const FOUNDATION_LAYERS = [
   {
     title: "Applications",
     description: "Software built around how your business works",
@@ -27,7 +28,7 @@ const FOUNDATION_LAYERS: { title: string; description: string }[] = [
     title: "Infrastructure",
     description: "A secure foundation that connects data and powers AI",
   },
-];
+] as const;
 
 /** Columns reserved for each layer's label and description. */
 const FOUNDATION_COPY_SPAN = 7;
@@ -45,14 +46,14 @@ const FoundationLayer: React.FC<{ title: string; description: string }> = ({
       fontWeight={300}
       lineHeight="1.2"
       letterSpacing="-0.035em"
-      color="site.fg"
+      color="white"
     >
       {title}
     </Text>
     <Text
       fontSize="clamp(1rem, 1.55vw, 1.0625rem)"
       lineHeight="1.45"
-      color="site.fg"
+      color="white"
     >
       {description}
     </Text>
@@ -92,7 +93,7 @@ const FOUNDATION_RENDER_W_PHONE = `min(${FOUNDATION_LAYER_MAX_W.base}, 100%)`;
  * reaching 0 at `end` px from the top. Reduced motion leaves them shown.
  */
 const useRowFade = (ref: React.RefObject<HTMLElement>, end: number) => {
-  const [reduced] = React.useState(prefersReducedMotion);
+  const reduced = usePrefersReducedMotion();
   const update = React.useCallback(() => {
     const section = ref.current;
     if (!section) return;
@@ -102,17 +103,26 @@ const useRowFade = (ref: React.RefObject<HTMLElement>, end: number) => {
       const centre = box.top + box.height / 2;
       const t = Math.min(Math.max((mid - centre) / (mid - end), 0), 1);
       // Smoothstep, so the fade starts and finishes gently.
-      const opacity = String(1 - t * t * (3 - 2 * t));
+      const opacity = String(reduced ? 1 : 1 - t * t * (3 - 2 * t));
+      // Let the lights gather intensity as each plane enters the reading area.
+      const focus = Math.max(0, 1 - Math.abs(centre - mid) / mid);
+      row.style.setProperty(
+        "--layer-light",
+        String(reduced ? 1 : 0.55 + 0.45 * focus),
+      );
       row
         .querySelectorAll<HTMLElement>("[data-row-fade]")
         .forEach((part) => (part.style.opacity = opacity));
     });
-  }, [ref, end]);
+  }, [ref, end, reduced]);
+  React.useEffect(() => {
+    if (reduced) update();
+  }, [update, reduced]);
   useScrollFrame(reduced ? null : update);
 };
 
 /**
- * The unified data layer on a white band. Each layer is one row: its
+ * The unified data layer on ink. Each layer is one row: its
  * copy on the left and its render on the right, flush to the right edge.
  * From lg each row pulls up by 30% of its render's height, so the planes
  * stack on one another, the top layer in front. The row is exactly as tall
@@ -124,9 +134,8 @@ export const FoundationSection: React.FC = () => {
   useRowFade(layersRef, NAV_H + 44);
   return (
     <Section
-      bg="site.bg.surface"
+      bg={INK_BG}
       pb="calc(var(--site-gutter-y) - 40px)"
-      borderTopRadius="4px"
       isolation="isolate"
     >
       <Text
@@ -134,7 +143,7 @@ export const FoundationSection: React.FC = () => {
         textStyle="d1"
         fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
         lineHeight="1.1"
-        color="site.fg.strong"
+        color="white"
         textWrap="balance"
         textAlign="center"
         mb="gutterY"
@@ -188,10 +197,8 @@ export const FoundationSection: React.FC = () => {
                 start={{ lg: GRID_COLUMNS - FOUNDATION_RENDER_SPAN + 1 }}
                 gridRow={{ lg: 1 }}
               >
-                <Image
+                <Box
                   data-row-fade
-                  src={`${ART}foundation-layer-${i + 1}.webp`}
-                  alt=""
                   aria-hidden
                   position="relative"
                   zIndex={FOUNDATION_LAYERS.length - i}
@@ -201,7 +208,17 @@ export const FoundationSection: React.FC = () => {
                   maxW={FOUNDATION_LAYER_MAX_W}
                   ml="auto"
                   aspectRatio={w / h}
-                />
+                >
+                  <Image
+                    src={`${ART}foundation-layer-${i + 1}.webp`}
+                    alt=""
+                    w="full"
+                    h="full"
+                    filter="invert(1) contrast(0.72) sepia(0.45) hue-rotate(166deg) saturate(1.6) brightness(1.2)"
+                    opacity={0.78}
+                  />
+                  <LayerLights layer={layer.title} />
+                </Box>
               </GridCol>
             </Grid>
           );

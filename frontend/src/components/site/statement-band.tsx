@@ -1,3 +1,4 @@
+import { drawLight, lightTint } from "@/components/site/canvas/luminous-dot";
 import { Section } from "@/components/layout/section";
 import {
   dotScale,
@@ -9,10 +10,7 @@ import {
   LightField,
   type LightFieldVariant,
 } from "@/components/site/light-field";
-import {
-  CHARCOAL_BG,
-  FEATURE_BAND_MIN_H,
-} from "@/components/site/site-constants";
+import { INK_BG, FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
 import { TESTIMONIAL_WASHES } from "@/components/site/split-card";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
@@ -59,6 +57,8 @@ type Dot = {
   sy: number;
   delay: number;
   color: string;
+  depth: number;
+  tint: number;
 };
 
 /**
@@ -87,13 +87,23 @@ const OrderingDots: React.FC<{
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    // The site's square marks, at the size every dot figure uses.
     const half = siteDotAt(dotScale(w)) / 2;
     const p = Math.min(progress.current, rest);
     for (const d of dots.current) {
       const t = smoothstep(
         Math.min(Math.max((p - d.delay) / (1 - d.delay), 0), 1),
       );
+      if (luminous) {
+        drawLight(
+          ctx,
+          d.sx + (d.x - d.sx) * t,
+          d.sy + (d.y - d.sy) * t,
+          half * (0.52 + 1.72 * d.depth),
+          d.tint,
+          0.42 + 0.58 * d.depth,
+        );
+        continue;
+      }
       ctx.fillStyle = d.color;
       ctx.fillRect(
         d.sx + (d.x - d.sx) * t - half,
@@ -102,7 +112,8 @@ const OrderingDots: React.FC<{
         half * 2,
       );
     }
-  }, [progress, rest]);
+    ctx.globalAlpha = 1;
+  }, [progress, rest, luminous]);
 
   // Lay the grid out to the canvas's size, each dot with a random start.
   React.useEffect(() => {
@@ -129,6 +140,8 @@ const OrderingDots: React.FC<{
             sx: Math.random() * w,
             sy: Math.random() * h,
             delay: Math.random() * 0.35,
+            depth: Math.random() ** 5,
+            tint: lightTint(Math.random()),
             // The hero's palette, with its flecks.
             color: Math.random() < ACCENT_SHARE ? DOT_FLECK : heroDotColor(),
           });
@@ -156,8 +169,7 @@ const OrderingDots: React.FC<{
       w="full"
       h="full"
       pointerEvents="none"
-      opacity={luminous ? 0.65 : 1}
-      filter={luminous ? "drop-shadow(0 0 3px #d6e6ff)" : undefined}
+      opacity={luminous ? 0.87 : 1}
       // Clear behind the statement and thinning out toward it, so the dots
       // gather at the band's edges and never touch the type.
       css={{
@@ -177,7 +189,7 @@ const OrderingDots: React.FC<{
 export const StillDots = () => {
   const progress = React.useRef(0.55);
   return (
-    <OrderingDots progress={progress} tick={0} rest={1} share={0.65} luminous />
+    <OrderingDots progress={progress} tick={0} rest={1} share={0.88} luminous />
   );
 };
 
@@ -304,7 +316,7 @@ export const StatementBand: React.FC<{
         ? // The page's own ground, which the light dissolves into.
           { bg: "site.bg.page", bgImage: "none" }
         : tone === "dark"
-          ? { bg: CHARCOAL_BG, bgImage: "none" }
+          ? { bg: INK_BG, bgImage: "none" }
           : TESTIMONIAL_WASHES.mid)}
       // Most of a screen, not all of it.
       minH={minH}
