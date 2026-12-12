@@ -15,8 +15,9 @@ import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
 
-const INTRO =
-  "We combine our platform, engineering, and strategic expertise to change the economics of how organizations operate";
+const LEAD =
+  "We combine our platform, engineering, and strategic expertise to change";
+const POINT = "the economics of how organizations operate";
 
 const LandingIntro = () => {
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -28,7 +29,7 @@ const LandingIntro = () => {
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      element.querySelectorAll("span > span").forEach((letter, i) => {
+      element.querySelectorAll("[data-letter]").forEach((letter, i) => {
         // Scatter the reveal in a stable order on each visit.
         const seed = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
         letter.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -43,6 +44,22 @@ const LandingIntro = () => {
     return () => observer.disconnect();
   }, [reduced]);
 
+  const reveal = (text: string) =>
+    reduced
+      ? text
+      : text.split(" ").map((word, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && " "}
+            <span aria-hidden style={{ whiteSpace: "nowrap" }}>
+              {[...word].map((letter, j) => (
+                <span data-letter key={j}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+          </React.Fragment>
+        ));
+
   return (
     <Section
       display="grid"
@@ -52,29 +69,19 @@ const LandingIntro = () => {
       <Text
         as="h2"
         ref={heading}
-        aria-label={INTRO}
-        color="site.fg.strong"
-        fontFamily="body"
+        aria-label={`${LEAD} ${POINT}`}
+        textStyle="d1"
+        fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
+        lineHeight="1.1"
+        color="site.fg.heading"
         textWrap="balance"
-        fontWeight="400"
-        fontSize={{ base: "30px", md: "36px" }}
-        lineHeight={{ base: "36px", md: "38px" }}
-        letterSpacing={{ base: "-0.36px", md: "-0.88px" }}
         textAlign="center"
         maxW={{ md: "75%", lg: "66.667%" }}
       >
-        {reduced
-          ? INTRO
-          : INTRO.split(" ").map((word, i) => (
-              <React.Fragment key={i}>
-                {i > 0 && " "}
-                <span aria-hidden style={{ whiteSpace: "nowrap" }}>
-                  {[...word].map((letter, j) => (
-                    <span key={j}>{letter}</span>
-                  ))}
-                </span>
-              </React.Fragment>
-            ))}
+        {reveal(LEAD)}{" "}
+        <Box as="span" color="site.highlight">
+          {reveal(POINT)}
+        </Box>
       </Text>
     </Section>
   );
