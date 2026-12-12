@@ -1,6 +1,5 @@
 import { Section } from "@/components/layout/section";
 import { SECTION_TITLE } from "@/components/site/site-styles";
-import { OfferingCards } from "@/features/landing/what-we-do-section";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -189,7 +188,6 @@ export const SolutionsSection = () => {
           </Box>
         ))}
       </chakra.ul>
-      <OfferingCards />
     </Section>
   );
 };
