@@ -195,12 +195,7 @@ export const LandingHero: React.FC = () => {
             // The CTA shouldn't restart the animation.
             onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
-            <SolidCta
-              tone="light"
-              h="24px"
-              href={CONTACT_HREF}
-              labelProps={{ gap: "8px" }}
-            >
+            <SolidCta tone="light" href={CONTACT_HREF}>
               Book a call
             </SolidCta>
           </Box>

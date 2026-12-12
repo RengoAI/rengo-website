@@ -218,10 +218,8 @@ export const SiteNav: React.FC<{
           <Box display={{ base: "none", md: "block" }}>
             <SolidCta
               tone={dark ? "light" : "dark"}
-              h="27px"
-              transition="none"
+              compact
               href={CONTACT_HREF}
-              labelProps={{ gap: "8px" }}
             >
               Book a call
             </SolidCta>
@@ -297,13 +295,7 @@ export const SiteNav: React.FC<{
               </chakra.a>
             </Box>
           </Box>
-          <SolidCta
-            href={CONTACT_HREF}
-            w="full"
-            justifyContent="center"
-            onClick={close}
-            labelProps={{ gap: "8px" }}
-          >
+          <SolidCta href={CONTACT_HREF} w="full" onClick={close}>
             Book a call
           </SolidCta>
         </Box>

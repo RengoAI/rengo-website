@@ -86,11 +86,7 @@ export const JobListingPage: React.FC = () => {
 
             {/* The site's one button, as in the hero. */}
             <Box mt={{ base: "40px", md: "48px" }}>
-              <SolidCta
-                href={roleMailto(role.title)}
-                h="27px"
-                labelProps={{ gap: "8px" }}
-              >
+              <SolidCta href={roleMailto(role.title)}>
                 Apply for this job
               </SolidCta>
             </Box>

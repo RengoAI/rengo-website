@@ -1,4 +1,5 @@
-import { Box, Button, Center, HStack, Text, VStack } from "@chakra-ui/react";
+import { SolidCta } from "@/components/site/solid-cta";
+import { Box, Center, HStack, Text, VStack } from "@chakra-ui/react";
 
 import { ErrorBoundaryFallbackProps } from "@suspensive/react";
 import React from "react";
@@ -43,13 +44,14 @@ export const ErrorComponent: React.FC<ErrorBoundaryFallbackProps> = ({
           </Box>
         </VStack>
         <HStack>
-          <Button
-            size="sm"
-            colorScheme="secondary"
+          <SolidCta
+            compact
+            arrow={false}
+            tone="secondary"
             onClick={() => navigate(-1)}
           >
             Go back
-          </Button>
+          </SolidCta>
         </HStack>
       </VStack>
     </Center>

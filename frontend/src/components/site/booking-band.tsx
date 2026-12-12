@@ -15,12 +15,7 @@ export const BookingBand = () => (
     still={0.55}
     minH={CLOSE_BAND_MIN_H}
   >
-    <SolidCta
-      tone="light"
-      h="24px"
-      href={CONTACT_HREF}
-      labelProps={{ gap: "8px" }}
-    >
+    <SolidCta tone="light" href={CONTACT_HREF}>
       Book a call
     </SolidCta>
   </StatementBand>

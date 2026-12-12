@@ -3,7 +3,7 @@ import { Section } from "@/components/layout/section";
 import { INK_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
-import { ArrowRight } from "lucide-react";
+import { SolidCta } from "@/components/site/solid-cta";
 import { Link } from "react-router";
 
 import { PhotoFinish } from "./photo-finish";
@@ -88,17 +88,6 @@ export const WhatWeDoSection = () => (
               outlineOffset: "4px",
               outlineColor: "site.fg.strong",
             }}
-            css={{
-              "& svg": {
-                opacity: 0,
-                transition: "opacity 180ms ease",
-                _motionReduce: { transition: "none" },
-              },
-              "@media (hover: hover)": {
-                "&:hover svg": { opacity: 1 },
-                "&:hover [data-action]": { paddingRight: "36px" },
-              },
-            }}
           >
             <Box
               position="absolute"
@@ -134,29 +123,9 @@ export const WhatWeDoSection = () => (
             >
               {description}
             </Text>
-            <Box
-              as="span"
-              data-action=""
-              position="relative"
-              mt={{ base: "20px", lg: "28px" }}
-              borderRadius="full"
-              bg="white"
-              color="site.fg.strong"
-              px="18px"
-              py="10px"
-              fontSize="14px"
-              lineHeight="20px"
-              transition="padding 180ms ease"
-              _motionReduce={{ transition: "none" }}
-            >
+            <SolidCta embedded tone="light" mt={{ base: "20px", lg: "28px" }}>
               {action}
-              <ArrowRight
-                aria-hidden
-                size={16}
-                strokeWidth={1.5}
-                style={{ position: "absolute", right: 14, top: 12 }}
-              />
-            </Box>
+            </SolidCta>
           </Card>
         ),
       )}
