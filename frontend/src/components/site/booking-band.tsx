@@ -17,11 +17,9 @@ export const BookingBand = () => (
   >
     <SolidCta
       tone="light"
-      h="48px"
-      px="24px"
-      borderRadius="full"
+      h="24px"
       href={CONTACT_HREF}
-      labelProps={{ gap: "12px", fontSize: "16px", fontWeight: 400 }}
+      labelProps={{ gap: "8px" }}
     >
       Book a call
     </SolidCta>
