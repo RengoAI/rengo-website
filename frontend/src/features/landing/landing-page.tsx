@@ -1,12 +1,7 @@
 import { Section } from "@/components/layout/section";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import {
-  CONTACT_HREF,
-  CLOSE_BAND_MIN_H,
-} from "@/components/site/site-constants";
-import { SolidCta } from "@/components/site/solid-cta";
-import { StatementBand } from "@/components/site/statement-band";
+import { BookingBand } from "@/components/site/booking-band";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { FoundationSection } from "@/features/landing/foundation-section";
@@ -93,7 +88,7 @@ export const LandingPage: React.FC = () => (
 
     <Box as="main" id="main">
       {/* --- Hero ---------------------------------------------------------- */}
-      {/* Scattered dots are pulled into the data layer under the CTA, where
+      {/* Scattered dots are pulled into the data layer above the copy, where
         each line rolls in its own gentle wave. */}
       <LandingHero />
 
@@ -109,21 +104,7 @@ export const LandingPage: React.FC = () => (
       {/* --- Customer stories ------------------------------------------- */}
       <CustomerQuotes />
 
-      {/* The closing statement shares the footer’s light grey background. */}
-      <StatementBand
-        id="outro-heading"
-        lead="Ready to change the"
-        point="economics of how you operate?"
-        tone="plain"
-        // Held part-way: the dots scattered loosely round the line.
-        still={0.55}
-        // With the footer under it, one screen.
-        minH={CLOSE_BAND_MIN_H}
-      >
-        <SolidCta h="27px" href={CONTACT_HREF} labelProps={{ gap: "8px" }}>
-          Book a call
-        </SolidCta>
-      </StatementBand>
+      <BookingBand />
     </Box>
 
     <SiteFooter />

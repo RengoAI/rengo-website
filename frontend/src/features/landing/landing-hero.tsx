@@ -1,4 +1,3 @@
-import { colSpanWidth } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { easeInOut, lerp } from "@/components/site/canvas/canvas-utils";
@@ -19,7 +18,7 @@ import {
 } from "@/components/site/canvas/hero-dots";
 import { INK } from "@/components/site/canvas/ink";
 import { useCanvasLoop } from "@/components/site/canvas/use-canvas-loop";
-import { CONTACT_HREF } from "@/components/site/site-constants";
+import { CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
 import { GRAIN_TILE } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, Text } from "@chakra-ui/react";
@@ -27,20 +26,8 @@ import { parseToRgba } from "color2k";
 import React from "react";
 
 /**
- * The /v3 hero: the title on the left, the description and a "Book a call"
- * button right-aligned opposite it, and under them a bed of dots — the data
- * layer — forming out of a scatter.
- *
- * Up to 3,840 square dots (on a 1440px desktop) start scattered across a
- * 400px band around the bed, below the copy, and are pulled, staggered over
- * about a second, into sixteen lines 1.8px apart, 180px under the copy. Slots are handed out by each dot's starting
- * x, so dots travel mostly vertically, and each line is slid along by a
- * golden-ratio step so the columns don't stack. Dots come up to full
- * strength as they land, then each line rolls in its own wave and every dot
- * now and then swells 40% larger. Ten seconds after the bed forms,
- * every dot drifts back to where it started and the bed forms again. On
- * narrower screens the whole figure, and its distance from the copy, shrink
- * together (see `figureScale`).
+ * Dots gather into sixteen rolling lines above the headline and CTA.
+ * Each dot returns to its starting point before the next pass.
  *
  * Click the hero (or press R) to restart with a fresh scatter. Reduced
  * motion gets the formed bed, still.
@@ -48,12 +35,6 @@ import React from "react";
 
 /** The hero's copy. */
 const HEADLINE = "Accelerating enterprise transformation through AI";
-/** Where the title's second line starts: at "transformation". */
-const HEADLINE_BREAK = HEADLINE.indexOf("transformation");
-const DESCRIPTION =
-  "Rengo helps organizations realize the full potential of AI";
-/** Balance the description across two lines. */
-const DESCRIPTION_BREAK = DESCRIPTION.indexOf("realize");
 
 // ---- Formation ---------------------------------------------------------
 /**
@@ -69,11 +50,6 @@ const dotCount = (w: number) =>
   Math.min(MAX_COLS, Math.ceil(w / (DOT_COL_SPACING * figureScale(w)))) * 16;
 const LINES = 16;
 const LINE_GAP = 4; // px, centre to centre
-/**
- * px from the copy's drawn bottom edge to the bed's first line, at full
- * size; scaled with the rest of the figure.
- */
-const BED_GAP = 180;
 const DURATION = 25; // seconds until the last dot is fully pulled in
 /** Spread of per-dot start delays, as a share of DURATION. */
 const STAGGER = 0.04;
@@ -86,15 +62,7 @@ const EASE = (() => {
   return Math.log(0.5) / Math.log(1 - half);
 })();
 const PULL = 0.02; // spring strength toward the slot
-/**
- * Dots start inside a band this tall, placed around the bed so its first line
- * sits FLOAT_BED_AT of the way down. Anchored to the bed (not the screen), the
- * pull runs the same way at every screen size. The band never comes higher
- * than FLOAT_COPY_CLEAR px under the copy, so no dot starts over the text.
- */
-const FLOAT_BAND = 400; // px at full size; scaled with the figure
-const FLOAT_BED_AT = 0.37;
-const FLOAT_COPY_CLEAR = 24;
+const FLOAT_BAND = 400; // maximum scatter height at full size
 
 // ---- The wave ------------------------------------------------------------
 // Each line of the formed bed rolls in its own slow travelling wave — its own
@@ -267,11 +235,7 @@ type Dot = {
    * settled dot doesn't rebuild the same string every frame. */
   k: number;
   fill: string;
-  /**
-   * Where it starts, which it drifts back to: across the width as a share of
-   * it, and below the bed's first line in full-size px. Stored relative to
-   * the layout, so a resize moves it along with everything else.
-   */
+  /** Starting fractions across the canvas and down the scatter band. */
   sxN: number;
   syN: number;
   /** Its strength when the drift began; and when in the drift it sets off,
@@ -314,24 +278,7 @@ const assignSlots = (dots: Dot[], width: number) => {
 const mark = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) =>
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 
-/**
- * Hero height: exactly one viewport (the small viewport, so a phone's
- * toolbar can't push it past the fold), running up behind the overlaid nav.
- */
-const HERO_BOX = { h: "100svh" } as const;
-
-/**
- * The copy's box: full width below lg, then centred on the grid with the
- * same inset either side — one column at lg (columns 2–15), two from xl
- * (columns 3–14).
- */
-const COPY_BOX = {
-  w: { base: "full", lg: colSpanWidth(14), xl: colSpanWidth(12) },
-  mx: "auto",
-} as const;
-
 export const LandingHero: React.FC = () => {
-  const copy = React.useRef<HTMLDivElement>(null);
   const sim = React.useRef({
     dots: [] as Dot[],
     start: 0,
@@ -366,14 +313,10 @@ export const LandingHero: React.FC = () => {
 
   const canvasRef = useCanvasLoop(({ ctx, w, h, t, dt, reduced, resized }) => {
     const s = sim.current;
-    const c = copy.current;
     const g = figureScale(w);
-    // The copy's drawn bottom edge (after its raise), in canvas px.
-    const copyBottom = c
-      ? c.getBoundingClientRect().bottom -
-        ctx.canvas.getBoundingClientRect().top
-      : h * 0.5;
-    const layerY = copyBottom + BED_GAP * g;
+    const bedHeight = (LINES - 1) * LINE_GAP * SITE_SPACING * g;
+    const layerY = (h - bedHeight) / 2;
+    const scatterHeight = Math.min(h, FLOAT_BAND * g);
     // A resize carries the dots with the layout: stretched to the new width
     // and moved with the bed, so nothing bunches up or jumps.
     if (resized && s.w && s.dots.length) {
@@ -416,19 +359,12 @@ export const LandingHero: React.FC = () => {
     });
 
     /** A fresh random start in the band around the bed, as stored on a dot. */
-    const bandTopN =
-      Math.max(
-        layerY - FLOAT_BAND * g * FLOAT_BED_AT,
-        copyBottom + FLOAT_COPY_CLEAR,
-      ) - layerY;
     const pickStart = (d: Pick<Dot, "sxN" | "syN">) => {
       d.sxN = Math.random();
-      d.syN = bandTopN / g + Math.random() * FLOAT_BAND;
+      d.syN = Math.random();
     };
-    /** A dot's start in canvas px, never above the copy. */
     const startX = (d: Dot) => d.sxN * w;
-    const startY = (d: Dot) =>
-      Math.max(layerY + d.syN * g, copyBottom + FLOAT_COPY_CLEAR);
+    const startY = (d: Dot) => h / 2 + (d.syN - 0.5) * scatterHeight;
 
     // A resize that changes how many dots fit: add or drop dots to match,
     // the new ones appearing in the scatter, then disperse and form again.
@@ -658,105 +594,80 @@ export const LandingHero: React.FC = () => {
       as="section"
       position="relative"
       overflow="hidden"
-      {...HERO_BOX}
+      minH="100svh"
+      pt={`${NAV_H}px`}
+      display="flex"
+      flexDirection="column"
       bg="site.bg.surface"
       bgImage={GRAIN_TILE}
       bgSize="200px 200px"
       onClick={restart}
       cursor="default"
     >
-      <CanvasFill ref={canvasRef} />
-      {/* A div: the hero box itself is the section. */}
+      <Box position="relative" flex="1" minH={{ base: "200px", lg: "280px" }}>
+        <CanvasFill ref={canvasRef} />
+      </Box>
       <Section
         as="div"
         rhythm="none"
-        position="relative"
-        h="full"
-        display="flex"
+        display="grid"
+        gridTemplateColumns={{
+          md: "repeat(8, minmax(0, 1fr))",
+          lg: "repeat(12, minmax(0, 1fr))",
+        }}
+        columnGap="20px"
+        rowGap="24px"
         alignItems="center"
+        pt="24px"
+        pb={{ base: "56px", lg: "94px" }}
         pointerEvents="none"
       >
+        <Text
+          as="h1"
+          fontFamily="body"
+          // Fit the longer headline into the branded site's five-column measure.
+          fontSize={{
+            base: "clamp(26px, calc(8.8vw - 3px), 36px)",
+            lg: "min(51px, calc(3.8vw - 4px))",
+          }}
+          lineHeight={{ base: "38px", lg: "52px" }}
+          fontWeight={300}
+          letterSpacing={{ base: "-0.025em", lg: "-0.03em" }}
+          color="site.fg"
+          gridColumn={{ md: "1 / span 6", lg: "1 / span 5" }}
+        >
+          {HEADLINE}
+        </Text>
         <Box
-          ref={copy}
-          // Centred on the viewport, then raised 80px + 4rem. The raise is a
-          // transform, which the bed (hung off the box's laid-out bottom
-          // edge) doesn't follow. Viewports shorter than 844px (a small
-          // phone, a phone on its side) can't spare the full raise without
-          // the title sliding under the nav, so it shrinks with the height,
-          // to nothing at 556px.
-          position="relative"
-          transform="translateY(calc(-1 * clamp(0px, (100svh - 556px) / 2, 80px + 4rem)))"
-          {...COPY_BOX}
           display="flex"
-          flexDirection={{ base: "column", md: "row" }}
-          justifyContent="space-between"
-          // Side by side, the title and the description + CTA share a
-          // horizontal centre line.
-          alignItems={{ base: "flex-start", md: "center" }}
-          // Room between the big title and the description beside it.
-          gap={{ base: "32px", md: "64px", lg: "96px" }}
+          flexDirection="column"
+          gridColumn={{ md: "1 / span 6", lg: "8 / span 5" }}
+          justifySelf={{ lg: "end" }}
+          alignItems="flex-start"
+          gap="16px"
         >
           <Text
-            as="h1"
-            textStyle="h2"
-            // 48px on wide screens, a step over the section titles (40px);
-            // 44px on laptops, so it and the description fit side by side
-            // with room between.
-            fontSize={{ base: "32px", md: "36px", lg: "44px", xl: "48px" }}
-            fontWeight={300}
-            letterSpacing="-0.035em"
+            textStyle="body.md"
+            fontSize="18px"
+            lineHeight="22px"
+            letterSpacing="normal"
             color="site.fg"
-            // Two set lines, broken before "transformation"; held on them from
-            // md up, free to wrap on phones.
-            whiteSpace={{ md: "nowrap" }}
+            w="full"
           >
-            {HEADLINE.slice(0, HEADLINE_BREAK).trimEnd()}
-            <br />
-            {HEADLINE.slice(HEADLINE_BREAK)}
+            Rengo helps organizations realize the full{" "}
+            <Box as="span" display="block">
+              potential of AI
+            </Box>
           </Text>
           <Box
             display="flex"
-            flexDirection="column"
-            alignItems={{ base: "flex-start", md: "flex-end" }}
-            // Stacked on mobile, it spans the column, so the description
-            // caps at its edge; beside the title, it narrows to fit.
-            w={{ base: "full", md: "auto" }}
-            minW={0}
-            // Beside the title it keeps its width rather than squeezing.
-            flexShrink={{ md: 0 }}
-            gap="20px"
+            pointerEvents="auto"
+            // The CTA shouldn't restart the animation.
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
-            <Text
-              textStyle="body.md"
-              // A step down on phones: 16px, 18px from md.
-              fontSize={{ base: "1rem", md: "1.125rem" }}
-              lineHeight="1.2"
-              color="site.fg"
-              textAlign={{ base: "left", md: "right" }}
-              // Beside the title it stays 300px wide, just its two lines,
-              // leaving the title room; the lines balance.
-              w="300px"
-              maxW="full"
-              css={{ textWrap: "balance" }}
-            >
-              {DESCRIPTION.slice(0, DESCRIPTION_BREAK).trimEnd()}{" "}
-              {/* Two lines, like the title. */}
-              <br />
-              {DESCRIPTION.slice(DESCRIPTION_BREAK)}
-            </Text>
-            <Box
-              pointerEvents="auto"
-              // The CTA shouldn't restart the animation.
-              onClick={(e: React.MouseEvent) => e.stopPropagation()}
-            >
-              <SolidCta
-                h="27px"
-                href={CONTACT_HREF}
-                labelProps={{ gap: "8px" }}
-              >
-                Book a call
-              </SolidCta>
-            </Box>
+            <SolidCta h="24px" href={CONTACT_HREF} labelProps={{ gap: "8px" }}>
+              Book a call
+            </SolidCta>
           </Box>
         </Box>
       </Section>

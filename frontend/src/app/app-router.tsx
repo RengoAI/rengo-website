@@ -17,6 +17,15 @@ import { createBrowserRouter, Navigate, RouteObject } from "react-router";
 const STANDALONE_ROUTES: RouteObject[] = [
   landingRoutes,
   legacyLandingRedirect,
+  {
+    id: "platform",
+    path: "platform",
+    lazy: async () => {
+      const { PlatformPage } =
+        await import("@/features/platform/platform-page");
+      return { Component: PlatformPage };
+    },
+  },
   careersRoutes,
   blogRoutes,
   legalRoutes,

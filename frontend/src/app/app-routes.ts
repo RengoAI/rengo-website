@@ -12,6 +12,7 @@ export const rootRoute = route(
   {
     landing: route("/", {}, {}),
     legacyLanding: route("/v3", {}, {}),
+    platform: route("/platform", {}, {}),
     careers: route(
       "/careers",
       {},

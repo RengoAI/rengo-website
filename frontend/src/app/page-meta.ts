@@ -18,6 +18,9 @@ export type PageMeta = {
   description: string;
 };
 
+export const PLATFORM_DESCRIPTION =
+  "Rengo AI provides a managed data and AI platform, combining software with the engineering expertise to build and maintain the infrastructure behind it.";
+
 const HOME_DESCRIPTION =
   "We build the data layer that enables AI to learn from and act on your organization’s knowledge.";
 
@@ -26,6 +29,10 @@ export const PAGE_META: Readonly<Record<string, PageMeta>> = {
   "/": {
     title: SITE_NAME,
     description: HOME_DESCRIPTION,
+  },
+  "/platform": {
+    title: "Data Intelligence Platform",
+    description: PLATFORM_DESCRIPTION,
   },
   "/careers": {
     title: "Careers",
