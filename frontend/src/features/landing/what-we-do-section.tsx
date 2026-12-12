@@ -10,7 +10,7 @@ const Card = chakra(Link);
 const offerings = [
   {
     title: "Data Intelligence Platform",
-    description: "A secure foundation that connects data and powers AI",
+    description: "A secure foundation for your data",
     action: "Explore the platform",
     hash: "",
     photo: "investor-relations",
@@ -71,7 +71,8 @@ export const WhatWeDoSection = () => (
             alignItems="center"
             justifyContent="flex-end"
             textAlign="center"
-            px="24px"
+            containerType="inline-size"
+            px={{ base: "16px", lg: "24px" }}
             pb={{ base: "32px", lg: "clamp(44px, 4vw, 64px)" }}
             minH={{ base: "380px", lg: "clamp(440px, 42vw, 600px)" }}
             _focusVisible={{
@@ -109,18 +110,16 @@ export const WhatWeDoSection = () => (
               as="h3"
               fontFamily="body"
               fontWeight="300"
-              fontSize={{ base: "26px", lg: "32px" }}
+              fontSize={{ base: "min(8.5cqw, 26px)", lg: "min(8.5cqw, 32px)" }}
               letterSpacing="-0.035em"
               lineHeight="1.1"
-              maxW="14ch"
-              textWrap="balance"
+              whiteSpace="nowrap"
             >
               {title}
             </Text>
             <Text
               mt="12px"
-              maxW="28ch"
-              minH="3em"
+              maxW="32ch"
               fontSize="16px"
               lineHeight="1.5"
               textWrap="balance"
@@ -131,7 +130,7 @@ export const WhatWeDoSection = () => (
               as="span"
               data-action=""
               position="relative"
-              mt={{ base: "24px", lg: "32px" }}
+              mt={{ base: "20px", lg: "28px" }}
               borderRadius="full"
               bg="white"
               color="site.fg.strong"
