@@ -1,9 +1,9 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
-import { LightField } from "@/components/site/light-field";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
+import { GRAIN_TILE } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
@@ -13,14 +13,14 @@ export const PlatformPage = () => (
     <SiteNav />
     <Box as="main" id="main">
       <Section
-        position="relative"
-        overflow="hidden"
+        bg="site.bg.surface"
+        bgImage={GRAIN_TILE}
+        bgSize="200px 200px"
         rhythm="none"
         pt={{ base: "80px", lg: "144px" }}
-        pb={{ base: "120px", md: "144px", lg: "416px" }}
+        pb={{ base: "120px", md: "144px", lg: "288px" }}
       >
-        <LightField variant="washScreen" position="absolute" inset={0} />
-        <Box position="relative" color="site.fg" w="fit-content" maxW="full">
+        <Box color="site.fg" w="fit-content" maxW="full">
           <Text
             as="h1"
             fontFamily="display"
