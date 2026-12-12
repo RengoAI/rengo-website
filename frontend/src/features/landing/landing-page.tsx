@@ -6,6 +6,7 @@ import { ApproachSection } from "@/features/landing/approach-section";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { LandingHero } from "@/features/landing/landing-hero";
+import { SolutionsSection } from "@/features/landing/solutions-section";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
@@ -93,8 +94,8 @@ export const LandingPage: React.FC = () => (
       <LandingHero />
 
       <LandingIntro />
+      <SolutionsSection />
 
-      {/* --- Solution ------------------------------------------------------- */}
       {/* Light band, static: the foundation's layers. */}
       <FoundationSection />
 
