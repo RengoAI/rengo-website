@@ -3,7 +3,6 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import {
   CONTACT_HREF,
-  FEATURE_BAND_MIN_H,
   CLOSE_BAND_MIN_H,
 } from "@/components/site/site-constants";
 import { SolidCta } from "@/components/site/solid-cta";
@@ -12,108 +11,81 @@ import { ApproachSection } from "@/features/landing/approach-section";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { LandingHero } from "@/features/landing/landing-hero";
-import { LightField } from "@/components/site/light-field";
+import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
-import { EyeOff, Lock, ScanSearch, ShieldCheck } from "lucide-react";
-import { SECTION_TITLE } from "@/components/site/site-styles";
 import React from "react";
 
-const COMPLIANCE = [
-  {
-    icon: ShieldCheck,
-    title: "SOC 2 Type II",
-    description:
-      "Independently audited controls for data protection and access.",
-  },
-  {
-    icon: ScanSearch,
-    title: "Pen-tested",
-    description: "Tested every year by independent security firms.",
-  },
-  {
-    icon: EyeOff,
-    title: "No training on your data",
-    description: "Your data is never used to train or improve models.",
-  },
-  {
-    icon: Lock,
-    title: "Encrypted everywhere",
-    description:
-      "Data is encrypted in transit and at rest across the platform.",
-  },
-];
+const LEAD =
+  "We combine our platform, engineering, and strategic expertise to change";
+const POINT = "the economics of how organizations operate";
 
-/**
- * Security on the Business Overview's navy-deep (its dark ground), with the
- * statement's steel beam glowing dim and low across it, so the page's two
- * light moments rhyme. Text in the Overview's colours on dark.
- */
+const LandingIntro = () => {
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  const reduced = usePrefersReducedMotion();
 
-const SecuritySection: React.FC = () => (
-  <Section
-    bg="overview.navyDeep"
-    position="relative"
-    overflow="hidden"
-    // The statement bands' height, so it matches the page's other big
-    // moments.
-    minH={FEATURE_BAND_MIN_H}
-    display="flex"
-  >
-    <LightField variant="beamSteelDark" position="absolute" inset={0} />
-    {/* The heading top left, like the other sections' headings, then the
-      four controls two by two right under it, across the full width,
-      filling the band. */}
-    <Box
-      position="relative"
-      w="full"
-      display="flex"
-      flexDirection="column"
-      // More room under the heading, so the grid sits lower in the band.
-      gap={{ base: "48px", lg: "120px" }}
+  React.useEffect(() => {
+    const element = heading.current;
+    if (!element || reduced) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      element.querySelectorAll("[data-letter]").forEach((letter, i) => {
+        // Scatter the reveal in a stable order on each visit.
+        const seed = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+        letter.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 600,
+          delay: (seed - Math.floor(seed)) * 900,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "backwards",
+        });
+      });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [reduced]);
+
+  const reveal = (text: string) =>
+    reduced
+      ? text
+      : text.split(" ").map((word, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && " "}
+            <span aria-hidden style={{ whiteSpace: "nowrap" }}>
+              {[...word].map((letter, j) => (
+                <span data-letter key={j}>
+                  {letter}
+                </span>
+              ))}
+            </span>
+          </React.Fragment>
+        ));
+
+  return (
+    <Section
+      display="grid"
+      placeItems="center"
+      minH={{ base: "420px", lg: "554px" }}
     >
       <Text
         as="h2"
-        // The section headings' size, as the sections above.
-        {...SECTION_TITLE}
-        color="site.fg.onDark"
+        ref={heading}
+        aria-label={`${LEAD} ${POINT}`}
+        textStyle="d1"
+        fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
+        lineHeight="1.1"
+        color="site.fg.heading"
+        textWrap="balance"
+        textAlign="center"
+        maxW={{ md: "75%", lg: "66.667%" }}
       >
-        Security built for your{" "}
-        {/* The emphasis in the Business Overview's text on dark, as the
-          careers band's second line. */}
-        <Box as="span" color="overview.onDark2">
-          most sensitive data
+        {reveal(LEAD)}{" "}
+        <Box as="span" color="site.highlight">
+          {reveal(POINT)}
         </Box>
       </Text>
-      <Box
-        as="ul"
-        display="grid"
-        gridTemplateColumns={{ base: "1fr", md: "1fr 1fr" }}
-        columnGap={{ base: "40px", lg: "64px" }}
-        rowGap={{ base: "36px", lg: "48px" }}
-      >
-        {COMPLIANCE.map(({ icon: Icon, title, description }) => (
-          <Box
-            as="li"
-            key={title}
-            display="flex"
-            flexDirection="column"
-            gap="10px"
-          >
-            <Box color="overview.steelLight" mb="6px">
-              <Icon size={22} strokeWidth={1.5} aria-hidden />
-            </Box>
-            <Text as="h3" textStyle="d5" color="site.fg.onDark">
-              {title}
-            </Text>
-            <Text textStyle="body.sm" color="overview.onDark2" maxW="360px">
-              {description}
-            </Text>
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  </Section>
-);
+    </Section>
+  );
+};
 
 export const LandingPage: React.FC = () => (
   <Box bg="site.bg.page">
@@ -125,18 +97,7 @@ export const LandingPage: React.FC = () => (
         each line rolls in its own gentle wave. */}
       <LandingHero />
 
-      {/* --- The opportunity ---------------------------------------------- */}
-      {/* What we do, in one sentence. */}
-      <StatementBand
-        lead="We combine our platform, engineering, and strategic expertise to change"
-        point="the economics of how organizations operate"
-        // Three even lines rather than a short middle one.
-        measure="880px"
-        light="glowLine"
-        // Dissolves into the page above and below, so the hero runs into it
-        // and it runs into the data layer, with no edges.
-        fade
-      />
+      <LandingIntro />
 
       {/* --- Solution ------------------------------------------------------- */}
       {/* Light band, static: the foundation's layers. */}
@@ -148,11 +109,7 @@ export const LandingPage: React.FC = () => (
       {/* --- Customer stories ------------------------------------------- */}
       <CustomerQuotes />
 
-      {/* --- Security --------------------------------------------- */}
-      <SecuritySection />
-
-      {/* The close, set as the opening statement's twin, with the call, on
-        the footer's lighter grey so the line pops. */}
+      {/* The closing statement shares the footer’s light grey background. */}
       <StatementBand
         id="outro-heading"
         lead="Ready to change the"
