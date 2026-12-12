@@ -1,15 +1,8 @@
 import { Section } from "@/components/layout/section";
-import { FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
-import { SECTION_TITLE } from "@/components/site/site-styles";
 import React from "react";
 
-/**
- * The customers' words, split for the cards: the fund's size and kind lead,
- * set large, then the quote, then who said it. The words are the original
- * testimonials', unchanged.
- */
 const QUOTES = [
   {
     size: "$3.5B",
@@ -34,90 +27,10 @@ const QUOTES = [
   },
 ];
 
-/**
- * The quote controls, after Amperos: thin progress lines, the current one
- * longer and in navy; click one (or tab to it) to jump to that quote.
- */
-const QuoteControls: React.FC<{
-  i: number;
-  n: number;
-  go: (k: number) => void;
-}> = ({ i, n, go }) => (
-  <Box display="flex" alignItems="center" gap="20px">
-    <Box as="ol" display="flex" alignItems="center" gap="2px">
-      {Array.from({ length: n }, (_, k) => (
-        <li key={k}>
-          <chakra.button
-            type="button"
-            aria-label={`Quote ${k + 1} of ${n}`}
-            aria-current={k === i || undefined}
-            onClick={() => go(k)}
-            className="group"
-            display="block"
-            // A generous target round a thin line.
-            px="4px"
-            py="14px"
-            cursor="pointer"
-            _focusVisible={{
-              outline: "2px solid",
-              outlineColor: "site.fg.strong",
-              outlineOffset: "2px",
-              borderRadius: "2px",
-            }}
-          >
-            <Box
-              h="2px"
-              w={k === i ? "32px" : "16px"}
-              borderRadius="full"
-              bg={k === i ? "site.fg.strong" : "site.border"}
-              transition="width 300ms ease, background-color 300ms ease"
-              _groupHover={{ bg: "site.fg.strong" }}
-              _motionReduce={{ transition: "none" }}
-            />
-          </chakra.button>
-        </li>
-      ))}
-    </Box>
-  </Box>
-);
-
-/** Who said it: the role, then the fund, quietly. */
-const Attribution: React.FC<{ q: (typeof QUOTES)[number] }> = ({ q }) => (
-  <Box>
-    <Text textStyle="body.sm" color="site.fg.strong" fontWeight={500}>
-      {q.role}
-    </Text>
-    <Text textStyle="body.sm" color="site.fg.muted">
-      {q.size} {q.firm}
-    </Text>
-  </Box>
-);
-
-/** The section's heading, as the other sections' headings. */
-const Heading: React.FC = () => (
-  <Text
-    as="h2"
-    {...SECTION_TITLE}
-    fontSize={{ ...SECTION_TITLE.fontSize, base: "min(8vw, 28px)" }}
-    textWrap="nowrap"
-    color="site.fg.strong"
-  >
-    What our customers say
-  </Text>
-);
-
-/**
- * Customer stories, one quote at a time (after Amperos and the Business Overview's pull
- * quotes): a single quote large in the serif across most of the width, who
- * said it under it, and quiet controls (progress lines and chevrons) to
- * step through.
- */
-/** ms each quote shows before the next, while it advances on its own. */
 const QUOTE_ADVANCE = 8000;
 
-const QuoteFeature: React.FC = () => {
+export const CustomerQuotes: React.FC = () => {
   const [i, setI] = React.useState(0);
-  const q = QUOTES[i];
   const n = QUOTES.length;
   // Advances on its own, looping, until someone picks a quote; paused
   // while the pointer is over the section or focus is in it, and never
@@ -140,49 +53,80 @@ const QuoteFeature: React.FC = () => {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      // At the other feature sections’ height:
-      // the heading at the top like the other sections', who said it and
-      // the controls at the foot, the quote centred between them.
+      aria-label="What our customers say"
+      rhythm="none"
       bg="site.bg.footer"
-      minH={FEATURE_BAND_MIN_H}
+      textAlign="center"
+      py={{ base: "40px", md: "48px" }}
+      minH={{ md: "380px" }}
       display="flex"
       flexDirection="column"
+      justifyContent="center"
+      alignItems="center"
+      gap="12px"
     >
-      <Box pb={{ base: "40px", lg: "64px" }}>
-        <Heading />
-      </Box>
-      {/* The quote, the focus, centred in the room between the heading and
-        the foot. */}
-      <Box as="figure" my="auto" maxW="1000px" aria-live="polite">
-        <Text
-          as="blockquote"
-          key={i}
-          textStyle="d3"
-          // A step under the section title (40px), so the title leads.
-          fontSize={{ base: "1.5rem", md: "1.75rem", lg: "2rem" }}
-          lineHeight="1.2"
-          color="site.fg.strong"
-          animation="fade-in 400ms ease"
-          _motionReduce={{ animation: "none" }}
-        >
-          {q.quote}
-        </Text>
-      </Box>
-      {/* The foot, as far from the bottom as the heading is from the top:
-        who said it on the left, the count and arrows on the right. */}
+      {/* Sharing a grid cell lets the longest quote reserve space for every slide. */}
       <Box
-        display="flex"
-        alignItems="flex-end"
-        justifyContent="space-between"
-        gap="24px"
-        pt={{ base: "40px", lg: "64px" }}
+        display="grid"
+        alignItems="center"
+        maxW="880px"
+        aria-live={picked ? "polite" : "off"}
       >
-        <Attribution q={q} />
-        <QuoteControls i={i} n={n} go={go} />
+        {QUOTES.map((q, index) => (
+          <Box
+            as="figure"
+            key={q.role}
+            gridArea="1 / 1"
+            aria-hidden={index !== i}
+            visibility={index === i ? "visible" : "hidden"}
+            opacity={index === i ? 1 : 0}
+            transition="opacity 400ms ease, visibility 400ms"
+            _motionReduce={{ transition: "none" }}
+          >
+            <Text
+              as="blockquote"
+              fontFamily="body"
+              fontSize={{ base: "21px", md: "26px", lg: "30px" }}
+              fontWeight={300}
+              letterSpacing="-0.025em"
+              lineHeight="1.25"
+              textWrap="balance"
+              color="site.fg.strong"
+            >
+              {q.quote}
+            </Text>
+            <Box as="figcaption" mt="24px" textStyle="body.sm">
+              <Text color="site.fg.strong" fontWeight={500}>
+                {q.role}
+              </Text>
+              <Text color="site.fg.muted">
+                {q.size} {q.firm}
+              </Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Box display="flex" aria-label="Choose a quote" role="group">
+        {QUOTES.map((q, index) => (
+          <chakra.button
+            key={q.role}
+            type="button"
+            aria-label={`Quote ${index + 1} of ${n}`}
+            aria-current={index === i || undefined}
+            onClick={() => go(index)}
+            className="group"
+            p="12px"
+            cursor="pointer"
+          >
+            <Box
+              boxSize="6px"
+              borderRadius="full"
+              bg={index === i ? "site.fg.strong" : "soot.400"}
+              _groupHover={{ bg: "site.fg.strong" }}
+            />
+          </chakra.button>
+        ))}
       </Box>
     </Section>
   );
 };
-
-/** Customer stories. Built to take more quotes: add them to QUOTES. */
-export const CustomerQuotes = QuoteFeature;
