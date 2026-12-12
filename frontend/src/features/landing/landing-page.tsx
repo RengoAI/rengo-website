@@ -58,7 +58,7 @@ const LandingIntro = () => {
     <Section
       display="grid"
       placeItems="center"
-      minH={{ base: "420px", lg: "554px" }}
+      minH={{ base: "500px", md: "560px", lg: "690px" }}
     >
       <Text
         as="h2"

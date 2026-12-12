@@ -58,12 +58,12 @@ export const CustomerQuotes: React.FC = () => {
       bg="site.bg.footer"
       textAlign="center"
       py={{ base: "40px", md: "48px" }}
-      minH={{ md: "380px" }}
+      minH={{ base: "500px", lg: "600px" }}
       display="flex"
       flexDirection="column"
       justifyContent="center"
       alignItems="center"
-      gap="12px"
+      gap="20px"
     >
       {/* Sharing a grid cell lets the longest quote reserve space for every slide. */}
       <Box
@@ -86,7 +86,7 @@ export const CustomerQuotes: React.FC = () => {
             <Text
               as="blockquote"
               fontFamily="body"
-              fontSize={{ base: "21px", md: "26px", lg: "30px" }}
+              fontSize={{ base: "21px", md: "26px", lg: "36px" }}
               fontWeight={300}
               letterSpacing="-0.025em"
               lineHeight="1.25"
@@ -95,7 +95,7 @@ export const CustomerQuotes: React.FC = () => {
             >
               {q.quote}
             </Text>
-            <Box as="figcaption" mt="24px" textStyle="body.sm">
+            <Box as="figcaption" mt="32px" textStyle="body.sm">
               <Text color="site.fg.strong" fontWeight={500}>
                 {q.role}
               </Text>
