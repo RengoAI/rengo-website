@@ -219,15 +219,9 @@ export const FoundationSection: React.FC = () => {
             ref={headingRef}
             as="h2"
             {...SECTION_TITLE}
-            color="site.fg.heading"
+            color="site.fg.strong"
           >
-            {/* What we do, before the layers show it; "We partner…" below
-              is the people side. */}
-            The{" "}
-            <Box as="span" color="site.highlight">
-              operating layer
-            </Box>{" "}
-            for enterprise AI
+            The operating layer for enterprise AI
           </Text>
         </GridCol>
       </Grid>

@@ -48,25 +48,13 @@ const STEP_LIGHT: LightFieldVariant[] = [
   "ovSteelDeep",
 ];
 
-/** The section's head: the partnership line. */
-const ApproachHead: React.FC = () => (
-  <Box display="flex" flexDirection="column" alignItems="flex-start" gap="14px">
-    <Text as="h2" {...SECTION_TITLE} color="site.fg.heading">
-      A partner from{" "}
-      <Box as="span" color="site.highlight">
-        strategy to deployment
-      </Box>
-    </Text>
-  </Box>
-);
-
 /** ms each step stays open before the next opens, until someone picks one. */
 const ACCORDION_ADVANCE = 5000;
 
 /**
  * How we work, as an accordion (after metic.'s services row): the head on top,
  * then the four steps as tall strips side by side. One is open, wide, with
- * its number, title in the serif and description; the others are narrow,
+ * its title and description; the others are narrow,
  * their titles turned on end. Hovering, focusing or clicking a strip opens
  * it; until then they open in turn. Phones list the steps open, stacked.
  */
@@ -100,8 +88,10 @@ const ApproachAccordion: React.FC = () => {
       display="flex"
       gridProps={{ w: "full", gridTemplateRows: { md: "auto 1fr" } }}
     >
-      <GridCol span={{ base: 16, lg: 9 }} pb={{ base: "40px", lg: "56px" }}>
-        <ApproachHead />
+      <GridCol span={16} pb={{ base: "16px", md: "40px" }}>
+        <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+          A partner from strategy to deployment
+        </Text>
       </GridCol>
       <GridCol
         as="ol"
@@ -186,7 +176,7 @@ const ApproachAccordion: React.FC = () => {
               >
                 {step.title}
               </Text>
-              {/* Open: the title in the serif and the description, at the
+              {/* Open: the title and the description, at the
                 strip's foot. Always shown on phones, where it sits in the
                 flow: positioned (relative) so it paints above the light. */}
               <Box
@@ -208,11 +198,13 @@ const ApproachAccordion: React.FC = () => {
               >
                 <Text
                   as="h3"
-                  textStyle="d4"
+                  fontFamily="body"
+                  fontWeight="300"
+                  letterSpacing="-0.035em"
                   fontSize={{ base: "1.375rem", md: "1.75rem" }}
                   lineHeight="1.1"
                   color={ink}
-                  whiteSpace={{ md: "nowrap" }}
+                  textWrap="balance"
                 >
                   {step.title}
                 </Text>
