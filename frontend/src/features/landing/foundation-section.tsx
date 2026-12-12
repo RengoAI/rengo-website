@@ -31,7 +31,7 @@ const FOUNDATION_LAYERS: { title: string; description: string }[] = [
 ];
 
 /** Columns reserved for each layer's label and description. */
-const FOUNDATION_COPY_SPAN = 5;
+const FOUNDATION_COPY_SPAN = 7;
 
 /** Consistent text blocks align with the graphics without connector lines. */
 const FoundationLayer: React.FC<{ title: string; description: string }> = ({
@@ -43,20 +43,24 @@ const FoundationLayer: React.FC<{ title: string; description: string }> = ({
     flexDirection="column"
     gap="10px"
     alignItems="flex-start"
-    maxW="280px"
+    maxW="400px"
   >
     <Text
       as="h3"
-      textStyle="h6"
-      fontSize="1.25rem"
-      fontWeight={400}
+      fontFamily="body"
+      fontSize={{ base: "1.375rem", lg: "1.625rem" }}
+      fontWeight={300}
       lineHeight="1.2"
-      letterSpacing="-0.5px"
+      letterSpacing="-0.035em"
       color="site.fg"
     >
       {title}
     </Text>
-    <Text textStyle="body.sm" color="site.fg">
+    <Text
+      fontSize={{ base: "1rem", lg: "1.0625rem" }}
+      lineHeight="1.45"
+      color="site.fg"
+    >
       {description}
     </Text>
   </Box>
@@ -73,9 +77,9 @@ const FOUNDATION_LAYER_SIZES: [number, number][] = [
 /** Each render tucks this share of its height under the one above. */
 const FOUNDATION_LAYER_OVERLAP = 0.3;
 /** Widest a render gets; narrower when its column is. */
-const FOUNDATION_LAYER_MAX_W = { base: "642px", lg: "826px" };
+const FOUNDATION_LAYER_MAX_W = { base: "642px", lg: "680px" };
 /** Columns the renders take from lg, out of GRID_COLUMNS. */
-const FOUNDATION_RENDER_SPAN = 11;
+const FOUNDATION_RENDER_SPAN = GRID_COLUMNS - FOUNDATION_COPY_SPAN;
 
 /**
  * A render's width from lg, in terms of its row's width (a row's `100%`):
@@ -208,7 +212,7 @@ export const FoundationSection: React.FC = () => {
           bottom="32px"
           left="calc(-1 * var(--site-gutter))"
           right="calc(-1 * var(--site-gutter))"
-          bgImage={`linear-gradient(to right, ${colorVar("site.bg.surface")} 0%, ${colorVar("site.bg.surface")} 35%, transparent 50%)`}
+          bgImage={`linear-gradient(to right, ${colorVar("site.bg.surface")} 0%, ${colorVar("site.bg.surface")} 42%, transparent 48%)`}
         />
         <GridCol
           span={{ base: 16, lg: 7 }}
@@ -253,7 +257,7 @@ export const FoundationSection: React.FC = () => {
               }
             >
               {/* Text first in the source, so it reads above the render when
-              stacked; from lg it takes cols 1–5 and the render cols 6–16. */}
+              stacked; from lg it takes the first seven columns and the render the rest. */}
               <GridCol
                 // Hidden on phones.
                 display={{ base: "none", md: "block" }}
@@ -279,9 +283,6 @@ export const FoundationSection: React.FC = () => {
                   alt=""
                   aria-hidden
                   position="relative"
-                  // Nudged into the page's right padding, short of the
-                  // screen's edge.
-                  left={{ lg: "20px" }}
                   zIndex={FOUNDATION_LAYERS.length - i}
                   display="block"
                   w="full"
