@@ -16,7 +16,7 @@ import { Box, Text } from "@chakra-ui/react";
 import React from "react";
 
 const INTRO =
-  "We combine engineering, our platform and strategic expertise to change how organizations operate";
+  "We combine our platform, engineering, and strategic expertise to change the economics of how organizations operate";
 
 const LandingIntro = () => {
   const heading = React.useRef<HTMLHeadingElement>(null);
