@@ -1,5 +1,5 @@
 import { Section } from "@/components/layout/section";
-import { SECTION_TITLE } from "@/components/site/site-styles";
+import { GRAIN_TILE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -10,13 +10,23 @@ const SOLUTIONS = [
     title: "Operational Value Creation",
     photo: "value-creation",
     position: "62% center",
+    focus: "39% 26%",
   },
-  { title: "Portfolio Management", photo: "portfolio-management" },
-  { title: "Investor Relations", photo: "investor-relations" },
+  {
+    title: "Portfolio Management",
+    photo: "portfolio-management",
+    focus: "32% 57%",
+  },
+  {
+    title: "Investor Relations",
+    photo: "investor-relations",
+    focus: "47% 50%",
+  },
   {
     title: "Legal & Compliance",
     photo: "legal-compliance",
     position: "center 55%",
+    focus: "53% 42%",
   },
 ];
 
@@ -140,7 +150,7 @@ export const SolutionsSection = () => {
         mt={{ base: "16px", md: "40px" }}
         gap="gridGutter"
       >
-        {SOLUTIONS.map(({ title, photo, position }) => (
+        {SOLUTIONS.map(({ title, photo, position, focus }) => (
           <Box
             as="li"
             key={photo}
@@ -166,6 +176,21 @@ export const SolutionsSection = () => {
               objectFit="cover"
               objectPosition={position}
               filter="saturate(0.65)"
+            />
+            <Box
+              position="absolute"
+              inset={0}
+              backdropFilter="blur(4px)"
+              css={{
+                maskImage: `radial-gradient(circle at ${focus}, transparent 18%, black 65%)`,
+              }}
+            />
+            <Box
+              position="absolute"
+              inset={0}
+              bgImage={GRAIN_TILE}
+              bgSize="200px 200px"
+              opacity={0.08}
             />
             <Text
               as="h3"
