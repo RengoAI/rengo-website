@@ -45,7 +45,7 @@ export const ErrorComponent: React.FC<ErrorBoundaryFallbackProps> = ({
         </VStack>
         <HStack>
           <SolidCta
-            compact
+            size="compact"
             arrow={false}
             tone="secondary"
             onClick={() => navigate(-1)}

@@ -10,7 +10,7 @@ const tones = {
 
 type CtaProps = BoxProps & {
   tone?: keyof typeof tones;
-  compact?: boolean;
+  size?: "nav" | "compact" | "standard";
   arrow?: boolean;
 } & ({ embedded: true; href?: never } | { embedded?: false; href?: string });
 
@@ -23,7 +23,7 @@ const reveal = {
 /** An embedded CTA is a label inside a card link, with no second tab stop. */
 export const SolidCta = ({
   tone = "dark",
-  compact = false,
+  size = "standard",
   arrow = true,
   embedded = false,
   children,
@@ -38,14 +38,14 @@ export const SolidCta = ({
         : { as: "button", type: "button" })}
     {...tones[tone]}
     position="relative"
-    h={compact ? "32px" : "40px"}
-    px="18px"
+    h={{ nav: "28px", compact: "32px", standard: "40px" }[size]}
+    px={size === "nav" ? "14px" : "18px"}
     borderRadius="full"
     display="inline-flex"
     justifyContent="center"
     alignItems="center"
     fontFamily="body"
-    fontSize="14px"
+    fontSize={size === "nav" ? "13px" : "14px"}
     fontWeight={400}
     lineHeight="20px"
     whiteSpace="nowrap"

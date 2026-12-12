@@ -218,7 +218,7 @@ export const SiteNav: React.FC<{
           <Box display={{ base: "none", md: "block" }}>
             <SolidCta
               tone={dark ? "light" : "dark"}
-              compact
+              size="nav"
               href={CONTACT_HREF}
             >
               Book a call
