@@ -2,7 +2,7 @@ import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
 import { INK_BG, NAV_H } from "@/components/site/site-constants";
-import { PlatformSphere } from "@/features/platform/platform-sphere";
+import { HeroParticles } from "@/components/site/hero-particles";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
@@ -30,7 +30,7 @@ export const PlatformPage = () => (
         pt={`calc(${NAV_H}px + clamp(32px, 8svh, 96px))`}
         pb="clamp(68px, 10svh, 96px)"
       >
-        <PlatformSphere />
+        <HeroParticles variant="platform" />
         <Box position="relative" color="white" w="fit-content" maxW="full">
           <Text
             as="h1"

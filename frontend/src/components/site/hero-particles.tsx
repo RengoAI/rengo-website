@@ -1,11 +1,14 @@
+import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { MotionToggle, useHeroMotion } from "@/components/site/hero-motion";
 import { StillDots } from "@/components/site/statement-band";
 import { Box } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
-import fragment from "./sphere.frag?raw";
-import vertex from "./sphere.vert?raw";
+import fragment from "./hero-particles.frag?raw";
+import vertex from "./hero-particles.vert?raw";
 
-const createSurface = (canvas: HTMLCanvasElement) => {
+type Variant = "landing" | "platform";
+
+const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
   if (!gl) return;
 
@@ -32,13 +35,15 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   gl.blendFunc(gl.ONE, gl.ONE);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const rotation = uniform("angle");
+  const landing = variant === "landing";
+  gl.uniform1i(uniform("landing"), landing ? 1 : 0);
+  const time = uniform("time");
   let count = 0;
-  let angle = 0;
+  let elapsed = 0;
   const draw = (dt: number) => {
-    angle += dt * 0.033;
+    elapsed += dt;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(rotation, angle);
+    gl.uniform1f(time, elapsed);
     gl.drawArrays(gl.POINTS, 0, count);
   };
 
@@ -49,25 +54,29 @@ const createSurface = (canvas: HTMLCanvasElement) => {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    // The arc sits above the text on phones and to its right on desktop.
+    // Landing fits the shape between the nav and copy. Platform crops
+    // into the same surface above the copy on phones and to its right on desktop.
     const narrow = w < 1024;
-    const radius = narrow
-      ? Math.min(w * 0.84, h * 0.9)
-      : Math.min(w * 0.45, h * 0.95);
-    const density = Math.min(radius, 690);
-    const rows = Math.ceil(density * 0.46);
-    const columns = Math.ceil(density * 1.5);
-    count = rows * columns;
+    const radius = landing
+      ? Math.min(w * 0.375, h * 0.61)
+      : narrow
+        ? Math.min(w * 0.84, h * 0.9)
+        : Math.min(w * 0.45, h * 0.95);
+    const side = Math.min(84, Math.round(2.6 * Math.sqrt(radius)));
+    count = 6 * side * side;
     gl.uniform2f(uniform("viewport"), w, h);
-    gl.uniform2f(
-      uniform("center"),
-      w * (narrow ? 0.72 : 0.96),
-      h * 0.14 + radius,
-    );
+    if (landing) {
+      gl.uniform2f(uniform("center"), w * 0.5, h * 0.54 + radius * 0.4);
+    } else {
+      gl.uniform2f(
+        uniform("center"),
+        w * (narrow ? 0.72 : 0.96),
+        h * 0.14 + radius,
+      );
+    }
     gl.uniform1f(uniform("radius"), radius);
     gl.uniform1f(uniform("pixelRatio"), dpr);
-    gl.uniform1f(uniform("rows"), rows);
-    gl.uniform1f(uniform("columns"), columns);
+    gl.uniform1i(uniform("side"), side);
     draw(0);
   };
   const observer = new ResizeObserver(resize);
@@ -75,6 +84,10 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   resize();
   return {
     draw,
+    seek: (seconds: number) => {
+      elapsed = seconds;
+      draw(0);
+    },
     dispose: () => {
       observer.disconnect();
       gl.deleteProgram(program);
@@ -82,7 +95,8 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   };
 };
 
-export const PlatformSphere = () => {
+export const HeroParticles = ({ variant }: { variant: Variant }) => {
+  const landing = variant === "landing";
   const ref = useRef<HTMLCanvasElement>(null);
   const surface = useRef<ReturnType<typeof createSurface>>();
   const [fallback, setFallback] = useState(false);
@@ -90,20 +104,41 @@ export const PlatformSphere = () => {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
-    surface.current = createSurface(canvas);
-    if (!surface.current) setFallback(true);
+    if (!canvas || fallback) return;
+    const scene = createSurface(canvas, variant);
+    if (!scene) {
+      setFallback(true);
+      return;
+    }
+    surface.current = scene;
     const lost = () => setFallback(true);
     canvas.addEventListener("webglcontextlost", lost);
     return () => {
       canvas.removeEventListener("webglcontextlost", lost);
-      surface.current?.dispose();
+      scene.dispose();
+      surface.current = undefined;
     };
-  }, []);
+  }, [variant, fallback]);
+
+  useEffect(() => {
+    if (!landing || !running || fallback) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "r" && !event.repeat)
+        surface.current?.seek(0);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [landing, running, fallback]);
 
   useEffect(() => {
     const scene = surface.current;
-    if (!scene || !running || fallback) return;
+    if (!scene || fallback) return;
+    if (reduced) {
+      // A settled sphere, including when the preference changes mid-morph.
+      scene.seek(3);
+      return;
+    }
+    if (!running) return;
     let frame: number;
     let last = performance.now();
     const tick = (now: number) => {
@@ -116,27 +151,33 @@ export const PlatformSphere = () => {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [running, fallback]);
+  }, [running, reduced, fallback, variant]);
 
   return (
     <>
       <Box
-        position="absolute"
-        inset="0"
-        bottom={{ base: "28%", lg: 0 }}
-        pointerEvents="none"
+        {...(landing
+          ? {
+              position: "relative",
+              flex: "1",
+              minH: { base: "200px", lg: "280px" },
+              onClick: () => running && surface.current?.seek(0),
+            }
+          : {
+              position: "absolute",
+              inset: "0",
+              bottom: { base: "28%", lg: 0 },
+              pointerEvents: "none",
+            })}
         mixBlendMode="screen"
         aria-hidden
         css={{
-          maskImage:
-            "linear-gradient(transparent, black 13%, black 60%, transparent)",
+          maskImage: landing
+            ? "linear-gradient(transparent, black 8%, black 56%, transparent)"
+            : "linear-gradient(transparent, black 13%, black 60%, transparent)",
         }}
       >
-        {fallback ? (
-          <StillDots />
-        ) : (
-          <Box as="canvas" ref={ref} display="block" w="full" h="full" />
-        )}
+        {fallback ? <StillDots /> : <CanvasFill ref={ref} />}
       </Box>
       {!fallback && !reduced && (
         <MotionToggle paused={paused} onToggle={() => setPaused(!paused)} />
