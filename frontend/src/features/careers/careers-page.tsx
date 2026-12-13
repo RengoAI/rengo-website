@@ -32,6 +32,7 @@ export const CareersPage = () => (
       <div className="careers">
         <header className="careers-intro">
           <h1>Careers at Rengo AI</h1>
+          <img src="/img/careers/new-york.webp" alt="" fetchPriority="high" />
         </header>
         <Section className="careers-statement" minH={INTRO_MIN_H}>
           <h2>
@@ -55,6 +56,7 @@ export const CareersPage = () => (
                 >
                   <h3>{role.team}</h3>
                   <p>{role.summary}</p>
+                  <img src={role.image} alt="" loading="lazy" />
                 </Link>
               </li>
             ))}

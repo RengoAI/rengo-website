@@ -15,6 +15,13 @@
   font-size: 38px;
   line-height: 1.2;
 }
+.careers-intro img {
+  margin-top: 54px;
+  width: 100%;
+  aspect-ratio: 342 / 400;
+  max-height: 560px;
+  object-fit: cover;
+}
 .careers-statement {
   display: grid;
   place-items: center;
@@ -59,13 +66,20 @@
 .careers-role {
   display: grid;
   align-items: start;
-  padding: 28px var(--inset);
+  padding: 24px var(--inset) 48px;
   text-decoration: none;
   color: inherit;
 }
 .careers-role h3 {
   font-size: var(--role-size);
   position: relative;
+}
+.careers-role img {
+  width: 100%;
+  aspect-ratio: 310 / 196;
+  object-fit: cover;
+  margin-top: 32px;
+  border-radius: 4px;
 }
 .careers-role p,
 .careers-contact div {
@@ -99,6 +113,10 @@
     font-size: 48px;
     line-height: 1.05;
   }
+  .careers-intro img {
+    aspect-ratio: 1.65;
+    max-height: none;
+  }
   .careers-statement h2 {
     font-size: 42px;
   }
@@ -108,14 +126,19 @@
   .careers-role,
   .careers-contact {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px;
-    padding-block: 44px;
+    grid-template-columns: 1fr min(24%, 310px) min(26%, 318px);
+    gap: min(5vw, 74px);
+    padding-block: clamp(40px, 4.2vw, 60px);
+  }
+  .careers-role img {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
   }
   .careers-role p,
   .careers-contact div {
+    grid-column: 3;
     margin: 0;
-    max-width: 520px;
     font-size: 16px;
     line-height: 24px;
   }
@@ -139,12 +162,16 @@
   .careers-intro {
     padding-top: 108px;
   }
+  .careers-intro img {
+    margin-top: 60px;
+  }
   .careers-statement h2 {
     font-size: 62px;
   }
   .careers-roles > h2 {
     font-size: 40px;
     line-height: 1.225;
+    margin-bottom: 65px;
   }
 }
 @media (hover: hover) {

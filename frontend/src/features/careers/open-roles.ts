@@ -143,7 +143,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-data-infrastructure",
     team: "Data Infrastructure",
-    image: "/img/rebrand/use-case-portfolio-management.webp",
+    image: "/img/careers/data-infrastructure.webp",
     summary:
       "Build the governed data foundation that turns fragmented knowledge into a source of truth applications and agents can run on.",
     roleFocus:
@@ -160,7 +160,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-applied-ai",
     team: "Applied AI",
-    image: "/img/rebrand/use-case-legal-compliance.webp",
+    image: "/img/careers/applied-ai.webp",
     summary:
       "Build the applications and agents that turn proprietary knowledge into operating leverage.",
     roleFocus:
