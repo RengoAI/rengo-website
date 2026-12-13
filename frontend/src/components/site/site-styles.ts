@@ -35,18 +35,6 @@ export const GRAIN_TILE = `url("data:image/svg+xml,${encodeURIComponent(
     `<rect width="100%" height="100%" filter="url(#b)" opacity="0.6"/></svg>`,
 )}")`;
 
-/** Fade the grain in below the solid navigation bar. */
-export const DARK_HERO_GRAIN = {
-  content: '""',
-  position: "absolute",
-  inset: 0,
-  bgImage: GRAIN_TILE,
-  bgSize: "200px 200px",
-  opacity: 0.035,
-  pointerEvents: "none",
-  maskImage: "linear-gradient(transparent 52px, black 180px)",
-} as const;
-
 /** A 1px dotted rule along the top edge, in the site's dashed-rule colour. */
 export const dottedTop = (color = "site.border.dashed") =>
   ({

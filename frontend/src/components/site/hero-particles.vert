@@ -2,6 +2,11 @@
 precision highp float;
 
 uniform vec2 viewport;
+uniform float artHeight;
+uniform bool beside;
+uniform vec3 scatterBlue;
+uniform vec3 curveBlue;
+uniform vec3 hoverBlue;
 uniform float pixelRatio;
 uniform float time;
 uniform vec3 pointer; // canvas x, y and eased strength
@@ -16,14 +21,6 @@ float randomAt(uint index) {
   return float(n ^ (n >> 14u)) / 4294967296.;
 }
 
-const vec4 highlights[5] = vec4[](
-  vec4(111., 170., 214., .55),
-  vec4(130., 184., 223., .62),
-  vec4(149., 197., 231., .68),
-  vec4(167., 209., 238., .74),
-  vec4(184., 220., 244., .80)
-);
-
 void main() {
   uint id = uint(gl_VertexID);
   uint seed = 7u * id;
@@ -37,14 +34,14 @@ void main() {
   // Work in a frame rooted at the first pinch point. On phones the
   // direction of travel rotates upwards, with the same curve proportions.
   bool portrait = viewport.x < 768.;
-  float scale = min(1., viewport.x / 1440.);
-  if (portrait) {
-    scale = min(min(.45, viewport.x / 800.), max(0., (.42 * viewport.y - 16.) / 511.2));
-  }
-  float span = 511.2 * scale;
+  float span = portrait
+    ? min(360., min(.799 * viewport.x, .77 * artHeight))
+    : min(.47 * viewport.x, (beside ? .98 : 1.31) * artHeight);
+  float scale = span / 511.2;
+  float rightGap = min(36., .025 * viewport.x);
   vec2 origin = portrait
     ? vec2(.5 * viewport.x, .02 * viewport.y + span)
-    : vec2(viewport.x - 36. * scale - span, .44 * viewport.y);
+    : vec2(viewport.x - rightGap - span, (beside ? .48 : .5) * artHeight);
   vec2 along = portrait ? vec2(0., -1.) : vec2(1., 0.);
   vec2 across = vec2(-along.y, along.x);
 
@@ -53,12 +50,13 @@ void main() {
   float offset;
   float alignment = 0.;
   float size = 1.25;
-  pigment = vec4(102., 166., 212., .46);
+  pigment = vec4(scatterBlue, .79);
   if (phase < .67) {
     float remaining = 1. - phase / .67;
     float lengthIn = portrait ? viewport.y - origin.y + 40. : origin.x + 72. * scale;
     distanceAlong = -remaining * lengthIn;
-    float width = 463.02375 * scale * pow(remaining, .85);
+    float spread = portrait ? 463.02375 * scale : min(.68 * viewport.y, .39 * viewport.x);
+    float width = spread * pow(remaining, .85);
     offset = width * mix(lane, scatter + drift, pow(remaining, .75));
     alignment = width * lane - offset;
   } else {
@@ -77,13 +75,13 @@ void main() {
       offset += (.35 * scatter + drift) * (1.2 + 2.6 * curve);
       offset *= scale;
       size = 1.35;
-      if (!stray) pigment.a = .8;
+      pigment = vec4(curveBlue, .94);
     } else {
       float u = (phase - 1.025) * 10.;
       distanceAlong = span + 144. * scale * u;
       offset = scale * ((4. + 70. * u * u) * (scatter + drift) + 6. * u * lane);
       size = 1.2;
-      pigment.a = .32;
+      pigment.a = .6;
     }
   }
 
@@ -97,13 +95,16 @@ void main() {
       float influence = pointer.z * exp(-squared);
       point += across * alignment * min(1., 1.5 * influence);
       if (influence > .06) {
-        pigment = highlights[min(4, int((influence - .06) * (5. / .94)))];
+        float level = min(4., floor((influence - .06) * (5. / .94))) / 4.;
+        pigment = mix(vec4(curveBlue, .8), vec4(hoverBlue, 1.), level);
         size += .35 * influence;
       }
     }
   }
   gl_Position = vec4((point / viewport * 2. - 1.) * vec2(1., -1.), 0., 1.);
+  pigment.a *= smoothstep(0., portrait ? 12. : 50., point.y);
+  if (!beside) pigment.a *= 1. - smoothstep(.86 * artHeight, .99 * artHeight, point.y);
   pigment.rgb /= 255.;
-  radius = size * max(.6, scale) * pixelRatio;
+  radius = size * clamp(scale, .76, 1.23) * pixelRatio;
   gl_PointSize = 2. * radius + 1.;
 }

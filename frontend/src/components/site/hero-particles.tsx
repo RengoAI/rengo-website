@@ -1,15 +1,17 @@
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
+import { INK } from "@/components/site/canvas/ink";
 import { MotionToggle, useHeroMotion } from "@/components/site/hero-motion";
 import { NAV_H } from "@/components/site/site-constants";
 import { StillDots } from "@/components/site/statement-band";
 import { Box } from "@chakra-ui/react";
+import { parseToRgba } from "color2k";
 import { useEffect, useRef, useState } from "react";
 import fragment from "./hero-particles.frag?raw";
 import vertex from "./hero-particles.vert?raw";
 
 type Variant = "landing" | "platform";
 
-const createSurface = (canvas: HTMLCanvasElement) => {
+const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
   const gl = canvas.getContext("webgl2", { antialias: false });
   if (!gl) return;
 
@@ -37,6 +39,10 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   gl.blendEquation(gl.MAX);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
+  const rgb = (color: string) => parseToRgba(color).slice(0, 3);
+  gl.uniform3fv(uniform("scatterBlue"), rgb(INK.rengo500));
+  gl.uniform3fv(uniform("curveBlue"), rgb(INK.rengo400));
+  gl.uniform3fv(uniform("hoverBlue"), rgb(INK.sky));
   const time = uniform("time");
   const pointer = uniform("pointer");
   let elapsed = 0;
@@ -70,14 +76,25 @@ const createSurface = (canvas: HTMLCanvasElement) => {
     gl.drawArrays(gl.POINTS, 0, 3800);
   };
 
+  const hero = canvas.closest("section");
+  const heading = hero?.querySelector("h1");
   const resize = () => {
-    const { width, height } = canvas.getBoundingClientRect();
+    const { width, height, top } = canvas.getBoundingClientRect();
     if (!width || !height) return;
+    // The Platform heading sits beside the art on desktop. Everywhere
+    // else, let the actual position of the heading bound the animation.
+    const beside = variant === "platform" && width >= 1024;
+    const artHeight =
+      !beside && heading ? heading.getBoundingClientRect().top - top : height;
     const dpr = Math.min(window.devicePixelRatio, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const w = Math.round(width * dpr);
+    const h = Math.round(height * dpr);
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uniform("viewport"), width, height);
+    gl.uniform1f(uniform("artHeight"), Math.max(1, artHeight));
+    gl.uniform1i(uniform("beside"), beside ? 1 : 0);
     gl.uniform1f(uniform("pixelRatio"), dpr);
     leave();
     strength = 0;
@@ -85,12 +102,12 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  if (heading?.parentElement) observer.observe(heading.parentElement);
   resize();
 
   return {
     play: () => {
       // Listen on the whole hero so the text and links remain interactive.
-      const hero = canvas.closest("section");
       if (!hero) return;
       hero.addEventListener("pointermove", move, { passive: true });
       hero.addEventListener("pointerleave", leave);
@@ -136,7 +153,7 @@ export const HeroParticles = ({ variant }: { variant: Variant }) => {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || fallback) return;
-    const scene = createSurface(canvas);
+    const scene = createSurface(canvas, variant);
     if (!scene) {
       setFallback(true);
       return;
@@ -149,12 +166,12 @@ export const HeroParticles = ({ variant }: { variant: Variant }) => {
       scene.dispose();
       surface.current = undefined;
     };
-  }, [fallback]);
+  }, [fallback, variant]);
 
   useEffect(() => {
     if (reduced) surface.current?.still();
     else if (running && !fallback) return surface.current?.play();
-  }, [running, reduced, fallback]);
+  }, [running, reduced, fallback, variant]);
 
   return (
     <>

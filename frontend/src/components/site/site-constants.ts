@@ -28,5 +28,5 @@ export const CLOSE_BAND_MIN_H = {
 /** Where every "Book a call" CTA leads. */
 export const CONTACT_HREF = "mailto:sales@rengoai.com";
 
-/** Brand blue.ink for the dark heroes, platform layers, booking section and footer. */
-export const INK_BG = "#1B2639";
+/** Shared near-black for dark sections, navigation, buttons and photo overlays. */
+export const INK_BG = "#090F1A";

@@ -5,7 +5,7 @@ import { INK_BG, NAV_H } from "@/components/site/site-constants";
 import { HeroParticles } from "@/components/site/hero-particles";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
@@ -21,14 +21,12 @@ export const PlatformPage = () => (
         overflow="hidden"
         bg={INK_BG}
         data-nav-dark=""
-        _before={DARK_HERO_GRAIN}
         minH="100svh"
         display="flex"
         flexDirection={{ base: "column", lg: "row" }}
         justifyContent={{ base: "flex-end", lg: "flex-start" }}
         alignItems={{ lg: "center" }}
         isolation="isolate"
-        bgImage="radial-gradient(ellipse 45% 55% at 75% 36%, rgba(172,186,187,.1), transparent)"
         pt={{
           base: `${NAV_H + 200}px`,
           lg: `calc(${NAV_H}px + clamp(32px, 8svh, 96px))`,

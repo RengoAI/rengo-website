@@ -1,7 +1,7 @@
 import { Section } from "@/components/layout/section";
 import { HeroParticles } from "@/components/site/hero-particles";
 import { INK_BG, CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
-import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
@@ -20,9 +20,7 @@ export const LandingHero: React.FC = () => (
     flexDirection="column"
     justifyContent="flex-end"
     bg={INK_BG}
-    _before={DARK_HERO_GRAIN}
     isolation="isolate"
-    bgImage="radial-gradient(ellipse 45% 55% at 46% 35%, rgba(172,186,187,.1), transparent)"
   >
     <HeroParticles variant="landing" />
     <Section
