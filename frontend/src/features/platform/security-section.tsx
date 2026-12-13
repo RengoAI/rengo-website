@@ -1,5 +1,4 @@
 import { Section } from "@/components/layout/section";
-import { INK_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, SimpleGrid, Text } from "@chakra-ui/react";
 import { EyeOff, Lock, ScanSearch, ShieldCheck } from "lucide-react";
@@ -31,15 +30,14 @@ const safeguards = [
 
 export const SecuritySection = () => (
   <Section
-    bg={INK_BG}
-    data-nav-dark=""
+    bg="white"
     minH={{ xl: "clamp(680px, 74svh, 760px)" }}
     display="flex"
     flexDirection="column"
     justifyContent="center"
     py={{ base: "gutterYTight", xl: "gutterY" }}
   >
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
       Security built for your most sensitive data
     </Text>
     <SimpleGrid
@@ -52,12 +50,12 @@ export const SecuritySection = () => (
         <Box
           key={title}
           borderLeftWidth="1px"
-          borderColor="whiteAlpha.300"
+          borderColor="site.border"
           px={{ base: "20px", lg: "28px" }}
           py={{ base: "16px", md: "20px", xl: "36px" }}
         >
           <Box
-            color="site.fg.onDark"
+            color="site.fg.strong"
             mb={{ base: "24px", md: "36px", xl: "64px" }}
           >
             <Icon aria-hidden size={30} strokeWidth={1.5} />
@@ -66,7 +64,7 @@ export const SecuritySection = () => (
             as="h3"
             {...CARD_TITLE}
             fontSize="22px"
-            color="site.fg.onDark"
+            color="site.fg.strong"
             textWrap="pretty"
           >
             {title}
@@ -76,7 +74,7 @@ export const SecuritySection = () => (
             maxW="340px"
             fontSize="16px"
             lineHeight="1.5"
-            color="whiteAlpha.800"
+            color="site.fg"
             textWrap="pretty"
           >
             {description}

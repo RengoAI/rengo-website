@@ -48,8 +48,8 @@ export const ApproachSection = () => {
   };
 
   return (
-    <Section id="how-we-work" bg="site.bg.surface" rhythm="tight">
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+    <Section id="how-we-work" bg={INK_BG} data-nav-dark="" rhythm="tight">
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
         A partner from strategy to deployment
       </Text>
       <Box
