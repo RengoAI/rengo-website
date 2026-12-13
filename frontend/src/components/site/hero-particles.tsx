@@ -62,8 +62,7 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
       : narrow
         ? Math.min(w * 0.84, h * 0.9)
         : Math.min(w * 0.45, h * 0.95);
-    const side = Math.min(84, Math.round(2.6 * Math.sqrt(radius)));
-    count = 6 * side * side;
+    count = Math.min(14000, Math.max(1500, Math.round(radius * 15)));
     gl.uniform2f(uniform("viewport"), w, h);
     if (landing) {
       gl.uniform2f(uniform("center"), w * 0.5, h * 0.54 + radius * 0.4);
@@ -76,7 +75,7 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
     }
     gl.uniform1f(uniform("radius"), radius);
     gl.uniform1f(uniform("pixelRatio"), dpr);
-    gl.uniform1i(uniform("side"), side);
+    gl.uniform1f(uniform("count"), count);
     draw(0);
   };
   const observer = new ResizeObserver(resize);

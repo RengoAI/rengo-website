@@ -5,5 +5,7 @@ out vec4 color;
 void main() {
   vec2 uv = gl_PointCoord - .5;
   float radiusSquared = dot(uv, uv);
-  color = vec4(light * (exp(-22. * radiusSquared) + .042 * exp(-7. * radiusSquared)), 1.);
+  float core = exp(-42. * radiusSquared);
+  float halo = .11 * exp(-9. * radiusSquared) * max(0., 1. - 4. * radiusSquared);
+  color = vec4(light * (core + halo), 1.);
 }
