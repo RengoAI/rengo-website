@@ -25,11 +25,12 @@ export const PlatformPage = () => (
         minH="100svh"
         display="flex"
         flexDirection={{ base: "column", lg: "row" }}
+        justifyContent={{ base: "flex-end", lg: "flex-start" }}
         alignItems={{ lg: "center" }}
         isolation="isolate"
         bgImage="radial-gradient(ellipse 45% 55% at 75% 36%, rgba(172,186,187,.1), transparent)"
         pt={{
-          base: `${NAV_H}px`,
+          base: `${NAV_H + 200}px`,
           lg: `calc(${NAV_H}px + clamp(32px, 8svh, 96px))`,
         }}
         pb="clamp(68px, 10svh, 96px)"

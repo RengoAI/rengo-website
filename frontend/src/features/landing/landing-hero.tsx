@@ -15,9 +15,10 @@ export const LandingHero: React.FC = () => (
     position="relative"
     overflow="hidden"
     minH="100svh"
-    pt={`${NAV_H}px`}
+    pt={{ base: `${NAV_H + 200}px`, lg: `${NAV_H + 280}px` }}
     display="flex"
     flexDirection="column"
+    justifyContent="flex-end"
     bg={INK_BG}
     _before={DARK_HERO_GRAIN}
     isolation="isolate"

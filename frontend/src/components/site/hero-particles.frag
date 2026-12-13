@@ -1,11 +1,12 @@
 #version 300 es
 precision highp float;
-in vec3 light;
+in vec4 pigment;
+in float radius;
 out vec4 color;
+
 void main() {
-  vec2 uv = gl_PointCoord - .5;
-  float radiusSquared = dot(uv, uv);
-  float core = exp(-42. * radiusSquared);
-  float halo = .11 * exp(-9. * radiusSquared) * max(0., 1. - 4. * radiusSquared);
-  color = vec4(light * (core + halo), 1.);
+  float distanceToCenter = length(gl_PointCoord - .5) * (2. * radius + 1.);
+  // Inset the antialiased edge slightly to keep the smallest dots crisp.
+  float alpha = pigment.a * clamp(radius + .41 - distanceToCenter, 0., 1.);
+  color = vec4(pigment.rgb * alpha, alpha);
 }
