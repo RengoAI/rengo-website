@@ -7,7 +7,7 @@ import { SiteNav } from "@/components/site/site-nav";
 import { OPEN_ROLES } from "@/features/careers/open-roles";
 import "@fontsource-variable/inter";
 import "@/components/site/editorial.css";
-import { Box, Image } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import { Link } from "react-router";
 import "./careers.css";
 
@@ -32,7 +32,6 @@ export const CareersPage = () => (
       <div className="careers">
         <header className="careers-intro">
           <h1>Careers at Rengo AI</h1>
-          <Image src="/img/rebrand/use-case-investor-relations.webp" alt="" />
         </header>
         <Section className="careers-statement" minH={INTRO_MIN_H}>
           <h2>
@@ -44,7 +43,7 @@ export const CareersPage = () => (
           as="section"
           className="careers-roles"
           id="open-roles"
-          scrollMarginTop={`${NAV_H}px`}
+          scrollMarginTop={`${NAV_H + 40}px`}
         >
           <h2>Open roles</h2>
           <ul>
@@ -56,7 +55,6 @@ export const CareersPage = () => (
                 >
                   <h3>{role.team}</h3>
                   <p>{role.summary}</p>
-                  <Image src={role.image} alt="" loading="lazy" />
                 </Link>
               </li>
             ))}
