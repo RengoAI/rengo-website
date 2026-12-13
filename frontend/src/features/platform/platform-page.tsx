@@ -2,7 +2,7 @@ import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
 import { INK_BG, NAV_H } from "@/components/site/site-constants";
-import { StillDots } from "@/components/site/statement-band";
+import { PlatformSphere } from "@/features/platform/platform-sphere";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { DARK_HERO_GRAIN, DISPLAY_TYPE } from "@/components/site/site-styles";
@@ -24,20 +24,13 @@ export const PlatformPage = () => (
         rhythm="none"
         minH="100svh"
         display="flex"
-        alignItems="center"
+        alignItems={{ base: "flex-end", lg: "center" }}
+        isolation="isolate"
+        bgImage="radial-gradient(ellipse 45% 55% at 75% 36%, rgba(172,186,187,.1), transparent)"
         pt={`calc(${NAV_H}px + clamp(32px, 8svh, 96px))`}
-        pb="clamp(32px, 8svh, 96px)"
+        pb="clamp(68px, 10svh, 96px)"
       >
-        <Box
-          position="absolute"
-          inset="0"
-          pointerEvents="none"
-          css={{
-            maskImage: "linear-gradient(110deg, transparent 22%, black 85%)",
-          }}
-        >
-          <StillDots />
-        </Box>
+        <PlatformSphere />
         <Box position="relative" color="white" w="fit-content" maxW="full">
           <Text
             as="h1"
