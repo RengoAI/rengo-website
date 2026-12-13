@@ -1,11 +1,10 @@
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { INK } from "@/components/site/canvas/ink";
-import { useEffect, useRef } from "react";
-
-const smoothstep = (from: number, to: number, value: number) => {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
+import {
+  seededRandom,
+  smoothstep,
+} from "@/components/site/canvas/canvas-utils";
+import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
 
 /** A single ribbon below the booking link, drawn only when its box changes. */
 const drawFold = (
@@ -20,12 +19,7 @@ const drawFold = (
   const lift = 0.255 + 0.443 * smoothstep(1000, 1380, width);
   const drop = 0.036 * (1 - smoothstep(430, 600, height));
 
-  // Restart the same sequence on every page and resize so the dots stay put.
-  let seed = 31;
-  const sample = () => {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const sample = seededRandom(31);
 
   for (let i = 0; i < 4450; i++) {
     const along = sample() * 1.16 - 0.08;
@@ -69,23 +63,6 @@ const drawFold = (
 };
 
 export const SingleFold = () => {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      if (!width || !height) return;
-      const dpr = Math.min(window.devicePixelRatio, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawFold(ctx, width, height);
-    });
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, []);
-
+  const ref = useStaticCanvas(drawFold);
   return <CanvasFill ref={ref} pointerEvents="none" />;
 };
