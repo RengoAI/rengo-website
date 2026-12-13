@@ -1,87 +1,119 @@
+
+const float PI = 3.14159265;
+const float TAU = 2. * PI;
+const float JOIN_AT = .847;
+
+float pulse(float x) {
+  return exp(-x * x);
+}
+
+float soften(float u) {
+  return u * (.22 + .78 * smoothstep(0., .24, u));
+}
+
+// The pointer and particles sample the same moving cross section.
+struct Strand {
+  float center;
+  float width;
+  float scatter;
+  float twist;
+};
+
+Strand strand(float t, float band) {
+  float breathe = .54 * sin(time * .14);
+  float center = .506 + .094 * sin(7.88 * t + .99 + breathe)
+                      + .036 * sin(13.8 * t - .48 - .64 * breathe);
+  if (t >= JOIN_AT) {
+    // All four bands leave the same point as a single ribbon.
+    float exitT = (t - JOIN_AT) / (1. - JOIN_AT);
+    float width = .104 * soften(pow(exitT, .95));
+    float twist = .3 + 1.3 * exitT + .24 * sin(time * .20);
+    return Strand(center, width, 0., twist);
+  }
+
+  // Give the loose input dots room to settle before narrowing the bands.
+  float settle = smoothstep(.012, .424, t);
+  float scatter = .67 * pow(max(0., 1. - settle), 1.25);
+  float taper = soften(cos(.5 * PI * clamp((t - .48) / (JOIN_AT - .48), 0., 1.)));
+  float gap = .179 + .009 * sin(6.1 * t + time * .27);
+  float drift = .015 * cos(6.7 * t + .48 * band + time * .22);
+  center = mix(.50, center + (band * gap + drift + .041) * taper, smoothstep(.005, .349, t));
+  float twist = 9.85 * t + .40 * band + time * .25 - 2.28 + .18 * sin(.23 * time + band);
+  return Strand(center, .078 * taper, scatter, twist);
+}
+
 void main() {
   uint id = uint(gl_VertexID);
-  uint seed = 7u * id;
-  float speed = .022 + .02 * randomAt(seed + 6u);
-  float phase = fract(randomAt(seed) + time * speed) * 1.125;
-  float lane = floor(13. * randomAt(seed + 1u)) / 6. - 1.;
-  float noise = randomAt(seed + 2u) + randomAt(seed + 3u) + randomAt(seed + 4u) - 1.5;
-  float scatter = clamp(noise * (1.3 / 1.5), -1.15, 1.15);
-  float drift = .14 * sin(.7 * time + 6.283 * randomAt(seed + 5u));
+  uint seed = id * 11u;
+  float start = randomAt(seed + 1u);
+  float density = randomAt(seed + 2u);
+  float drift = randomAt(seed + 3u);
+  float shade = randomAt(seed + 4u);
+  float jitter = randomAt(seed + 5u) + randomAt(seed + 6u) + randomAt(seed + 7u) - 1.5;
+  float glint = randomAt(seed + 8u);
+  float tint = randomAt(seed + 9u);
+  float weight = randomAt(seed + 10u);
 
-  // Work in a frame rooted at the first pinch point. On phones the
-  // direction of travel rotates upwards, with the same curve proportions.
-  bool portrait = viewport.x < 768.;
-  float span = portrait
-    ? min(360., min(.799 * viewport.x, .77 * artHeight))
-    : min(.47 * viewport.x, 1.31 * artHeight);
-  float scale = span / 511.2;
-  float rightGap = min(36., .025 * viewport.x);
-  vec2 origin = portrait
-    ? vec2(.5 * viewport.x, .02 * viewport.y + span)
-    : vec2(viewport.x - rightGap - span, .5 * artHeight);
-  vec2 along = portrait ? vec2(0., -1.) : vec2(1., 0.);
-  vec2 across = vec2(-along.y, along.x);
+  // Four bands, each with 16 lanes of 100 dots. Give each lane a stable speed.
+  float band = float(id % 4u) - 1.5;
+  float lane = float((id / 4u) % 16u);
+  float unit = 2. * (lane + .31 * (glint - .5)) / 15. - 1.;
+  float row = randomAt((id % 64u) + 1973u);
+  float speed = .0325 + .0085 * row;
+  float phase = fract((float(id / 64u) + .79 * start + row) / 100. + time * speed);
+  float t = phase * 1.024 - .012;
 
-  // Fixed transit times keep the density steady across aspect ratios.
-  float distanceAlong;
-  float offset;
-  float alignment = 0.;
-  float size = 1.25;
-  pigment = vec4(scatterBlue, .79);
-  if (phase < .67) {
-    float remaining = 1. - phase / .67;
-    float lengthIn = portrait ? viewport.y - origin.y + 40. : origin.x + 72. * scale;
-    distanceAlong = -remaining * lengthIn;
-    float spread = portrait ? 463.02375 * scale : min(.68 * viewport.y, .39 * viewport.x);
-    float width = spread * pow(remaining, .85);
-    offset = width * mix(lane, scatter + drift, pow(remaining, .75));
-    alignment = width * lane - offset;
-  } else {
-    // Thin the flow as it resolves into thirteen paths.
-    if ((id * 2654435761u) % 100u >= 66u) {
-      gl_Position = vec4(2., 2., 0., 1.);
-      gl_PointSize = 1.;
-      return;
-    }
-    if (phase < 1.025) {
-      float u = (phase - .67) / .355;
-      float curve = pow(max(0., sin(3.14159265 * u)), .92);
-      bool stray = (id * 19u) % 100u < 7u;
-      distanceAlong = span * u;
-      offset = 149.3625 * curve * (lane + (stray ? .28 * scatter : 0.));
-      offset += (.35 * scatter + drift) * (1.2 + 2.6 * curve);
-      offset *= scale;
-      size = 1.35;
-      pigment = vec4(curveBlue, .94);
-    } else {
-      float u = (phase - 1.025) * 10.;
-      distanceAlong = span + 144. * scale * u;
-      offset = scale * ((4. + 70. * u * u) * (scatter + drift) + 6. * u * lane);
-      size = 1.2;
-      pigment.a = .6;
-    }
+  // On phones the flow rises toward the nav. Crop both ends equally for
+  // the dots and the cursor so the highlight stays under the pointer.
+  bool phone = viewport.x < 768.;
+  vec2 bounds = vec2(viewport.x, artHeight);
+  vec2 mouse = pointer.xy / bounds;
+  float aim = phone ? 1. - mouse.y : mouse.x;
+  float crossAim = phone ? mouse.x : mouse.y;
+  if (phone) {
+    t = mix(.09, .976, t);
+    aim = mix(.09, .976, aim);
   }
 
-  // Only incoming dots can move across the flow. The curved paths light
-  // up under the same lens without changing their shape.
-  vec2 point = origin + along * distanceAlong + across * offset;
-  if (pointer.z > .01) {
-    vec2 delta = (point - pointer.xy) / (.26 * min(viewport.x, viewport.y));
-    float squared = dot(delta, delta);
-    if (squared < 3.2) {
-      float influence = pointer.z * exp(-squared);
-      point += across * alignment * min(1., 1.5 * influence);
-      if (influence > .06) {
-        float level = min(4., floor((influence - .06) * (5. / .94))) / 4.;
-        pigment = mix(vec4(curveBlue, .8), vec4(hoverBlue, 1.), level);
-        size += .35 * influence;
-      }
-    }
+  Strand path = strand(t, band);
+  float depth = unit * cos(path.twist);
+  float skew = .085 * unit * unit * cos(2. * path.twist) + .137 * (shade - .5);
+  float fold = unit * (.88 * sin(path.twist) + .12) + skew + .046 * (tint - .5);
+  float lift = .13 * sin(2.9 * time * .18 + drift * TAU + band * .61);
+  float aligned = path.center + path.width * fold;
+  float y = aligned + path.scatter * (jitter + lift);
+
+  // Light the selected band along its length and pull loose dots into it locally.
+  float lens = pointer.z * smoothstep(-.1, .045, aim) * (1. - smoothstep(.981, 1.08, aim));
+  float trace = 0.;
+  if (lens > 0.) {
+    Strand profile = strand(aim, band);
+    float selected = pulse((crossAim - profile.center) / (.04 + profile.width * .59)) * lens;
+    float local = lens * pulse((t - aim) / .14) * pulse((y - crossAim) / .178);
+    trace = clamp(.80 * selected + .60 * local, 0., 1.);
+    y = mix(y, aligned, .88 * local);
   }
-  gl_Position = vec4((point / viewport * 2. - 1.) * vec2(1., -1.), 0., 1.);
-  pigment.a *= smoothstep(0., portrait ? 12. : 50., point.y);
-  pigment.a *= 1. - smoothstep(.86 * artHeight, .99 * artHeight, point.y);
-  pigment.rgb /= 255.;
-  radius = size * clamp(scale, .76, 1.23) * pixelRatio;
-  gl_PointSize = 2. * radius + 1.;
+  vec2 pos = phone ? vec2(y, 1. - (t - .09) / .886) : vec2(t, y);
+
+  float focus = t >= JOIN_AT ? 1. - smoothstep(.848, .874, t) : smoothstep(.81, JOIN_AT, t);
+  float settled = 1. - smoothstep(.02, .24, path.scatter);
+  float gleam = pow(.5 + .5 * cos(2. * TAU * (t - .078 * time) + band * .49), 8.);
+  float flicker = .5 + .5 * cos(weight * TAU + time * .71);
+  float bright = .12 + .25 * shade + .35 * settled + .19 * depth + .26 * gleam + .24 * focus;
+  vec3 blue = mix(scatterBlue * .88, curveBlue, clamp(bright, 0., 1.));
+  blue = mix(blue, hoverBlue, clamp(.25 * gleam + .74 * trace + .54 * focus, 0., 1.));
+  float alpha = .51 + .36 * tint + .07 * flicker + .18 * gleam + .23 * trace + .20 * focus;
+  alpha *= 1. - .26 * lens * (1. - trace) * settled;
+
+  // Thin the same subset of dots as the ribbons converge to avoid a solid line.
+  float share = mix(1. - .145 * settled, .30, smoothstep(.81, .876, t)) - .065 * focus;
+  alpha *= mix(.09, 1., smoothstep(density - .11, density + .11, max(.12, share)));
+  float edge = smoothstep(.005, .112, pos.y) * (1. - smoothstep(.872, .99, pos.y));
+  if (phone) edge *= smoothstep(0., .1, pos.x) * (1. - smoothstep(.9, 1., pos.x));
+  float scale = clamp(min(bounds.x / 1350., bounds.y / 580.), .63, 1.28);
+  float size = 1.04 + .49 * weight + .46 * pow(glint, 6.) + .18 * depth + .25 * gleam + .36 * trace;
+  radius = scale * size * pixelRatio;
+  gl_PointSize = radius * 2. + 1.;
+  pigment = vec4(blue / 255., min(1., alpha) * edge);
+  gl_Position = vec4(pos * bounds / viewport * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
 }

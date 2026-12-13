@@ -3,7 +3,7 @@ import { Section } from "@/components/layout/section";
 import { INK_BG } from "@/components/site/site-constants";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { CARD_TITLE } from "@/components/site/site-styles";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
@@ -67,13 +67,9 @@ const OfferingCard = ({
       justifyContent="flex-end"
       textAlign="center"
       containerType="inline-size"
-      px={{ base: "16px", xl: "24px" }}
-      pb={{ base: "32px", lg: "clamp(36px, 3.3vw, 52px)" }}
-      minH={{
-        base: "clamp(310px, 87vw, 386px)",
-        md: "clamp(336px, 41vw, 380px)",
-        lg: "clamp(400px, 33.5vw, 590px)",
-      }}
+      px={{ base: "16px", lg: "24px" }}
+      pb={{ base: "32px", lg: "clamp(44px, 4vw, 64px)" }}
+      minH={{ base: "380px", lg: "clamp(440px, 42vw, 600px)" }}
       css={{
         "&:is(:hover, :focus-visible) canvas": {
           opacity: 1,
@@ -112,7 +108,7 @@ const OfferingCard = ({
       <Text
         ref={heading}
         position="relative"
-        as="h2"
+        as="h3"
         {...CARD_TITLE}
         fontSize={{
           base: "min(8.5cqw, 26px)",
@@ -140,17 +136,20 @@ const OfferingCard = ({
 };
 
 export const WhatWeDoSection = () => (
-  <Section
-    data-nav-dark=""
-    bg={INK_BG}
-    py={{ base: "64px", md: "78px", lg: "clamp(88px, 8.2vw, 136px)" }}
-  >
+  <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
+    <Text
+      as="h2"
+      {...SECTION_TITLE}
+      maxW="full"
+      fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
+      color="site.fg.onDark"
+    >
+      Our technology and expertise
+    </Text>
     <SimpleGrid
       columns={{ base: 1, md: 2 }}
       gap="gridGutter"
-      mx="auto"
-      w={{ base: "min(83vw, 470px)", md: "86vw", lg: "max(76vw, 890px)" }}
-      maxW="full"
+      mt={{ base: "16px", md: "40px" }}
     >
       {offerings.map((offering, index) => (
         <OfferingCard key={offering.title} offering={offering} index={index} />

@@ -21,7 +21,7 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
   if (!program) return;
   const platform = variant === "platform";
   const vertex = shared + (platform ? orbit : landing);
-  const particleCount = platform ? 48 * 250 : 3800;
+  const particleCount = platform ? 48 * 250 : 4 * 16 * 100;
   for (const [stage, source] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
