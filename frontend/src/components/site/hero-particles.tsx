@@ -6,8 +6,10 @@ import { StillDots } from "@/components/site/statement-band";
 import { Box } from "@chakra-ui/react";
 import { parseToRgba } from "color2k";
 import { useEffect, useRef, useState } from "react";
+import landing from "./hero-landing.vert?raw";
+import orbit from "./hero-orbit.vert?raw";
 import fragment from "./hero-particles.frag?raw";
-import vertex from "./hero-particles.vert?raw";
+import shared from "./hero-particles.glsl?raw";
 
 type Variant = "landing" | "platform";
 
@@ -17,6 +19,9 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
 
   const program = gl.createProgram();
   if (!program) return;
+  const platform = variant === "platform";
+  const vertex = shared + (platform ? orbit : landing);
+  const particleCount = platform ? 48 * 250 : 3800;
   for (const [stage, source] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
@@ -34,7 +39,7 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
     return;
   }
   gl.useProgram(program);
-  // Overlapping dots should read as one ink mark at the two pinch points.
+  // Keep overlapping dots from adding up to a white spot where they meet.
   gl.enable(gl.BLEND);
   gl.blendEquation(gl.MAX);
 
@@ -73,19 +78,19 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(time, elapsed);
     gl.uniform3f(pointer, x, y, strength);
-    gl.drawArrays(gl.POINTS, 0, 3800);
+    gl.drawArrays(gl.POINTS, 0, particleCount);
   };
 
   const hero = canvas.closest("section");
   const heading = hero?.querySelector("h1");
   const resize = () => {
-    const { width, height, top } = canvas.getBoundingClientRect();
+    const { width, height, top, left } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     // The Platform heading sits beside the art on desktop. Everywhere
     // else, let the actual position of the heading bound the animation.
-    const beside = variant === "platform" && width >= 1024;
-    const artHeight =
-      !beside && heading ? heading.getBoundingClientRect().top - top : height;
+    const beside = platform && width >= 1024;
+    const title = heading?.getBoundingClientRect();
+    const artHeight = !beside && title ? title.top - top : height;
     const dpr = Math.min(window.devicePixelRatio, 2);
     const w = Math.round(width * dpr);
     const h = Math.round(height * dpr);
@@ -94,7 +99,18 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uniform("viewport"), width, height);
     gl.uniform1f(uniform("artHeight"), Math.max(1, artHeight));
-    gl.uniform1i(uniform("beside"), beside ? 1 : 0);
+    if (platform) {
+      gl.uniform1i(uniform("beside"), beside ? 1 : 0);
+      if (beside && title && heading?.parentElement) {
+        const copy = heading.parentElement.getBoundingClientRect();
+        gl.uniform3f(
+          uniform("copyBox"),
+          title.right - left,
+          title.top - top,
+          copy.bottom - top,
+        );
+      }
+    }
     gl.uniform1f(uniform("pixelRatio"), dpr);
     leave();
     strength = 0;

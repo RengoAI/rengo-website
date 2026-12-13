@@ -1,26 +1,3 @@
-#version 300 es
-precision highp float;
-
-uniform vec2 viewport;
-uniform float artHeight;
-uniform bool beside;
-uniform vec3 scatterBlue;
-uniform vec3 curveBlue;
-uniform vec3 hoverBlue;
-uniform float pixelRatio;
-uniform float time;
-uniform vec3 pointer; // canvas x, y and eased strength
-out vec4 pigment;
-out float radius;
-
-// Index into Mulberry32 directly so a dot keeps its speed and lane on resize.
-float randomAt(uint index) {
-  uint n = 4242u + 0x6d2b79f5u * (index + 1u);
-  n = (n ^ (n >> 15u)) * (n | 1u);
-  n ^= n + (n ^ (n >> 7u)) * (n | 61u);
-  return float(n ^ (n >> 14u)) / 4294967296.;
-}
-
 void main() {
   uint id = uint(gl_VertexID);
   uint seed = 7u * id;
@@ -36,12 +13,12 @@ void main() {
   bool portrait = viewport.x < 768.;
   float span = portrait
     ? min(360., min(.799 * viewport.x, .77 * artHeight))
-    : min(.47 * viewport.x, (beside ? .98 : 1.31) * artHeight);
+    : min(.47 * viewport.x, 1.31 * artHeight);
   float scale = span / 511.2;
   float rightGap = min(36., .025 * viewport.x);
   vec2 origin = portrait
     ? vec2(.5 * viewport.x, .02 * viewport.y + span)
-    : vec2(viewport.x - rightGap - span, (beside ? .48 : .5) * artHeight);
+    : vec2(viewport.x - rightGap - span, .5 * artHeight);
   vec2 along = portrait ? vec2(0., -1.) : vec2(1., 0.);
   vec2 across = vec2(-along.y, along.x);
 
@@ -103,7 +80,7 @@ void main() {
   }
   gl_Position = vec4((point / viewport * 2. - 1.) * vec2(1., -1.), 0., 1.);
   pigment.a *= smoothstep(0., portrait ? 12. : 50., point.y);
-  if (!beside) pigment.a *= 1. - smoothstep(.86 * artHeight, .99 * artHeight, point.y);
+  pigment.a *= 1. - smoothstep(.86 * artHeight, .99 * artHeight, point.y);
   pigment.rgb /= 255.;
   radius = size * clamp(scale, .76, 1.23) * pixelRatio;
   gl_PointSize = 2. * radius + 1.;
