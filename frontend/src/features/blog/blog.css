@@ -4,14 +4,13 @@
 .blog a {
   display: block;
 }
-.blog img {
+.blog .soft-focus-photo {
   width: 100%;
   aspect-ratio: 1.5;
-  object-fit: cover;
   border-radius: 8px;
   transition: opacity 0.2s;
 }
-.blog a:hover img {
+.blog a:hover .soft-focus-photo {
   opacity: 0.9;
 }
 .blog time {
@@ -26,10 +25,10 @@
   gap: 40px;
   margin: 0 3.4% 60px 0;
 }
-.blog-feature img {
+.blog-feature .soft-focus-photo {
   aspect-ratio: 16/9;
 }
-.blog-feature div {
+.blog-feature-copy {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -80,7 +79,7 @@
     gap: 24px;
     margin: 0 0 100px;
   }
-  .blog-feature div {
+  .blog-feature-copy {
     padding-left: 8px;
   }
   .blog-feature time {

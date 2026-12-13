@@ -1,5 +1,6 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
+import { PhotoFinish } from "@/components/site/photo-finish";
 import { INK_BG } from "@/components/site/site-constants";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
@@ -10,7 +11,6 @@ import { useRef } from "react";
 import { Link } from "react-router";
 
 import { drawSharedFold } from "./shared-fold";
-import { PhotoFinish } from "./photo-finish";
 
 const Card = chakra(Link);
 

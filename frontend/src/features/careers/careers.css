@@ -15,12 +15,11 @@
   font-size: 38px;
   line-height: 1.2;
 }
-.careers-intro img {
+.careers-intro .soft-focus-photo {
   margin-top: 54px;
   width: 100%;
   aspect-ratio: 342 / 400;
   max-height: 560px;
-  object-fit: cover;
 }
 .careers-statement {
   display: grid;
@@ -74,10 +73,9 @@
   font-size: var(--role-size);
   position: relative;
 }
-.careers-role img {
+.careers-role .soft-focus-photo {
   width: 100%;
   aspect-ratio: 310 / 196;
-  object-fit: cover;
   margin-top: 32px;
   border-radius: 4px;
 }
@@ -113,7 +111,7 @@
     font-size: 48px;
     line-height: 1.05;
   }
-  .careers-intro img {
+  .careers-intro .soft-focus-photo {
     aspect-ratio: 1.65;
     max-height: none;
   }
@@ -130,7 +128,7 @@
     gap: min(5vw, 74px);
     padding-block: clamp(40px, 4.2vw, 60px);
   }
-  .careers-role img {
+  .careers-role .soft-focus-photo {
     grid-column: 2;
     grid-row: 1;
     margin: 0;
@@ -162,7 +160,7 @@
   .careers-intro {
     padding-top: 108px;
   }
-  .careers-intro img {
+  .careers-intro .soft-focus-photo {
     margin-top: 60px;
   }
   .careers-statement h2 {

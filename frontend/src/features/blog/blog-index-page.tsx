@@ -1,3 +1,4 @@
+import { SoftFocusPhoto } from "@/components/site/photo-finish";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { formatPostDateShort, postPath, POSTS } from "@/features/blog/posts";
@@ -17,8 +18,8 @@ export const BlogIndexPage = () => {
       <SiteNav />
       <main id="main" className="blog">
         <Link className="blog-feature" to={postPath(featured.slug)}>
-          <img src={featured.cover} alt="" />
-          <div>
+          <SoftFocusPhoto photo={featured.cover} />
+          <div className="blog-feature-copy">
             <time dateTime={featured.date}>
               {formatPostDateShort(featured.date)}
             </time>
@@ -44,7 +45,7 @@ export const BlogIndexPage = () => {
             (post) => (
               <li key={post.slug}>
                 <Link to={postPath(post.slug)}>
-                  <img src={post.cover} alt="" loading="lazy" />
+                  <SoftFocusPhoto photo={post.cover} loading="lazy" />
                   <h3>{post.title}</h3>
                   <time dateTime={post.date}>
                     {formatPostDateShort(post.date)}

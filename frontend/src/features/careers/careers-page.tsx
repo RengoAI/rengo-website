@@ -2,6 +2,8 @@ import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { BookingBand } from "@/components/site/booking-band";
 import { INTRO_MIN_H, NAV_H } from "@/components/site/site-constants";
+import { SoftFocusPhoto } from "@/components/site/photo-finish";
+import { photos } from "@/components/site/photos";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { OPEN_ROLES } from "@/features/careers/open-roles";
@@ -32,7 +34,7 @@ export const CareersPage = () => (
       <div className="careers">
         <header className="careers-intro">
           <h1>Careers at Rengo AI</h1>
-          <img src="/img/careers/new-york.webp" alt="" fetchPriority="high" />
+          <SoftFocusPhoto photo={photos.newYork} fetchPriority="high" />
         </header>
         <Section className="careers-statement" minH={INTRO_MIN_H}>
           <h2>
@@ -56,7 +58,7 @@ export const CareersPage = () => (
                 >
                   <h3>{role.team}</h3>
                   <p>{role.summary}</p>
-                  <img src={role.image} alt="" loading="lazy" />
+                  <SoftFocusPhoto photo={role.image} loading="lazy" />
                 </Link>
               </li>
             ))}

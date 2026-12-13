@@ -1,11 +1,10 @@
 import { Section } from "@/components/layout/section";
+import { PhotoFinish } from "@/components/site/photo-finish";
 import { INK_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
-
-import { PhotoFinish } from "./photo-finish";
 
 const HOW_WE_WORK = [
   {

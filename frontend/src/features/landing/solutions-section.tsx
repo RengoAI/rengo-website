@@ -1,36 +1,18 @@
 import { Section } from "@/components/layout/section";
+import { SoftFocusPhoto } from "@/components/site/photo-finish";
+import { photos } from "@/components/site/photos";
 import { INK_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { Box, chakra, Image, Text } from "@chakra-ui/react";
+import { Box, chakra, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { PhotoFinish } from "./photo-finish";
-
 const SOLUTIONS = [
-  {
-    title: "Operational Value Creation",
-    photo: "value-creation",
-    position: "62% center",
-    focus: "39% 26%",
-  },
-  {
-    title: "Portfolio Management",
-    photo: "portfolio-management",
-    focus: "32% 57%",
-  },
-  {
-    title: "Investor Relations",
-    photo: "investor-relations",
-    focus: "47% 50%",
-  },
-  {
-    title: "Legal & Compliance",
-    photo: "legal-compliance",
-    position: "center 55%",
-    focus: "53% 42%",
-  },
+  { title: "Operational Value Creation", photo: photos.valueCreation },
+  { title: "Portfolio Management", photo: photos.portfolioManagement },
+  { title: "Investor Relations", photo: photos.investorRelations },
+  { title: "Legal & Compliance", photo: photos.legalCompliance },
 ];
 
 export const SolutionsSection = () => {
@@ -153,15 +135,14 @@ export const SolutionsSection = () => {
         mt={{ base: "16px", md: "40px" }}
         gap="gridGutter"
       >
-        {SOLUTIONS.map(({ title, photo, position, focus }) => (
+        {SOLUTIONS.map(({ title, photo }) => (
           <Box
             as="li"
-            key={photo}
+            key={photo.src}
             isolation="isolate"
             position="relative"
             overflow="hidden"
             borderRadius="10px"
-            bg="site.fg.strong"
             flex="none"
             w="min(92%, clamp(330px, 34vw, 480px))"
             aspectRatio={1}
@@ -169,27 +150,7 @@ export const SolutionsSection = () => {
             display="flex"
             alignItems="flex-end"
           >
-            <Image
-              src={`/img/rebrand/use-case-${photo}.webp`}
-              alt=""
-              loading="lazy"
-              position="absolute"
-              inset={0}
-              w="full"
-              h="full"
-              objectFit="cover"
-              objectPosition={position}
-              filter="saturate(0.65)"
-            />
-            <Box
-              position="absolute"
-              inset={0}
-              backdropFilter="blur(6px) saturate(0.8)"
-              css={{
-                maskImage: `radial-gradient(circle at ${focus}, transparent 18%, black 65%)`,
-              }}
-            />
-            <PhotoFinish />
+            <SoftFocusPhoto photo={photo} loading="lazy" behindTitle />
             <Text
               as="h3"
               position="relative"
@@ -197,7 +158,7 @@ export const SolutionsSection = () => {
               pt="96px"
               px="24px"
               pb="24px"
-              bgImage={`linear-gradient(transparent, ${INK_BG}bf 65%, ${INK_BG}eb)`}
+              bgImage={`linear-gradient(transparent, ${INK_BG}3d 65%, ${INK_BG}78)`}
               {...CARD_TITLE}
               fontSize={{ base: "22px", lg: "clamp(22px, 2vw, 28px)" }}
               textWrap="balance"

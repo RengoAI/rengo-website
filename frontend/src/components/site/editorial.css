@@ -43,11 +43,10 @@
   max-width: 600px;
   margin-inline: auto;
 }
-.editorial article > img {
+.editorial article > .soft-focus-photo {
   width: 100%;
   max-width: 1064px;
   aspect-ratio: 1.5;
-  object-fit: cover;
   border-radius: 8px;
   margin: 60px auto;
 }
@@ -82,7 +81,7 @@
   .editorial h2 {
     font-size: 24px;
   }
-  .editorial article > img {
+  .editorial article > .soft-focus-photo {
     margin-block: 40px;
   }
 }
