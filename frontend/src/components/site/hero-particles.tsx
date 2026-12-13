@@ -35,8 +35,7 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
   gl.blendFunc(gl.ONE, gl.ONE);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const landing = variant === "landing";
-  gl.uniform1i(uniform("landing"), landing ? 1 : 0);
+  gl.uniform1i(uniform("landing"), variant === "landing" ? 1 : 0);
   const time = uniform("time");
   let count = 0;
   let elapsed = 0;
@@ -54,28 +53,14 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    // Landing fits the shape between the nav and copy. Platform crops
-    // into the same surface above the copy on phones and to its right on desktop.
-    const narrow = w < 1024;
-    const radius = landing
-      ? Math.min(w * 0.375, h * 0.61)
-      : narrow
-        ? Math.min(w * 0.84, h * 0.9)
-        : Math.min(w * 0.45, h * 0.95);
-    count = Math.min(14000, Math.max(1500, Math.round(radius * 15)));
-    gl.uniform2f(uniform("viewport"), w, h);
-    if (landing) {
-      gl.uniform2f(uniform("center"), w * 0.5, h * 0.54 + radius * 0.4);
-    } else {
-      gl.uniform2f(
-        uniform("center"),
-        w * (narrow ? 0.72 : 0.96),
-        h * 0.14 + radius,
-      );
-    }
-    gl.uniform1f(uniform("radius"), radius);
+    // Keep the distance between points similar as the streams get wider.
+    const rows = w < 768 ? 6 : 9;
+    const columns = Math.min(200, Math.ceil(w / (w < 768 ? 9 : 13)));
+    count = 3 * rows * columns;
+    gl.uniform1f(uniform("width"), w);
+    gl.uniform1i(uniform("rows"), rows);
+    gl.uniform1i(uniform("columns"), columns);
     gl.uniform1f(uniform("pixelRatio"), dpr);
-    gl.uniform1f(uniform("count"), count);
     draw(0);
   };
   const observer = new ResizeObserver(resize);
@@ -133,7 +118,7 @@ export const HeroParticles = ({ variant }: { variant: Variant }) => {
     const scene = surface.current;
     if (!scene || fallback) return;
     if (reduced) {
-      // A settled sphere, including when the preference changes mid-morph.
+      // Show the same still composition even if the preference changes mid-flow.
       scene.seek(3);
       return;
     }
@@ -155,25 +140,24 @@ export const HeroParticles = ({ variant }: { variant: Variant }) => {
   return (
     <>
       <Box
+        flex="1"
+        minH={{ base: "200px", lg: "280px" }}
         {...(landing
           ? {
               position: "relative",
-              flex: "1",
-              minH: { base: "200px", lg: "280px" },
               onClick: () => running && surface.current?.seek(0),
             }
           : {
-              position: "absolute",
+              position: { base: "relative", lg: "absolute" },
               inset: "0",
-              bottom: { base: "28%", lg: 0 },
               pointerEvents: "none",
             })}
         mixBlendMode="screen"
         aria-hidden
         css={{
           maskImage: landing
-            ? "linear-gradient(transparent, black 8%, black 56%, transparent)"
-            : "linear-gradient(transparent, black 13%, black 60%, transparent)",
+            ? "linear-gradient(transparent, black 18%, black 84%, transparent)"
+            : "linear-gradient(transparent 6%, black 24%, black 72%, transparent)",
         }}
       >
         {fallback ? <StillDots /> : <CanvasFill ref={ref} />}

@@ -15,23 +15,35 @@ export const PlatformPage = () => (
   <Box bg="site.bg.page">
     <SiteNav overlay darkHero />
     <Box as="main" id="main">
-      <Section
+      <Box
+        as="section"
         position="relative"
         overflow="hidden"
         bg={INK_BG}
         data-nav-dark=""
         _before={DARK_HERO_GRAIN}
-        rhythm="none"
         minH="100svh"
         display="flex"
-        alignItems={{ base: "flex-end", lg: "center" }}
+        flexDirection={{ base: "column", lg: "row" }}
+        alignItems={{ lg: "center" }}
         isolation="isolate"
         bgImage="radial-gradient(ellipse 45% 55% at 75% 36%, rgba(172,186,187,.1), transparent)"
-        pt={`calc(${NAV_H}px + clamp(32px, 8svh, 96px))`}
+        pt={{
+          base: `${NAV_H}px`,
+          lg: `calc(${NAV_H}px + clamp(32px, 8svh, 96px))`,
+        }}
         pb="clamp(68px, 10svh, 96px)"
       >
         <HeroParticles variant="platform" />
-        <Box position="relative" color="white" w="fit-content" maxW="full">
+        <Section
+          as="div"
+          rhythm="none"
+          position="relative"
+          color="white"
+          w="fit-content"
+          maxW="full"
+          pt={{ base: "24px", lg: 0 }}
+        >
           <Text
             as="h1"
             {...DISPLAY_TYPE}
@@ -54,8 +66,8 @@ export const PlatformPage = () => (
           >
             {PLATFORM_DESCRIPTION}
           </Text>
-        </Box>
-      </Section>
+        </Section>
+      </Box>
       <FoundationSection />
       <SecuritySection />
       <ApproachSection />

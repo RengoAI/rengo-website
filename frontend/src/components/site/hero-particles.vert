@@ -1,86 +1,69 @@
 #version 300 es
 precision highp float;
 
-uniform vec2 viewport;
-uniform vec2 center;
-uniform float radius;
+uniform float width;
 uniform float pixelRatio;
 uniform float time;
 uniform bool landing;
-uniform float count;
+uniform int rows;
+uniform int columns;
 out vec3 light;
 
-const float TAU = 6.2831853;
-
-// Stable for the lifetime of a point, including during a shape change.
+// Offsets belong to the points so they travel with the flow without flicker.
 float sampleAt(uint index) {
   index = (index ^ (index >> 16u)) * 0x7feb352du;
   index = (index ^ (index >> 15u)) * 0x846ca68bu;
   return float(index ^ (index >> 16u)) / 4294967296.;
 }
 
-mat2 rotate(float a) {
-  return mat2(cos(a), sin(a), -sin(a), cos(a));
-}
-
-vec3 turn(vec3 p) {
-  // Rock gently around a corner so a flat cube face never fills the view.
-  float yaw = landing ? .72 + .36 * sin(.14 * (time - 8.)) : .48 - .033 * time;
-  float tilt = landing ? .34 + .06 * sin(.27 * time) : .31;
-  p.xz = rotate(-yaw) * p.xz;
-  p.yz = rotate(tilt) * p.yz;
-  return p;
-}
-
 void main() {
+  int row = gl_VertexID / columns;
+  float stream = float(row / rows);
+  float local = (float(row % rows) + .5) / float(rows) - .5;
+  float across = (float(row) + .5) / float(3 * rows) - .5;
   uint seed = 4u * uint(gl_VertexID);
   float tint = sampleAt(seed + 1u);
   float size = sampleAt(seed + 2u);
+  float stagger = sampleAt(uint(row) + 1u) + .56 * (tint - .5);
+  float speed = .017 + .002 * sin(4.1 * float(row));
+  float x = fract((float(gl_VertexID % columns) + stagger) / float(columns) + time * speed);
+  // Wrap beyond both edges, out of sight.
+  x = x * 1.02 - .01;
 
-  // The original landing sphere's golden-angle spiral. Offset each point
-  // slightly along the surface, keeping the spacing as the sphere rotates.
-  float y = 1. - 2. * (float(gl_VertexID) + .5) / count;
-  float ring = sqrt(1. - y * y);
-  float angle = 2.39996323 * float(gl_VertexID);
-  vec3 sphere = vec3(ring * cos(angle), y, ring * sin(angle));
-  vec3 tangent = vec3(-sin(angle), 0., cos(angle));
-  vec2 offset = vec2(sampleAt(seed + 3u), sampleAt(seed + 4u)) - .5;
-  sphere = normalize(sphere + (tangent * offset.x + cross(sphere, tangent) * offset.y) / sqrt(count));
+  // Three sources converge. Each point retains its place in the wider stream.
+  float merge = smoothstep(.18, .73, x);
+  float incoming = (stream - 1.) * (.157 + .057 * sin(6. * x + .8))
+                 + .024 * sin(12. * x + 2.1 * stream - .2 * time)
+                 + local * (.08 + .074 * sin(7. * x + stream + .2 * time));
+  float outgoing = across * (.286 + .101 * cos(8. * x + .3 * time))
+                 + .028 * sin(8. * x + 4. * across + .13 * time);
+  float offset = mix(incoming, outgoing, merge)
+               + .015 * (sampleAt(seed + 3u) - .5)
+               + .022 * (1. - merge) * (sampleAt(seed + 4u) - .5);
 
-  // Project the same points onto the cube, leaving a little curvature.
-  vec3 a = abs(sphere);
-  float major = max(a.x, max(a.y, a.z));
-  vec3 box = (8. * .81 / TAU) * atan(sphere / major);
-  vec3 face = sign(sphere) * step(vec3(major), a);
-  float phase = mod(time, 16.);
-  float cube = landing ? .91 * (smoothstep(4., 8., phase) - smoothstep(12., 16., phase)) : 0.;
-  vec3 position = turn(mix(sphere, box, cube));
-  vec3 normal = turn(normalize(mix(sphere, face, cube)));
-  float perspective = landing ? 4.2 / (4.2 - position.z) : 1.;
-  vec2 origin = center + vec2(0., .42 * radius * cube);
-  vec2 uv = (origin + radius * perspective * position.xy) / viewport;
-  gl_Position = vec4(uv.x * 2. - 1., 1. - uv.y * 2., 0., 1.);
-  float facing = normal.z - (landing ? dot(normal, position) / 4.2 : 0.);
-  if (facing < -.18 || uv.y > 1.03 || uv.x > 1.03) {
-    gl_Position.x = 3.;
-    gl_PointSize = 1.;
-    return;
+  float bend = sin(6.4 * x + .85 + .175 * time);
+  float y = .51 + .127 * bend + 1.45 * offset;
+  float opacity = 1.;
+  bool closeUp = !landing && width >= 1024.;
+  if (closeUp) {
+    // Platform follows the streams up the right edge, clear of the copy.
+    y = .79 - .51 * x + .085 * bend + 1.76 * offset;
+    x = .38 + .62 * x;
+    opacity = smoothstep(.5, .65, x);
+  } else if (width < 1024.) {
+    // A steeper path fills the space above the heading on portrait screens.
+    y = .61 - .28 * x + .098 * bend + 1.35 * offset;
   }
+  gl_Position = vec4(x * 2. - 1., 1. - y * 2., 0., 1.);
 
-  // Broad silver light with a softer blue fill on the far side.
-  vec3 n = turn(normalize(mix(sphere, face, .3 * cube)));
-  float key = max(0., dot(n, normalize(vec3(-.58, -.85, .12))));
-  float fill = max(0., dot(n, normalize(vec3(-.4, -.65, .55))));
-  float specular = pow(max(0., dot(n, normalize(vec3(-.46, -.72, .48)))), 14.);
-  float rim = max(0., dot(n, normalize(vec3(.74, -.6, .28))));
-  float energy = .54 + .54 * pow(key, 4.) + .72 * specular + .49 * pow(fill, 3.) + .76 * pow(rim, 5.);
-  energy *= (.54 + .58 * tint) * smoothstep(-.18, .16, facing);
-  if (landing) energy *= .6 + .4 * smoothstep(0., 1.5, time);
-
-  float blur = smoothstep(.19, .6, abs(position.z - .58 + .16 * position.x));
-  float core = (1.3 + 1.25 * pow(size, 4.)) * clamp(sqrt(radius / 360.), .74, 1.28);
-  float spread = core + 1.45 * blur;
+  // Softer, cooler points recede behind the brighter strands.
+  float depth = .5 + .5 * cos(5. * x + .63 * float(row) + .17 * time);
+  float scale = mix(1.42, 1.95, smoothstep(390., 1440., width));
+  if (!landing) scale *= 1.12;
+  float core = scale * (1. + .65 * pow(size, 5.) + .36 * depth);
+  float spread = core + 1.1 * (1. - depth);
   gl_PointSize = pixelRatio * spread * 3.6;
-  vec3 pigment = mix(vec3(.54, .74, 1.), vec3(1., .98, .92), .6 * tint + .34 * fill);
-  light = pigment * energy * pow(core / spread, 1.45);
+  float energy = .36 + .62 * depth + .25 * tint;
+  vec3 pigment = mix(vec3(.51, .73, 1.), vec3(1., .98, .97), .56 * tint + .27 * depth);
+  light = pigment * energy * opacity * pow(core / spread, 1.45);
 }
