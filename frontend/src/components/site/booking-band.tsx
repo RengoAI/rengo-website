@@ -2,6 +2,7 @@ import {
   CONTACT_HREF,
   CLOSE_BAND_MIN_H,
 } from "@/components/site/site-constants";
+import { SingleFold } from "@/components/site/single-fold";
 import { SolidCta } from "@/components/site/solid-cta";
 import { StatementBand } from "@/components/site/statement-band";
 
@@ -11,8 +12,7 @@ export const BookingBand = () => (
     lead="Ready to change the"
     point="economics of how you operate?"
     tone="dark"
-    // Held part-way: the dots scattered loosely round the line.
-    still={0.55}
+    staticBackground={<SingleFold />}
     minH={CLOSE_BAND_MIN_H}
   >
     <SolidCta tone="light" href={CONTACT_HREF}>

@@ -186,7 +186,7 @@ const OrderingDots: React.FC<{
   );
 };
 
-/** A still, sparse version of the closing statement's dot field. */
+/** Sparse fallback for heroes without WebGL. */
 export const StillDots = () => {
   const progress = React.useRef(0.55);
   return (
@@ -221,12 +221,8 @@ export const StatementBand: React.FC<{
   id?: string;
   /** The dark close shares its ground with the footer. */
   tone?: "wash" | "dark";
-  /**
-   * Hold the band still instead of animating on scroll: the dots stay this
-   * far through their settle (0 scattered, 1 the grid) and the line shows
-   * in full. The close sits part-way, loosely gathered round the line.
-   */
-  still?: number;
+  /** Supply static artwork and show the full statement without a scroll reveal. */
+  staticBackground?: React.ReactElement;
   /**
    * How far the dots settle as the band scrolls in, 0 to 1, and the share
    * of them drawn. Below 1, the field stops part-way, loose rather than a
@@ -258,7 +254,7 @@ export const StatementBand: React.FC<{
   measure,
   id,
   tone = "wash",
-  still,
+  staticBackground,
   dots,
   light,
   description,
@@ -269,11 +265,8 @@ export const StatementBand: React.FC<{
   // The line, whose place on screen drives the reveal.
   const ref = React.useRef<HTMLHeadingElement>(null);
   const reduced = usePrefersReducedMotion();
-  const held = still !== undefined;
-  // Where the dots sit when nothing moves them: held, or reduced motion's
-  // settled grid.
-  const rest = held ? still : 1;
-  const progress = React.useRef(held || reduced ? rest : 0);
+  const animated = staticBackground === undefined && !reduced;
+  const progress = React.useRef(animated ? 0 : 1);
   // Re-renders only when the progress moves, to restyle the words.
   const [tick, setTick] = React.useState(0);
 
@@ -286,14 +279,13 @@ export const StatementBand: React.FC<{
       setTick((t) => t + 1);
     }
   }, []);
-  const animated = !held && !reduced;
   useScrollFrame(animated ? update : null);
   React.useEffect(() => {
     if (!animated) {
-      progress.current = rest;
+      progress.current = 1;
       setTick((t) => t + 1);
     }
-  }, [animated, rest]);
+  }, [animated]);
 
   const words = [
     ...lead.split(" ").map((w) => ({ w, blue: false })),
@@ -329,7 +321,9 @@ export const StatementBand: React.FC<{
       gap="28px"
       aria-labelledby={id}
     >
-      {light ? (
+      {staticBackground ? (
+        staticBackground
+      ) : light ? (
         <LightField
           variant={light}
           position="absolute"
