@@ -8,17 +8,14 @@ import { ApproachArt } from "./approach-art";
 const HOW_WE_WORK = [
   {
     title: "Define the strategy",
-    stage: "converge",
     body: "We work with your team to understand your business, identify opportunities, and prioritize where AI can have the greatest impact.",
   },
   {
     title: "Build and deploy",
-    stage: "organize",
     body: "We connect your systems, organize your data, and build the tools your team needs to put it to work.",
   },
   {
     title: "Support and scale",
-    stage: "branch",
     body: "We maintain what we build and expand into new departments, data sources, and workflows.",
   },
 ] as const;
@@ -40,7 +37,7 @@ export const ApproachSection = () => {
         mt={{ base: "28px", md: "40px" }}
         listStyleType="none"
       >
-        {HOW_WE_WORK.map(({ title, body, stage }, index) => {
+        {HOW_WE_WORK.map(({ title, body }, index) => {
           const open = index === active;
           return (
             <Box
@@ -66,7 +63,7 @@ export const ApproachSection = () => {
                 mt={{ base: "12px", md: "24px" }}
                 h={{ base: "156px", md: "clamp(176px, 18vw, 280px)" }}
               >
-                <ApproachArt stage={stage} active={open} />
+                <ApproachArt index={index} active={open} />
               </Box>
               <Box
                 position="relative"

@@ -18,6 +18,10 @@
   padding: 68px 24px 0;
   color: var(--rengo-colors-site-fg-strong);
 }
+.page-intro > h1 + * {
+  overflow: hidden;
+  border-radius: 8px;
+}
 .page-intro h1 {
   font-size: 38px;
   line-height: 1.2;

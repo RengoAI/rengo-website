@@ -1,5 +1,6 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
+import { INK_BG } from "@/components/site/site-constants";
 import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -47,13 +48,12 @@ export const FoundationSection = () => {
         position="relative"
         overflow="hidden"
         borderRadius="12px"
-        border="1px solid #48658b18"
         w="full"
         h={{
           base: "clamp(330px, 100vw, 460px)",
           md: "clamp(390px, 39vw, 640px)",
         }}
-        background="linear-gradient(150deg, #f9fafd, #eaf0f8)"
+        bg={INK_BG}
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -86,13 +86,12 @@ export const FoundationSection = () => {
                 alt=""
                 position="absolute"
                 w="full"
-                opacity={active === index ? 1 : 0.72}
                 filter={
                   active === index
-                    ? "brightness(.88) sepia(.3) hue-rotate(175deg) saturate(2.5)"
-                    : "brightness(.96) sepia(0) hue-rotate(175deg) saturate(0)"
+                    ? "grayscale(1) brightness(1.05)"
+                    : "grayscale(1) brightness(.82)"
                 }
-                transition="opacity 180ms ease, filter 180ms ease"
+                transition="filter 180ms ease"
                 _motionReduce={{ transition: "none" }}
               />
               <chakra.button
@@ -114,7 +113,8 @@ export const FoundationSection = () => {
                 gap="8px"
                 fontSize={{ base: "13px", lg: "14px" }}
                 fontWeight="400"
-                color={active === index ? "rengo.600" : "site.fg.muted"}
+                color={active === index ? "sky" : "whiteAlpha.800"}
+                focusRingColor="white"
                 focusVisibleRing="outside"
               >
                 {title}
