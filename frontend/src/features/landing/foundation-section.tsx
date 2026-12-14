@@ -1,12 +1,7 @@
-import { colSpanWidth, Grid, GridCol } from "@/components/layout/grid";
-import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
-import { NAV_H } from "@/components/site/site-constants";
-import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { GRID_COLUMNS } from "@/theme/tokens/layout";
-import { Box, chakra, Image, Text } from "@chakra-ui/react";
-import React from "react";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { Box, Image, Text } from "@chakra-ui/react";
+import { useState } from "react";
 
 const ART = "/img/rebrand/";
 
@@ -30,199 +25,89 @@ const FOUNDATION_LAYERS = [
   },
 ] as const;
 
-/** Columns reserved for each layer's label and description. */
-const FOUNDATION_COPY_SPAN = 7;
+export const FoundationSection = () => {
+  const [highlight, setHighlight] = useState<number | null>(null);
 
-/** Consistent text blocks align with the graphics without connector lines. */
-const FoundationLayer: React.FC<{ title: string; description: string }> = ({
-  title,
-  description,
-}) => (
-  <Box display="flex" flexDirection="column" gap="10px" alignItems="flex-start">
-    <Text
-      as="h3"
-      fontFamily="body"
-      fontSize={{ base: "1.375rem", lg: "1.625rem" }}
-      fontWeight={400}
-      lineHeight="1.2"
-      letterSpacing="-0.035em"
-      color="site.fg"
-    >
-      {title}
-    </Text>
-    <Text fontSize="16px" lineHeight="25px" color="site.fg">
-      {description}
-    </Text>
-  </Box>
-);
-
-// Source sizes (w, h in px) of the foundation layer renders, one per layer
-// in FOUNDATION_LAYERS order. Every render shows at the same width.
-const FOUNDATION_LAYER_SIZES: [number, number][] = [
-  [1297, 782],
-  [1297, 782],
-  [1297, 872],
-  [1297, 872],
-];
-/** Each render tucks this share of its height under the one above. */
-const FOUNDATION_LAYER_OVERLAP = 0.3;
-/** Widest a render gets; narrower when its column is. */
-const FOUNDATION_LAYER_MAX_W = { base: "570px", lg: "610px" };
-/** Columns the renders take from lg, out of GRID_COLUMNS. */
-const FOUNDATION_RENDER_SPAN = GRID_COLUMNS - FOUNDATION_COPY_SPAN;
-
-/**
- * A render's width from lg, in terms of its row's width (a row's `100%`):
- * FOUNDATION_RENDER_SPAN columns and the gutters between them, capped at
- * the max. Lets a row work out its pull-up from its render's height.
- */
-const FOUNDATION_RENDER_W = `min(${FOUNDATION_LAYER_MAX_W.lg}, ${colSpanWidth(
-  FOUNDATION_RENDER_SPAN,
-)})`;
-
-/** A render's width on phones, where it fills its row up to the max. */
-const FOUNDATION_RENDER_W_PHONE = `min(${FOUNDATION_LAYER_MAX_W.base}, 100%)`;
-
-/**
- * Fades the `[data-row-fade]` parts of each `[data-row]` inside the list
- * by how far the row's centre has risen past the viewport's middle,
- * reaching 0 at `end` px from the top. Reduced motion leaves them shown.
- */
-const useRowFade = (ref: React.RefObject<HTMLElement>, end: number) => {
-  const reduced = usePrefersReducedMotion();
-  const update = React.useCallback(() => {
-    const section = ref.current;
-    if (!section) return;
-    const mid = window.innerHeight / 2;
-    section.querySelectorAll<HTMLElement>("[data-row]").forEach((row) => {
-      const box = row.getBoundingClientRect();
-      const centre = box.top + box.height / 2;
-      const t = Math.min(Math.max((mid - centre) / (mid - end), 0), 1);
-      // Smoothstep, so the fade starts and finishes gently.
-      const opacity = String(reduced ? 1 : 1 - t * t * (3 - 2 * t));
-      row
-        .querySelectorAll<HTMLElement>("[data-row-fade]")
-        .forEach((part) => (part.style.opacity = opacity));
-    });
-  }, [ref, end, reduced]);
-  React.useEffect(() => {
-    if (reduced) update();
-  }, [update, reduced]);
-  useScrollFrame(reduced ? null : update);
-};
-
-/**
- * The unified data layer. Each layer is one row: its
- * copy on the left and its render on the right in a centered grid.
- * From lg each row pulls up by 30% of its render's height, so the planes
- * stack on one another, the top layer in front. The row is exactly as tall
- * as its render, so the copy, centred in the row, sits level with the
- * plane's centre.
- */
-export const FoundationSection: React.FC = () => {
-  const layersRef = React.useRef<HTMLUListElement>(null);
-  useRowFade(layersRef, NAV_H + 44);
   return (
     <Section
-      bg="site.bg.surface"
-      pb="calc(var(--site-gutter-y) - 40px)"
-      isolation="isolate"
+      bg="white"
+      display="grid"
+      gridTemplateColumns={{ md: "1fr 1fr" }}
+      alignContent="center"
+      columnGap="gridGutter"
+      rowGap={{ base: "24px", md: "48px" }}
+      py={{ base: "52px", md: "96px", lg: "120px" }}
+      minH={{ md: "760px", lg: "clamp(780px, 58.5vw, 880px)" }}
     >
       <Text
         as="h2"
         {...SECTION_TITLE}
-        maxW="full"
         color="site.fg.strong"
-        textWrap="balance"
-        textAlign="center"
-        mb="gutterYCompact"
+        alignSelf="end"
+        maxW="480px"
       >
         The operating layer for enterprise AI
       </Text>
-      <chakra.ul ref={layersRef} maxW="1100px" mx="auto">
-        {FOUNDATION_LAYERS.map((layer, i) => {
-          const [w, h] = FOUNDATION_LAYER_SIZES[i];
-          return (
-            <Grid
-              as="li"
-              key={layer.title}
-              data-row
-              rowGap="16px"
-              // Tablet stacks each layer's copy over its render; phones show
-              // the renders alone, each tucked under the one above like on
-              // desktop.
-              pb={{ base: 0, md: "64px", lg: 0 }}
-              mt={
-                i === 0
-                  ? undefined
-                  : {
-                      base: `calc(${FOUNDATION_RENDER_W_PHONE} * ${
-                        (-h / w) * FOUNDATION_LAYER_OVERLAP
-                      })`,
-                      md: 0,
-                      lg: `calc(${FOUNDATION_RENDER_W} * ${
-                        (-h / w) * FOUNDATION_LAYER_OVERLAP
-                      })`,
-                    }
-              }
-            >
-              {/* Text first in the source, so it reads above the render when
-              stacked; from lg it takes the first seven columns and the render the rest. */}
-              <GridCol
-                // Hidden on phones.
-                display={{ base: "none", md: "block" }}
-                span={{ base: 16, md: 10, lg: FOUNDATION_COPY_SPAN }}
-                start={{ lg: 1 }}
-                gridRow={{ lg: 1 }}
-                alignSelf="center"
-                // The row's parts fade on their own rather than the row as a
-                // whole, which would flatten the renders' stacking order.
-                data-row-fade
-              >
-                <FoundationLayer {...layer} />
-              </GridCol>
-              <GridCol
-                span={{ base: 16, lg: FOUNDATION_RENDER_SPAN }}
-                start={{ lg: GRID_COLUMNS - FOUNDATION_RENDER_SPAN + 1 }}
-                gridRow={{ lg: 1 }}
-              >
-                <Box
-                  data-row-fade
-                  aria-hidden
-                  position="relative"
-                  zIndex={FOUNDATION_LAYERS.length - i}
-                  display="block"
-                  w="full"
-                  h="auto"
-                  maxW={FOUNDATION_LAYER_MAX_W}
-                  mx="auto"
-                  aspectRatio={w / h}
-                >
-                  <Image
-                    src={`${ART}foundation-layer-${i + 1}.webp`}
-                    alt=""
-                    w="full"
-                    h="full"
-                  />
-                </Box>
-              </GridCol>
-            </Grid>
-          );
-        })}
-      </chakra.ul>
-      {/* Phones show the renders alone, stacked, so the layers' names and
-          descriptions follow underneath as a list, top layer first. */}
       <Box
         as="ul"
-        display={{ base: "flex", md: "none" }}
-        flexDirection="column"
-        gap="24px"
-        mt="32px"
+        alignSelf="start"
+        listStyleType="none"
+        display="grid"
+        gap={{ base: "20px", md: "24px", lg: "28px" }}
       >
-        {FOUNDATION_LAYERS.map((layer) => (
-          <Box as="li" key={layer.title}>
-            <FoundationLayer {...layer} />
+        {FOUNDATION_LAYERS.map(({ title, description }, index) => (
+          <Box
+            as="li"
+            key={title}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch") setHighlight(index);
+            }}
+            onPointerLeave={() => setHighlight(null)}
+          >
+            <Text
+              as="h3"
+              {...CARD_TITLE}
+              fontSize={{ base: "21px", lg: "26px" }}
+              color={highlight === index ? "rengo.600" : "site.fg.strong"}
+            >
+              {title}
+            </Text>
+            <Text mt="6px" fontSize="16px" lineHeight="1.5" color="site.fg">
+              {description}
+            </Text>
           </Box>
+        ))}
+      </Box>
+      {/* Overlap the planes in a single stack independent of the copy height. */}
+      <Box
+        aria-hidden
+        gridRow={{ base: "2", md: "1 / 3" }}
+        gridColumn={{ md: "2" }}
+        placeSelf="center"
+        position="relative"
+        isolation="isolate"
+        w="full"
+        maxW={{ base: "210px", md: "340px", lg: "clamp(360px, 29vw, 440px)" }}
+        aspectRatio={1 / 1.39}
+      >
+        {FOUNDATION_LAYERS.map(({ title }, index) => (
+          <Image
+            key={title}
+            src={`${ART}foundation-layer-${index + 1}.webp`}
+            alt=""
+            position="absolute"
+            top={`${index * 17.2}%`}
+            zIndex={FOUNDATION_LAYERS.length - index}
+            w="full"
+            opacity={highlight === null || highlight === index ? 1 : 0.55}
+            filter={
+              highlight === index
+                ? "brightness(.86) sepia(.24) hue-rotate(174deg) saturate(2)"
+                : "brightness(.97)"
+            }
+            transition="opacity 200ms ease, filter 200ms ease"
+            _motionReduce={{ transition: "none" }}
+          />
         ))}
       </Box>
     </Section>
