@@ -1,7 +1,7 @@
 import { Section } from "@/components/layout/section";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
-import React from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useState } from "react";
 
 const QUOTES = [
   {
@@ -27,106 +27,108 @@ const QUOTES = [
   },
 ];
 
-const QUOTE_ADVANCE = 8000;
+export const CustomerQuotes = () => {
+  const [current, setCurrent] = useState(0);
 
-export const CustomerQuotes: React.FC = () => {
-  const [i, setI] = React.useState(0);
-  const n = QUOTES.length;
-  // Advances on its own, looping, until someone picks a quote; paused
-  // while the pointer is over the section or focus is in it, and never
-  // with reduced motion.
-  const reduced = usePrefersReducedMotion();
-  const [picked, setPicked] = React.useState(false);
-  const [paused, setPaused] = React.useState(false);
-  React.useEffect(() => {
-    if (picked || paused || reduced || n < 2) return;
-    const id = window.setTimeout(() => setI((k) => (k + 1) % n), QUOTE_ADVANCE);
-    return () => window.clearTimeout(id);
-  }, [i, picked, paused, reduced, n]);
-  const go = (k: number) => {
-    setPicked(true);
-    setI(k);
-  };
   return (
     <Section
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
       aria-label="What our customers say"
+      aria-roledescription="carousel"
       rhythm="none"
-      bg="site.bg.footer"
+      bg="white"
       textAlign="center"
       py={{ base: "40px", md: "48px" }}
       minH={{ base: "500px", lg: "600px" }}
-      display="flex"
-      flexDirection="column"
-      justifyContent="center"
+      display="grid"
+      gridTemplateColumns={{ base: "1fr 1fr", lg: "44px minmax(0, 1fr) 44px" }}
+      alignContent="center"
       alignItems="center"
-      gap="20px"
+      gap={{ base: "20px", lg: "32px" }}
     >
-      {/* Sharing a grid cell lets the longest quote reserve space for every slide. */}
+      {/* The tallest quote sets the row height so the attribution stays put. */}
       <Box
         display="grid"
-        alignItems="center"
+        gridColumn={{ base: "1 / -1", lg: "2" }}
+        gridRow="1"
+        justifySelf="center"
         maxW="880px"
-        aria-live={picked ? "polite" : "off"}
+        aria-live="polite"
+        aria-atomic="true"
       >
         {QUOTES.map((q, index) => (
           <Box
             as="figure"
             key={q.role}
             gridArea="1 / 1"
-            aria-hidden={index !== i}
-            visibility={index === i ? "visible" : "hidden"}
-            opacity={index === i ? 1 : 0}
-            transition="opacity 400ms ease, visibility 400ms"
+            display="grid"
+            gridTemplateRows="1fr auto"
+            alignItems="center"
+            gap="32px"
+            aria-hidden={index !== current}
+            visibility={index === current ? "visible" : "hidden"}
+            opacity={index === current ? 1 : 0}
+            transition={
+              index === current
+                ? "opacity 280ms ease 130ms"
+                : "opacity 130ms ease, visibility 0s 130ms"
+            }
             _motionReduce={{ transition: "none" }}
           >
             <Text
               as="blockquote"
+              transform={index === current ? "none" : "translateY(6px)"}
+              transition={
+                index === current
+                  ? "transform 320ms ease-out 130ms"
+                  : "transform 0s 130ms"
+              }
+              _motionReduce={{ transition: "none", transform: "none" }}
               fontFamily="body"
-              fontSize={{ base: "21px", md: "26px", lg: "36px" }}
-              fontWeight={300}
+              fontSize={{ base: "21px", md: "26px", lg: "34px" }}
+              fontWeight={400}
               letterSpacing="-0.025em"
-              lineHeight="1.25"
+              lineHeight="1.35"
               textWrap="balance"
               color="site.fg.strong"
             >
               {q.quote}
             </Text>
-            <Box as="figcaption" mt="32px" textStyle="body.sm">
+            <Box as="figcaption" fontSize="16px" lineHeight="1.5">
               <Text color="site.fg.strong" fontWeight={500}>
                 {q.role}
               </Text>
-              <Text color="site.fg.muted">
+              <Text color="site.fg.muted" fontSize="15px">
                 {q.size} {q.firm}
               </Text>
             </Box>
           </Box>
         ))}
       </Box>
-      <Box display="flex" aria-label="Choose a quote" role="group">
-        {QUOTES.map((q, index) => (
-          <chakra.button
-            key={q.role}
-            type="button"
-            aria-label={`Quote ${index + 1} of ${n}`}
-            aria-current={index === i || undefined}
-            onClick={() => go(index)}
-            className="group"
-            p="12px"
-            cursor="pointer"
-          >
-            <Box
-              boxSize="6px"
-              borderRadius="full"
-              bg={index === i ? "site.fg.strong" : "soot.400"}
-              _groupHover={{ bg: "site.fg.strong" }}
-            />
-          </chakra.button>
-        ))}
-      </Box>
+      {[
+        { label: "Previous quote", icon: ArrowLeft, step: -1 },
+        { label: "Next quote", icon: ArrowRight, step: 1 },
+      ].map(({ label, icon: Icon, step }) => (
+        <chakra.button
+          key={label}
+          type="button"
+          aria-label={label}
+          onClick={() =>
+            setCurrent((i) => (i + step + QUOTES.length) % QUOTES.length)
+          }
+          gridRow={{ base: "2", lg: "1" }}
+          gridColumn={step < 0 ? "1" : { base: "2", lg: "3" }}
+          justifySelf={step < 0 ? "end" : "start"}
+          display="grid"
+          placeItems="center"
+          boxSize="44px"
+          borderRadius="full"
+          cursor="pointer"
+          color="site.fg.strong"
+          _hover={{ bg: "site.bg.footer" }}
+        >
+          <Icon size={24} strokeWidth={1.5} aria-hidden />
+        </chakra.button>
+      ))}
     </Section>
   );
 };
