@@ -36,7 +36,7 @@ export const RouteErrorPage: React.FC = () => {
         ) : (
           <Center w="100%" flex="1" px="gutter" py="96px">
             <VStack alignItems="flex-start" gap={6} w="100%" maxW="450px">
-              <Text as="h1" textStyle="h3" color="site.fg.heading">
+              <Text as="h1" textStyle="site.reading" color="site.fg.strong">
                 Something went wrong
               </Text>
               <Text textStyle="body.md" color="site.fg">

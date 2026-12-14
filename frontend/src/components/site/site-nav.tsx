@@ -47,7 +47,6 @@ const DESKTOP_QUERY = "(min-width: 768px)";
 /** The bar's links, "Log in" among them, from `md` up. */
 const DESKTOP_LINK = {
   textStyle: "body.sm",
-  letterSpacing: "-0.02em",
   pt: "2px",
   whiteSpace: "nowrap",
   ...hoverFade,
@@ -58,7 +57,7 @@ const SHEET_LINK = {
   display: "block",
   py: "12px",
   textStyle: "h4",
-  fontWeight: 300,
+  fontWeight: 350,
   color: "site.fg.strong",
   ...hoverFade,
 } as const;

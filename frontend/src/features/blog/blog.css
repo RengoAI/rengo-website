@@ -62,11 +62,11 @@
 }
 .blog-filter :is(button, [data-part="content"]) {
   background: white;
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--rengo-colors-site-border-control);
   border-radius: 10px;
 }
 .blog-filter button:is(:hover, [data-state="open"]) {
-  border-color: #858b95;
+  border-color: var(--rengo-colors-site-fg-strong);
 }
 .blog-filter button svg {
   transition: transform 0.18s;
@@ -86,7 +86,7 @@
   padding-inline: 10px;
 }
 .blog-filter [data-highlighted] {
-  background: #f2f4f7;
+  background: var(--rengo-colors-site-bg-footer);
 }
 .blog ul {
   display: grid;
@@ -112,7 +112,6 @@
 @media (max-width: 809px) {
   .blog {
     padding: 24px 20px 80px;
-    font-size: 14px;
   }
   .blog .blog-feature {
     grid-template-columns: 1fr;
@@ -124,9 +123,6 @@
   }
   .blog-feature time {
     order: 1;
-  }
-  .blog :is(h1, h2, h3) {
-    font-size: 24px;
   }
   .blog ul {
     grid-template-columns: 1fr;

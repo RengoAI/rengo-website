@@ -1,3 +1,4 @@
+import "@fontsource-variable/geist";
 import { App } from "@/app/app";
 import { appInit } from "@/app/init/app-init";
 import { listenForStaleChunks } from "@/shared/utils/stale-chunks";

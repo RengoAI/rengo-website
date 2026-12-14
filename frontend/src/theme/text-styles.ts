@@ -1,30 +1,86 @@
 import { defineTextStyles } from "@chakra-ui/react";
 
-/**
- * Typographic scale for the marketing rebrand (Figma: Rengo Marketing Site).
- *
- * Two scales, two voices:
- * - `h1`–`h6`  Geist Regular — the structural headings. Tight negative
- *              tracking that grows with size (-0.04em → -0.06em), near-solid
- *              leading.
- * - `d1`–`d5`  Serrif Light — the display voice, set at the same sizes as
- *              the heading scale so the two can be swapped at a given level.
- *              Tracking runs looser than the Geist equivalent at every step:
- *              a serif already carries more visual weight, and tightening it
- *              the same amount closes the counters up.
- * - `body.*`   Geist at the two sizes the design actually uses: 16 and 14.
- *
- * Tracking is expressed in `em` so it scales with any size override. The
- * values are the Figma pixel values divided by their font size, e.g. the
- * 32px heading's -1.6px becomes -0.05em.
- *
- * The display sizes (h1–h4, d1–d3) step down on mobile, below `md`, so the
- * headlines still fit a phone in a few lines. `body.sm` steps down with them.
- *
- * Note the sign flip below 14px: the small labels in the design open up to
- * +0.02em rather than tightening, which is what keeps 10–12px legible.
- */
+// Site roles are shared across marketing pages and editorial routes.
+const title = {
+  fontFamily: "body",
+  fontWeight: "350",
+  letterSpacing: "-0.035em",
+  lineHeight: "1.15",
+} as const;
+
 export const textStyles = defineTextStyles({
+  site: {
+    page: {
+      value: {
+        ...title,
+        fontSize: { base: "2.375rem", md: "3rem", xl: "4rem" },
+        lineHeight: { base: "1.2", md: "1.05" },
+      },
+    },
+    reading: {
+      value: { ...title, fontSize: { base: "2.125rem", md: "2.5rem" } },
+    },
+    section: {
+      value: {
+        ...title,
+        fontSize: { base: "1.75rem", md: "2rem", lg: "2.5rem" },
+        letterSpacing: "-0.028em",
+      },
+    },
+    statement: {
+      value: {
+        ...title,
+        fontSize: { base: "1.75rem", md: "2.25rem", lg: "2.75rem" },
+        letterSpacing: "-0.03em",
+        lineHeight: "1.18",
+      },
+    },
+    card: {
+      value: {
+        ...title,
+        fontSize: { base: "1.5rem", lg: "1.75rem" },
+        fontWeight: "400",
+        letterSpacing: "-0.025em",
+        lineHeight: "1.18",
+      },
+    },
+    subheading: {
+      value: {
+        ...title,
+        fontSize: "1.375rem",
+        fontWeight: "400",
+        letterSpacing: "-0.015em",
+        lineHeight: "1.32",
+      },
+    },
+    lead: {
+      value: {
+        fontFamily: "body",
+        fontSize: { base: "1rem", lg: "1.125rem" },
+        fontWeight: "400",
+        letterSpacing: "normal",
+        lineHeight: "1.56",
+      },
+    },
+    quote: {
+      value: {
+        ...title,
+        fontSize: { base: "1.375rem", md: "1.625rem", lg: "2.125rem" },
+        fontWeight: "400",
+        letterSpacing: "-0.025em",
+        lineHeight: "1.35",
+      },
+    },
+    prose: {
+      value: {
+        fontFamily: "garamond",
+        fontSize: "1.25rem",
+        fontWeight: "400",
+        letterSpacing: "normal",
+        lineHeight: { base: "1.45", md: "1.5" },
+      },
+    },
+  },
   // Geist — the structural headings.
   h1: {
     value: {
@@ -135,17 +191,17 @@ export const textStyles = defineTextStyles({
         fontFamily: "body",
         fontSize: "1rem", // 16px
         fontWeight: "400",
-        letterSpacing: "-0.01em",
-        lineHeight: "1.4",
+        letterSpacing: "normal",
+        lineHeight: "1.5625",
       },
     },
     sm: {
       value: {
         fontFamily: "body",
-        fontSize: { base: "0.75rem", md: "0.875rem" }, // 12px → 14px
+        fontSize: "0.875rem",
         fontWeight: "400",
         letterSpacing: "0",
-        lineHeight: "1.4",
+        lineHeight: "1.4286",
       },
     },
   },

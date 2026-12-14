@@ -50,19 +50,13 @@ export const SecuritySection = () => (
         _motionReduce={{ transition: "none" }}
         _hover={{ bg: "site.bg.footer" }}
       >
-        <Text
-          as="h3"
-          {...CARD_TITLE}
-          fontSize={{ base: "24px", lg: "28px" }}
-          color="site.fg.strong"
-        >
+        <Text as="h3" {...CARD_TITLE} color="site.fg.strong">
           {title}
         </Text>
         <Text
           gridColumn={{ md: 3 }}
           mt={{ base: "12px", md: 0 }}
-          fontSize="16px"
-          lineHeight="1.5"
+          textStyle="body.md"
           color="site.fg"
           textWrap="pretty"
         >

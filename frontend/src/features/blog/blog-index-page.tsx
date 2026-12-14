@@ -1,11 +1,10 @@
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { formatPostDateShort, postPath, POSTS } from "@/features/blog/posts";
-import { createListCollection, Select } from "@chakra-ui/react";
+import { createListCollection, Select, chakra } from "@chakra-ui/react";
 import { ChevronDown, Check } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import "@fontsource-variable/inter";
 import "@/components/site/editorial.css";
 import "./blog.css";
 
@@ -27,8 +26,8 @@ export const BlogIndexPage = () => {
   const posts = all
     ? otherPosts
     : POSTS.filter((post) => post.category === category);
-  const Heading = all ? "h2" : "h1";
-  const CardHeading = all ? "h3" : "h2";
+  const Heading = all ? chakra.h2 : chakra.h1;
+  const CardHeading = all ? chakra.h3 : chakra.h2;
   return (
     <>
       <SiteNav />
@@ -40,12 +39,16 @@ export const BlogIndexPage = () => {
               <time dateTime={featured.date}>
                 {formatPostDateShort(featured.date)}
               </time>
-              <h1>{featured.title}</h1>
-              <p>{featured.summary}</p>
+              <chakra.h1 textStyle="site.card" fontSize="1.75rem">
+                {featured.title}
+              </chakra.h1>
+              <chakra.p textStyle="body.md" color="site.fg">
+                {featured.summary}
+              </chakra.p>
             </div>
           </Link>
         )}
-        <Heading>All Posts</Heading>
+        <Heading textStyle="site.section">All Posts</Heading>
         <div ref={filter} className="blog-filter">
           <Select.Root
             unstyled
@@ -86,7 +89,7 @@ export const BlogIndexPage = () => {
             <li key={post.slug}>
               <Link to={postPath(post.slug)}>
                 <img src={post.thumbnail ?? post.cover} alt="" loading="lazy" />
-                <CardHeading>{post.title}</CardHeading>
+                <CardHeading textStyle="site.card">{post.title}</CardHeading>
                 <time dateTime={post.date}>
                   {formatPostDateShort(post.date)}
                 </time>

@@ -79,11 +79,7 @@ export const CustomerQuotes = () => {
                   : "transform 0s 130ms"
               }
               _motionReduce={{ transition: "none", transform: "none" }}
-              fontFamily="body"
-              fontSize={{ base: "21px", md: "26px", lg: "34px" }}
-              fontWeight={400}
-              letterSpacing="-0.025em"
-              lineHeight="1.35"
+              textStyle="site.quote"
               textWrap="balance"
               color="site.fg.strong"
             >
@@ -93,7 +89,7 @@ export const CustomerQuotes = () => {
               <Text color="site.fg.strong" fontWeight={500}>
                 {q.role}
               </Text>
-              <Text color="site.fg.muted" fontSize="15px">
+              <Text color="site.fg.muted" fontSize="14px">
                 {q.size} {q.firm}
               </Text>
             </Box>
@@ -118,7 +114,7 @@ export const CustomerQuotes = () => {
             display="grid"
             placeItems="center"
             cursor="pointer"
-            color={index === current ? "site.fg.strong" : "#c4c8cd"}
+            color={index === current ? "site.fg.strong" : "site.border.control"}
             _hover={{ color: "site.fg.strong" }}
             _focusVisible={{
               outline: "2px solid",

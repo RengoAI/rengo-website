@@ -74,7 +74,7 @@ export const ApproachSection = () => {
                   as="h3"
                   {...CARD_TITLE}
                   fontSize={{
-                    base: "26px",
+                    base: "1.5rem",
                     md: "clamp(19px, 2vw, 28px)",
                   }}
                   textWrap="balance"
@@ -96,7 +96,7 @@ export const ApproachSection = () => {
                     <Text
                       id={`deployment-step-${index}`}
                       pt="12px"
-                      fontSize={{ base: "16px", md: "14px", lg: "16px" }}
+                      fontSize="1rem"
                       lineHeight="1.5625"
                       // Keep line breaks stable while the panel expands.
                       w={{ md: "min(42cqw, 44ch)" }}

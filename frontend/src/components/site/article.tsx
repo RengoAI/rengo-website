@@ -10,7 +10,7 @@ import "./article-contents.css";
 /** Text and headings. */
 export const ARTICLE_INK = "site.fg.strong";
 /** Secondary details: a darker, neutral grey, as in the app. */
-export const ARTICLE_MUTED = "soot.600";
+export const ARTICLE_MUTED = "site.fg.muted";
 
 /** The reading measure, px. */
 export const ARTICLE_MEASURE = 680;
@@ -20,7 +20,7 @@ export const PROSE = {
   fontFamily: "body",
   fontSize: "1rem",
   lineHeight: "1.6",
-  color: ARTICLE_INK,
+  color: "site.fg",
 } as const;
 
 /** Captions, the contents and other small print. */
@@ -173,12 +173,7 @@ export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
     <Text
       as="h2"
       id={id}
-      fontFamily="body"
-      fontSize={{ base: "1.25rem", md: "1.375rem" }}
-      // Regular: the headings lead by size, not weight.
-      fontWeight={400}
-      lineHeight="1.3"
-      letterSpacing="-0.01em"
+      textStyle="site.subheading"
       color={ARTICLE_INK}
       mt="28px"
       position="relative"

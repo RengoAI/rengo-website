@@ -426,17 +426,17 @@ export const semanticColors = defineSemanticTokens.colors({
   site: {
     bg: {
       /** The page itself. */
-      page: { value: "{colors.canvas.200}" },
+      page: { value: "{colors.white}" },
       /** Sections and nav: the default white, the same as the page. */
-      surface: { value: "{colors.canvas.200}" },
+      surface: { value: "{colors.white}" },
       /** Cards lifted off a surface. */
       raised: { value: "{colors.canvas.0}" },
       /** Footer band: a neutral light grey, a touch under the page. */
-      footer: { value: "#F7F7F7" },
+      footer: { value: "{colors.canvas.200}" },
       /** Recessed chips and wells. */
       inset: { value: "{colors.canvas.300}" },
       /** The dark bands: performance, security, logos. */
-      dark: { value: "{colors.silver.800}" },
+      dark: { value: "{colors.nearBlack}" },
       /** Controls on a dark band. */
       darkRaised: { value: "{colors.soot.800}" },
       /** Cool tinted band — testimonials. */
@@ -470,6 +470,7 @@ export const semanticColors = defineSemanticTokens.colors({
       onBrand: { value: "{colors.canvas.0}" },
     },
     border: {
+      control: { value: "#858F9A" },
       /** Solid hairline. */
       DEFAULT: { value: "{colors.canvas.400}" },
       /** The dashed rule that separates cards and rows. */

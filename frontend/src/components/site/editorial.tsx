@@ -1,11 +1,12 @@
+import { chakra } from "@chakra-ui/react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import type { ReactNode } from "react";
-import "@fontsource-variable/inter";
 import "./editorial.css";
 
 type EditorialProps = {
   title: string;
+  articleProse?: boolean;
   description?: string;
   meta: [ReactNode, ReactNode];
   image: ReactNode;
@@ -14,6 +15,7 @@ type EditorialProps = {
 
 export const Editorial = ({
   title,
+  articleProse = false,
   description,
   meta,
   image,
@@ -29,12 +31,25 @@ export const Editorial = ({
             <span aria-hidden>|</span>
             {meta[1]}
           </div>
-          <h1>{title}</h1>
-          {description && <p>{description}</p>}
+          <chakra.h1 textStyle="site.reading">{title}</chakra.h1>
+          {description && (
+            <chakra.p textStyle="body.md" color="site.fg">
+              {description}
+            </chakra.p>
+          )}
         </header>
         <div className="editorial-cover">{image}</div>
         <div className="editorial-reading-area">
-          <div className="editorial-body">{children}</div>
+          <chakra.div
+            className="editorial-body"
+            css={{
+              "& > :is(p, ul, ol)": {
+                textStyle: articleProse ? "site.prose" : "body.md",
+              },
+            }}
+          >
+            {children}
+          </chakra.div>
         </div>
       </article>
     </main>
