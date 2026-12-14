@@ -252,7 +252,7 @@ export const BlogPostPage: React.FC = () => {
     <Editorial
       title={post.title}
       description={post.dek}
-      image={post.cover}
+      image={<img src={post.cover} alt="" />}
       meta={[
         post.author.name,
         <time key="date" dateTime={post.date}>

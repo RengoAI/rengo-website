@@ -1,5 +1,3 @@
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
-import type { SitePhoto } from "@/components/site/photos";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import type { ReactNode } from "react";
@@ -10,7 +8,7 @@ type EditorialProps = {
   title: string;
   description?: string;
   meta: [ReactNode, ReactNode];
-  image: SitePhoto;
+  image: ReactNode;
   children: ReactNode;
 };
 
@@ -34,7 +32,7 @@ export const Editorial = ({
           <h1>{title}</h1>
           {description && <p>{description}</p>}
         </header>
-        <SoftFocusPhoto photo={image} />
+        <div className="editorial-cover">{image}</div>
         <div className="editorial-body">{children}</div>
       </article>
     </main>

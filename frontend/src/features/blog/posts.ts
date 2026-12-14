@@ -1,4 +1,3 @@
-import { photos, type SitePhoto } from "@/components/site/photos";
 import { rootRoute } from "@/app/app-routes";
 import type { FigureName } from "@/features/blog/blog-figures";
 
@@ -33,7 +32,7 @@ export type PostBlock =
 
 export type Post = {
   slug: string;
-  cover: SitePhoto;
+  cover: string;
   category: string;
   title: string;
   /** A line under the title, if the source has one. */
@@ -54,7 +53,7 @@ export type Post = {
  * Rengo". Don't add to it here; change the source first.
  */
 const FILES_VS_DATABASE: Post = {
-  cover: photos.portfolioManagement,
+  cover: "/img/blog/structure.webp",
   category: "Data Infrastructure",
   slug: "shared-file-drive-vs-structured-database",
   title: "Shared File Drive vs. Structured Database",
@@ -164,7 +163,7 @@ const FILES_VS_DATABASE: Post = {
  * the source first.
  */
 const THE_OPPORTUNITY: Post = {
-  cover: photos.valueCreation,
+  cover: "/img/blog/opportunity.webp",
   category: "Applied AI",
   slug: "the-opportunity",
   title: "The Opportunity",

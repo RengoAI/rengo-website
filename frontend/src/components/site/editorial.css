@@ -14,7 +14,7 @@
   line-height: 1.15;
 }
 .editorial {
-  padding: 128px 24px 120px;
+  padding: 64px 24px 120px;
 }
 .editorial header {
   text-align: center;
@@ -43,12 +43,18 @@
   max-width: 600px;
   margin-inline: auto;
 }
-.editorial article > .soft-focus-photo {
+.editorial-cover {
   width: 100%;
   max-width: 1064px;
   aspect-ratio: 1.5;
   border-radius: 8px;
   margin: 60px auto;
+}
+.editorial-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 .editorial-body {
   display: flex;
@@ -69,7 +75,7 @@
 }
 @media (max-width: 809px) {
   .editorial {
-    padding-block: 68px 80px;
+    padding-block: 36px 80px;
     font-size: 17px;
     line-height: 1.28;
   }
@@ -81,7 +87,7 @@
   .editorial h2 {
     font-size: 24px;
   }
-  .editorial article > .soft-focus-photo {
+  .editorial-cover {
     margin-block: 40px;
   }
 }
