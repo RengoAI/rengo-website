@@ -50,11 +50,11 @@ export const FoundationSection = () => {
           base: "clamp(330px, 100vw, 460px)",
           md: "clamp(390px, 39vw, 640px)",
         }}
-        background="radial-gradient(ellipse at 42% 42%, white, transparent 62%), linear-gradient(#f3f7fc, #e2ebf8)"
+        background="radial-gradient(ellipse at 58% 42%, white, transparent 62%), linear-gradient(#f3f7fc, #e2ebf8)"
       >
         <Box
           position="absolute"
-          left={{ base: "30%", sm: "34%", lg: "40%" }}
+          left={{ base: "70%", sm: "66%", lg: "60%" }}
           top="50%"
           transform="translate(-50%, -50%)"
           h="86%"
@@ -86,7 +86,7 @@ export const FoundationSection = () => {
             key={title}
             type="button"
             position="absolute"
-            right={{ base: "3%", lg: "5%" }}
+            left={{ base: "3%", lg: "5%" }}
             top={`${26 + index * 15.5}%`}
             transform="translateY(-50%)"
             aria-pressed={active === index}
@@ -98,13 +98,14 @@ export const FoundationSection = () => {
             cursor="pointer"
             minH="44px"
             display="flex"
+            justifyContent="flex-end"
             alignItems="center"
             gap={{ base: "6px", lg: "12px" }}
             w={{ base: "106px", lg: "154px" }}
             fontSize={{ base: "13px", lg: "14px" }}
             fontWeight="400"
             color={active === index ? "#08569f" : "site.fg.muted"}
-            _before={{
+            _after={{
               content: '""',
               width: { base: "10px", lg: "38px" },
               height: "1px",

@@ -1,7 +1,7 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { INK_BG, NAV_H } from "@/components/site/site-constants";
-import { HeroParticles } from "@/components/site/hero-particles";
+import { PlatformCurves } from "./platform-curves";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { DISPLAY_TYPE } from "@/components/site/site-styles";
@@ -27,12 +27,12 @@ export const PlatformPage = () => (
         alignItems={{ lg: "center" }}
         isolation="isolate"
         pt={{
-          base: `${NAV_H + 200}px`,
+          base: `${NAV_H}px`,
           lg: `calc(${NAV_H}px + clamp(32px, 8svh, 96px))`,
         }}
         pb="clamp(68px, 10svh, 96px)"
       >
-        <HeroParticles variant="platform" />
+        <PlatformCurves />
         <Section
           as="div"
           rhythm="none"

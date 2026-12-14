@@ -22,7 +22,7 @@ export const LandingHero: React.FC = () => (
     bg={INK_BG}
     isolation="isolate"
   >
-    <HeroParticles variant="landing" />
+    <HeroParticles />
     <Section
       as="div"
       rhythm="none"
