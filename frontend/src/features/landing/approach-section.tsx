@@ -1,5 +1,5 @@
 import { Section } from "@/components/layout/section";
-import { INK_BG } from "@/components/site/site-constants";
+import { INK_BG, PLATFORM_CARD_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -53,7 +53,7 @@ export const ApproachSection = () => {
               display="flex"
               flexDirection="column"
               justifyContent="space-between"
-              bg="radial-gradient(ellipse at 55% 24%, #233652, transparent 70%), #111c2b"
+              bg={PLATFORM_CARD_BG}
               color="site.fg.onDark"
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1)"
               _motionReduce={{ transition: "none" }}

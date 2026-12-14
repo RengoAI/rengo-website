@@ -1,6 +1,6 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
-import { INK_BG } from "@/components/site/site-constants";
+import { PLATFORM_CARD_BG } from "@/components/site/site-constants";
 import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -53,7 +53,7 @@ export const FoundationSection = () => {
           base: "clamp(330px, 100vw, 460px)",
           md: "clamp(390px, 39vw, 640px)",
         }}
-        bg={INK_BG}
+        bg={PLATFORM_CARD_BG}
         display="flex"
         alignItems="center"
         justifyContent="center"
@@ -87,9 +87,7 @@ export const FoundationSection = () => {
                 position="absolute"
                 w="full"
                 filter={
-                  active === index
-                    ? "grayscale(1) brightness(1.05)"
-                    : "grayscale(1) brightness(.82)"
+                  active === index ? "drop-shadow(0 0 10px #92bcff55)" : "none"
                 }
                 transition="filter 180ms ease"
                 _motionReduce={{ transition: "none" }}
