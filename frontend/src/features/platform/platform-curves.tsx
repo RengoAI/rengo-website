@@ -2,7 +2,7 @@ import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { seededRandom } from "@/components/site/canvas/canvas-utils";
 import { INK } from "@/components/site/canvas/ink";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { NAV_H } from "@/components/site/site-constants";
+import { INK_BG } from "@/components/site/site-constants";
 import { Box } from "@chakra-ui/react";
 
 // The Opportunity's four trajectories, drawn once at the hero's actual size.
@@ -70,18 +70,11 @@ export const PlatformCurves = () => {
 
   return (
     <Box
-      position={{ base: "relative", lg: "absolute" }}
-      flex="1"
-      minH="200px"
-      inset={{ lg: 0 }}
-      top={{ lg: `${NAV_H}px` }}
+      position="relative"
+      bg={INK_BG}
+      aspectRatio={{ base: 1.12, md: 2.2 }}
       pointerEvents="none"
       aria-hidden
-      css={{
-        maskImage: {
-          lg: "radial-gradient(ellipse 56% 33% at 0% 48%, transparent 48%, black 100%)",
-        },
-      }}
     >
       <CanvasFill ref={ref} />
     </Box>

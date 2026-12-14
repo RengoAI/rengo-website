@@ -1,3 +1,4 @@
+import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
 import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
@@ -37,9 +38,9 @@ export const FoundationSection = () => {
           fontSize={{ base: "16px", lg: "18px" }}
           lineHeight="1.5"
           color="site.fg"
-          textWrap="balance"
+          textWrap="pretty"
         >
-          Building the foundation for every AI-native organization
+          {PLATFORM_DESCRIPTION}
         </Text>
       </Box>
       <Box

@@ -31,7 +31,7 @@ export const CareersPage = () => (
     <SiteNav />
     <Box as="main" id="main">
       <div className="careers">
-        <header className="careers-intro">
+        <header className="page-intro careers-intro">
           <h1>Careers at Rengo AI</h1>
           <SoftFocusPhoto photo={photos.newYork} fetchPriority="high" />
         </header>
