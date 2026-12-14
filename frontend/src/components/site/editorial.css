@@ -6,10 +6,13 @@
   color: var(--rengo-colors-site-fg-strong);
 }
 .page-intro {
-  padding: 68px 24px 0;
+  padding: 68px var(--site-gutter) 0;
   color: var(--rengo-colors-site-fg-strong);
 }
 .page-intro > h1 + * {
+  width: 100%;
+  aspect-ratio: 342 / 400;
+  max-height: 560px;
   overflow: hidden;
   border-radius: 8px;
 }
@@ -17,13 +20,14 @@
   margin-bottom: 54px;
 }
 @media (min-width: 810px) {
-  .page-intro {
-    padding-inline: 40px;
+  .page-intro > h1 + * {
+    aspect-ratio: 1.65;
+    max-height: none;
   }
 }
 @media (min-width: 1440px) {
   .page-intro {
-    padding: 108px max(60px, (100% - 1680px) / 2) 0;
+    padding-top: 108px;
   }
   .page-intro h1 {
     margin-bottom: 60px;
