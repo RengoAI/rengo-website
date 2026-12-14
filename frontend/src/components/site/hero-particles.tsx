@@ -10,11 +10,6 @@ import landing from "./hero-landing.vert?raw";
 import fragment from "./hero-particles.frag?raw";
 import shared from "./hero-particles.glsl?raw";
 
-const INTRO_SECONDS = 5;
-// Slow to a stop over the final second, keeping the same speed before it.
-const flowTime = (seconds: number) =>
-  seconds - Math.max(0, seconds - (INTRO_SECONDS - 1)) ** 2 / 2;
-
 const createSurface = (canvas: HTMLCanvasElement) => {
   const gl = canvas.getContext("webgl2", { antialias: false });
   if (!gl) return;
@@ -51,7 +46,6 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   gl.uniform3fv(uniform("hoverBlue"), rgb(INK.sky));
   const time = uniform("time");
   const pointer = uniform("pointer");
-  const started = performance.now();
   let elapsed = 0;
   let target: { x: number; y: number } | undefined;
   let x = 0;
@@ -67,7 +61,7 @@ const createSurface = (canvas: HTMLCanvasElement) => {
     strength += ((target ? 1 : 0) - strength) * dt * 4;
     if (strength < 0.001 && !target) strength = 0;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(time, flowTime(elapsed));
+    gl.uniform1f(time, elapsed);
     gl.uniform3f(pointer, x, y, strength);
     gl.drawArrays(gl.POINTS, 0, particleCount);
   };
@@ -101,26 +95,14 @@ const createSurface = (canvas: HTMLCanvasElement) => {
     play: () => {
       // Listen on the whole hero so the text and links remain interactive.
       if (!hero) return;
-      let visible = false;
       let frame: number | undefined;
-      let last = started;
-
-      // Pointer changes can wake the renderer without restarting the flow.
-      const requestDraw = () => {
-        if (visible && frame === undefined) frame = requestAnimationFrame(tick);
-      };
+      let last = performance.now();
       const tick = (now: number) => {
-        frame = undefined;
-        elapsed = Math.min(
-          INTRO_SECONDS,
-          Math.max(elapsed, (now - started) / 1000),
-        );
-        draw(Math.min(0.05, Math.max(0, (now - last) / 1000)));
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
-        const following = target
-          ? strength < 0.999 || Math.hypot(target.x - x, target.y - y) > 0.1
-          : strength > 0;
-        if (elapsed < INTRO_SECONDS || following) requestDraw();
+        elapsed += dt;
+        draw(dt);
+        frame = requestAnimationFrame(tick);
       };
       const move = (event: PointerEvent) => {
         const rect = canvas.getBoundingClientRect();
@@ -129,15 +111,18 @@ const createSurface = (canvas: HTMLCanvasElement) => {
           x = target.x;
           y = target.y;
         }
-        requestDraw();
       };
       const leave = () => {
         target = undefined;
-        requestDraw();
       };
       const visibility = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) requestDraw();
+        if (entry.isIntersecting && frame === undefined) {
+          last = performance.now();
+          frame = requestAnimationFrame(tick);
+        } else if (!entry.isIntersecting && frame !== undefined) {
+          cancelAnimationFrame(frame);
+          frame = undefined;
+        }
       });
       visibility.observe(canvas);
       hero.addEventListener("pointermove", move, { passive: true });
@@ -157,7 +142,7 @@ const createSurface = (canvas: HTMLCanvasElement) => {
       };
     },
     still: () => {
-      elapsed = INTRO_SECONDS;
+      elapsed = 4.5; // Preserve the existing reduced-motion frame.
       strength = 0;
       draw(0);
     },
