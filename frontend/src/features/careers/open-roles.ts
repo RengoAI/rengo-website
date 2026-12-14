@@ -141,7 +141,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
     team: "Data Infrastructure",
     image: photos.dataInfrastructure,
     summary:
-      "Connect scattered documents, spreadsheets, and databases so teams can trace every answer back to its source.",
+      "Design the systems that make enterprise data reliable enough to power decisions, applications, and AI agents.",
     roleFocus:
       "You'll work on a small, high-caliber team building Rengo's data foundation: ingestion, structured context, permissions, and lineage. You'll set technical direction, write code, and be the person the team looks to when something is hard.",
     whatYoullDo: [
