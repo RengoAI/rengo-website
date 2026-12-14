@@ -19,7 +19,7 @@ export const hoverFade = {
 } as const;
 
 /**
- * The light bands' ground grain (hero, footer): a duotone of fine speckles,
+ * The site's grain texture: a duotone of fine speckles,
  * a light grey and white, each on about half the pixels of a stitched 200px
  * tile and laid on faintly, so the ground reads as paper rather than flat
  * colour. Two noise seeds, so the tones don't share pixels. Lay it at
@@ -113,11 +113,26 @@ export const tiledRuleX = (edge: "top" | "bottom") =>
 export const SECTION_TITLE = {
   textStyle: "h4",
   fontSize: { base: "28px", md: "32px", lg: "40px" },
-  fontWeight: 300,
-  lineHeight: "1.1",
+  fontWeight: 350,
+  lineHeight: "1.15",
   letterSpacing: "-0.02em",
   // Even lines, never a lone word on the last, and no wider than about
   // two dozen words' measure, so every title breaks onto two lines alike.
   textWrap: "balance",
   maxW: "600px",
+} as const;
+
+/** Shared display type for the two heroes and the centered statements. */
+export const DISPLAY_TYPE = {
+  fontFamily: "body",
+  fontWeight: 350,
+  letterSpacing: "-0.03em",
+  lineHeight: 60 / 56,
+} as const;
+
+export const CARD_TITLE = {
+  fontFamily: "body",
+  fontWeight: 400,
+  letterSpacing: "-0.035em",
+  lineHeight: 33 / 28,
 } as const;

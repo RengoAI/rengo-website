@@ -46,19 +46,13 @@ export const RouteErrorPage: React.FC = () => {
               {/* The site's buttons: reload first, the way out second. */}
               <Box display="flex" flexWrap="wrap" gap="12px" mt="16px">
                 <SolidCta
-                  h="32px"
                   onClick={() => window.location.reload()}
                   // No arrow: reloading doesn't go anywhere.
-                  labelProps={{ arrow: false }}
+                  arrow={false}
                 >
                   Reload the page
                 </SolidCta>
-                <SolidCta
-                  tone="secondary"
-                  h="32px"
-                  href={rootRoute({}).$}
-                  labelProps={{ gap: "8px" }}
-                >
+                <SolidCta tone="secondary" href={rootRoute({}).$}>
                   Go to the homepage
                 </SolidCta>
               </Box>

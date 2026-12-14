@@ -1,3 +1,5 @@
+import { drawLight, lightTint } from "@/components/site/canvas/luminous-dot";
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
 import {
   dotScale,
@@ -9,7 +11,7 @@ import {
   LightField,
   type LightFieldVariant,
 } from "@/components/site/light-field";
-import { FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
+import { INK_BG, FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
 import { TESTIMONIAL_WASHES } from "@/components/site/split-card";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
@@ -56,6 +58,8 @@ type Dot = {
   sy: number;
   delay: number;
   color: string;
+  depth: number;
+  tint: number;
 };
 
 /**
@@ -70,7 +74,8 @@ const OrderingDots: React.FC<{
   rest: number;
   /** Share of the grid's dots drawn, 0 to 1. */
   share: number;
-}> = ({ progress, tick, rest, share }) => {
+  luminous: boolean;
+}> = ({ progress, tick, rest, share, luminous }) => {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const dots = React.useRef<Dot[]>([]);
   const size = React.useRef({ w: 0, h: 0 });
@@ -83,13 +88,23 @@ const OrderingDots: React.FC<{
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    // The site's square marks, at the size every dot figure uses.
     const half = siteDotAt(dotScale(w)) / 2;
     const p = Math.min(progress.current, rest);
     for (const d of dots.current) {
       const t = smoothstep(
         Math.min(Math.max((p - d.delay) / (1 - d.delay), 0), 1),
       );
+      if (luminous) {
+        drawLight(
+          ctx,
+          d.sx + (d.x - d.sx) * t,
+          d.sy + (d.y - d.sy) * t,
+          half * (0.52 + 1.72 * d.depth),
+          d.tint,
+          0.42 + 0.58 * d.depth,
+        );
+        continue;
+      }
       ctx.fillStyle = d.color;
       ctx.fillRect(
         d.sx + (d.x - d.sx) * t - half,
@@ -98,7 +113,8 @@ const OrderingDots: React.FC<{
         half * 2,
       );
     }
-  }, [progress, rest]);
+    ctx.globalAlpha = 1;
+  }, [progress, rest, luminous]);
 
   // Lay the grid out to the canvas's size, each dot with a random start.
   React.useEffect(() => {
@@ -125,6 +141,8 @@ const OrderingDots: React.FC<{
             sx: Math.random() * w,
             sy: Math.random() * h,
             delay: Math.random() * 0.35,
+            depth: Math.random() ** 5,
+            tint: lightTint(Math.random()),
             // The hero's palette, with its flecks.
             color: Math.random() < ACCENT_SHARE ? DOT_FLECK : heroDotColor(),
           });
@@ -152,21 +170,35 @@ const OrderingDots: React.FC<{
       w="full"
       h="full"
       pointerEvents="none"
+      opacity={luminous ? 0.87 : 1}
       // Clear behind the statement and thinning out toward it, so the dots
       // gather at the band's edges and never touch the type.
       css={{
         maskImage:
           "radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, black 100%)",
+        ...(luminous && {
+          maskImage:
+            "radial-gradient(ellipse 60% 60% at center, transparent 35%, black 90%), linear-gradient(black 68%, transparent)",
+          maskComposite: "intersect",
+        }),
       }}
     />
   );
 };
 
+/** Sparse fallback for heroes without WebGL. */
+export const StillDots = () => {
+  const progress = React.useRef(0.55);
+  return (
+    <OrderingDots progress={progress} tick={0} rest={1} share={0.88} luminous />
+  );
+};
+
 /**
  * A one-line moment: the display serif, centred in a band most of a screen
- * tall, the line in two halves, the second in blue on its own line from
+ * tall, the line in two halves, the second on its own line from
  * tablets up. As the band scrolls in, its words fill in from faint to
- * full, the blue half last, while a field of scattered dots behind it
+ * full, the second half last, while a field of scattered dots behind it
  * settles into a loose grid: information being put in order. Anything
  * passed as children (a button) sits under the line. Reduced motion shows
  * the line, and the grid, at rest.
@@ -177,28 +209,20 @@ const OrderingDots: React.FC<{
 export const StatementBand: React.FC<{
   /** The plain first half. */
   lead: string;
-  /** The second half, in blue. */
+  /** The second half, highlighted on the wash. */
   point: string;
   /**
-   * Run the blue half on inline and balance the whole line, at most this
+   * Run the second half on inline and balance the whole line, at most this
    * wide from tablets up, for a long statement whose halves would otherwise
    * set as uneven rows.
    */
   measure?: string;
   /** The heading's id, for a band labelled by it. */
   id?: string;
-  /**
-   * The band's ground: the blue wash (the opening statement), or "plain",
-   * the footer's light grey with the line in the strongest ink, so it pops
-   * (the close, running into the footer).
-   */
-  tone?: "wash" | "plain";
-  /**
-   * Hold the band still instead of animating on scroll: the dots stay this
-   * far through their settle (0 scattered, 1 the grid) and the line shows
-   * in full. The close sits part-way, loosely gathered round the line.
-   */
-  still?: number;
+  /** The dark close shares its ground with the footer. */
+  tone?: "wash" | "dark";
+  /** Supply static artwork and show the full statement without a scroll reveal. */
+  staticBackground?: React.ReactElement;
   /**
    * How far the dots settle as the band scrolls in, 0 to 1, and the share
    * of them drawn. Below 1, the field stops part-way, loose rather than a
@@ -213,7 +237,7 @@ export const StatementBand: React.FC<{
   /**
    * A sentence under the line, in body type: the line is the tagline, this
    * describes it. With one, the line stays on one row from tablets up
-   * instead of breaking before the blue half.
+   * instead of breaking before the second half.
    */
   description?: string;
   /**
@@ -230,7 +254,7 @@ export const StatementBand: React.FC<{
   measure,
   id,
   tone = "wash",
-  still,
+  staticBackground,
   dots,
   light,
   description,
@@ -241,11 +265,8 @@ export const StatementBand: React.FC<{
   // The line, whose place on screen drives the reveal.
   const ref = React.useRef<HTMLHeadingElement>(null);
   const reduced = usePrefersReducedMotion();
-  const held = still !== undefined;
-  // Where the dots sit when nothing moves them: held, or reduced motion's
-  // settled grid.
-  const rest = held ? still : 1;
-  const progress = React.useRef(held || reduced ? rest : 0);
+  const animated = staticBackground === undefined && !reduced;
+  const progress = React.useRef(animated ? 0 : 1);
   // Re-renders only when the progress moves, to restyle the words.
   const [tick, setTick] = React.useState(0);
 
@@ -258,14 +279,13 @@ export const StatementBand: React.FC<{
       setTick((t) => t + 1);
     }
   }, []);
-  const animated = !held && !reduced;
   useScrollFrame(animated ? update : null);
   React.useEffect(() => {
     if (!animated) {
-      progress.current = rest;
+      progress.current = 1;
       setTick((t) => t + 1);
     }
-  }, [animated, rest]);
+  }, [animated]);
 
   const words = [
     ...lead.split(" ").map((w) => ({ w, blue: false })),
@@ -283,13 +303,14 @@ export const StatementBand: React.FC<{
 
   return (
     <Section
+      data-nav-dark={!fade && tone === "dark" ? "" : undefined}
       position="relative"
       overflow="hidden"
       {...(fade
         ? // The page's own ground, which the light dissolves into.
           { bg: "site.bg.page", bgImage: "none" }
-        : tone === "plain"
-          ? { bg: "site.bg.footer", bgImage: "none" }
+        : tone === "dark"
+          ? { bg: INK_BG, bgImage: "none" }
           : TESTIMONIAL_WASHES.mid)}
       // Most of a screen, not all of it.
       minH={minH}
@@ -300,7 +321,9 @@ export const StatementBand: React.FC<{
       gap="28px"
       aria-labelledby={id}
     >
-      {light ? (
+      {staticBackground ? (
+        staticBackground
+      ) : light ? (
         <LightField
           variant={light}
           position="absolute"
@@ -318,6 +341,7 @@ export const StatementBand: React.FC<{
         />
       ) : (
         <OrderingDots
+          luminous={tone === "dark"}
           progress={progress}
           tick={tick}
           rest={dots?.rest ?? 1}
@@ -329,11 +353,15 @@ export const StatementBand: React.FC<{
         as="h2"
         id={id}
         position="relative"
-        textStyle="d1"
+        {...DISPLAY_TYPE}
         // A step over the section headings (32px).
-        fontSize={{ base: "1.75rem", md: "2.25rem", lg: "2.75rem" }}
-        lineHeight="1.1"
-        color={tone === "plain" ? "site.fg.strong" : "site.fg.heading"}
+        fontSize={
+          tone === "dark"
+            ? { base: "2rem", md: "2.75rem", lg: "3.5rem" }
+            : { base: "1.75rem", md: "2.25rem", lg: "2.75rem" }
+        }
+        lineHeight="1.18"
+        color={tone === "dark" ? "white" : "site.fg.heading"}
         textAlign="center"
         textWrap="balance"
         maxW={measure ? { md: measure } : undefined}
@@ -350,7 +378,7 @@ export const StatementBand: React.FC<{
         <Box
           as="span"
           display={description || measure ? undefined : { md: "block" }}
-          color="site.highlight"
+          color={tone === "dark" ? "inherit" : "site.highlight"}
         >
           {words.slice(leadCount).map(({ w }, j) => (
             <Box

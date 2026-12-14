@@ -1,3 +1,5 @@
+import { photos, type SitePhoto } from "@/components/site/photos";
+
 export type JobContentBlock =
   { type: "paragraph"; text: string } | { type: "list"; items: string[] };
 
@@ -23,6 +25,7 @@ export type OpenRole = {
   /** The team within the group, "Applied AI": what the careers list and the
    * role page's byline show, under the group's own name. */
   team: string;
+  image: SitePhoto;
   location: string;
   group: StaffGroup;
   employmentType: string;
@@ -88,6 +91,7 @@ const ENGINEERING_SALARY_RANGE = "$165,000 - $290,000";
 const engineeringRole = ({
   id,
   team,
+  image,
   summary,
   roleFocus,
   whatYoullDo,
@@ -95,6 +99,7 @@ const engineeringRole = ({
 }: {
   id: string;
   team: string;
+  image: SitePhoto;
   summary: string;
   roleFocus: string;
   whatYoullDo: string[];
@@ -103,6 +108,7 @@ const engineeringRole = ({
   id,
   title: `Member of Technical Staff, ${team}`,
   team,
+  image,
   location: "New York",
   group: "Technical Staff",
   employmentType: "Full-time",
@@ -139,6 +145,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-data-infrastructure",
     team: "Data Infrastructure",
+    image: photos.dataInfrastructure,
     summary:
       "Build the governed data foundation that turns fragmented knowledge into a source of truth applications and agents can run on.",
     roleFocus:
@@ -155,6 +162,7 @@ export const OPEN_ROLES: readonly OpenRole[] = [
   engineeringRole({
     id: "member-of-technical-staff-applied-ai",
     team: "Applied AI",
+    image: photos.appliedAI,
     summary:
       "Build the applications and agents that turn proprietary knowledge into operating leverage.",
     roleFocus:

@@ -1,52 +1,74 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
-import { BookingBand } from "@/components/site/booking-band";
-import { LightField } from "@/components/site/light-field";
+import { INK_BG, NAV_H } from "@/components/site/site-constants";
+import { HeroParticles } from "@/components/site/hero-particles";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
+import { DISPLAY_TYPE } from "@/components/site/site-styles";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, Text } from "@chakra-ui/react";
+import { SecuritySection } from "./security-section";
 
 export const PlatformPage = () => (
   <Box bg="site.bg.page">
-    <SiteNav />
+    <SiteNav overlay darkHero />
     <Box as="main" id="main">
-      <Section
+      <Box
+        as="section"
         position="relative"
         overflow="hidden"
-        rhythm="none"
-        pt={{ base: "80px", lg: "144px" }}
-        pb={{ base: "120px", md: "144px", lg: "416px" }}
+        bg={INK_BG}
+        data-nav-dark=""
+        minH="100svh"
+        display="flex"
+        flexDirection={{ base: "column", lg: "row" }}
+        justifyContent={{ base: "flex-end", lg: "flex-start" }}
+        alignItems={{ lg: "center" }}
+        isolation="isolate"
+        pt={{
+          base: `${NAV_H + 200}px`,
+          lg: `calc(${NAV_H}px + clamp(32px, 8svh, 96px))`,
+        }}
+        pb="clamp(68px, 10svh, 96px)"
       >
-        <LightField variant="washScreen" position="absolute" inset={0} />
-        <Box position="relative" color="site.fg" w="fit-content" maxW="full">
+        <HeroParticles variant="platform" />
+        <Section
+          as="div"
+          rhythm="none"
+          position="relative"
+          color="white"
+          w="fit-content"
+          maxW="full"
+          pt={{ base: "24px", lg: 0 }}
+        >
           <Text
             as="h1"
-            fontFamily="display"
-            fontWeight="400"
-            fontSize={{ base: "36px", md: "44px" }}
-            lineHeight={{ base: "40px", md: "48px" }}
-            letterSpacing="-0.36px"
+            {...DISPLAY_TYPE}
+            fontSize={{
+              base: "36px",
+              md: "44px",
+              lg: "clamp(44px, 4vw, 56px)",
+            }}
           >
             Data Intelligence Platform
           </Text>
           <Text
             fontFamily="body"
-            fontSize="16px"
-            fontWeight="300"
-            lineHeight="24px"
+            fontSize={{ base: "16px", lg: "18px" }}
+            fontWeight="400"
+            lineHeight={{ base: "25px", lg: "28px" }}
             mt="16px"
             // Let the heading determine the width of the whole block.
             css={{ contain: "inline-size" }}
           >
             {PLATFORM_DESCRIPTION}
           </Text>
-        </Box>
-      </Section>
+        </Section>
+      </Box>
       <FoundationSection />
       <ApproachSection />
-      <BookingBand />
+      <SecuritySection />
     </Box>
     <SiteFooter />
   </Box>

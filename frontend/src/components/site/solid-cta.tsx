@@ -1,81 +1,76 @@
-import { ArrowLink, type ArrowLinkProps } from "@/components/site/arrow-link";
+import { INK_BG } from "@/components/site/site-constants";
 import { Box, type BoxProps } from "@chakra-ui/react";
-import React from "react";
+import { ArrowRight } from "lucide-react";
 
-/** The hover's colour change: a gentle ease in and out, fill and label
- * together. */
-const HOVER_EASE = "300ms ease-in-out";
-
-/*
- * The tones are the Business Overview's ink: navy for the primary, its
- * tints for the secondary, white on dark bands. Each hover steps within its
- * own family (navy to slate, silver 200 to 300, white to tint), and the
- * label
- * keeps its colour, so nothing flips. Accents (the highlight blue, the
- * crimson) stay off buttons.
- */
-const TONE_BG = {
-  dark: "overview.navy",
-  light: "site.bg.raised",
-  // Blue-grey, a step deeper than the tints; the Overview's haze leans teal.
-  secondary: "silver.200",
+const tones = {
+  dark: { bg: INK_BG, color: "white" },
+  light: { bg: "white", color: INK_BG },
+  secondary: { bg: "silver.200", color: INK_BG },
 } as const;
 
-const TONE_HOVER = {
-  dark: { bg: "overview.slate" },
-  light: { bg: "overview.tint" },
-  secondary: { bg: "silver.300" },
-} as const;
+type CtaProps = BoxProps & {
+  tone?: keyof typeof tones;
+  size?: "nav" | "compact" | "standard";
+  arrow?: boolean;
+} & ({ embedded: true; href?: never } | { embedded?: false; href?: string });
 
-/** The label: white on navy, navy on the light tones. */
-const TONE_INK = {
-  dark: "site.fg.onDark",
-  light: "overview.navy",
-  secondary: "overview.navy",
-} as const;
+// The extra padding makes room for the arrow without moving the text vertically.
+const reveal = {
+  paddingRight: "36px",
+  "& svg": { opacity: 1 },
+};
 
-/**
- * Filled CTA in the v3 shape, in a dark (primary), a light or a secondary
- * tone, in the Business Overview's colours (above).
- *
- * With `href` it renders as a link, since it navigates; without, a button.
- * `labelProps` restyles the label, e.g. for the outro's larger CTA.
- */
-export const SolidCta: React.FC<
-  {
-    tone?: "dark" | "light" | "secondary";
-    href?: string;
-    labelProps?: ArrowLinkProps;
-  } & BoxProps
-> = ({
+/** An embedded CTA is a label inside a card link, with no second tab stop. */
+export const SolidCta = ({
   tone = "dark",
-  children = "Get started",
+  size = "standard",
+  arrow = true,
+  embedded = false,
+  children,
   href,
-  labelProps,
   ...rest
-}) => (
+}: CtaProps) => (
   <Box
-    {...(href ? { as: "a", href } : { as: "button", type: "button" })}
-    h="40px"
-    px="14px"
-    borderRadius="4px"
-    className="group"
-    bg={TONE_BG[tone]}
+    {...(embedded
+      ? { as: "span" }
+      : href
+        ? { as: "a", href }
+        : { as: "button", type: "button" })}
+    {...tones[tone]}
+    position="relative"
+    h={{ nav: "28px", compact: "32px", standard: "40px" }[size]}
+    px={size === "nav" ? "14px" : "18px"}
+    borderRadius="full"
     display="inline-flex"
+    justifyContent="center"
     alignItems="center"
+    fontFamily="body"
+    fontSize={size === "nav" ? "13px" : "14px"}
+    fontWeight={400}
+    lineHeight="20px"
+    whiteSpace="nowrap"
     cursor="pointer"
-    transition={`background-color ${HOVER_EASE}`}
-    _hover={TONE_HOVER[tone]}
+    transition="padding 180ms ease"
+    _motionReduce={{ transition: "none" }}
+    css={{
+      "& svg": {
+        position: "absolute",
+        right: "14px",
+        top: "calc(50% - 8px)",
+        opacity: 0,
+        transition: "opacity 180ms ease",
+        _motionReduce: { transition: "none" },
+      },
+      "@media (hover: hover)": {
+        [embedded ? "a:hover &" : "&:hover"]: arrow
+          ? reveal
+          : { opacity: 0.85 },
+      },
+      [embedded ? "a:focus-visible &" : "&:focus-visible"]: arrow ? reveal : {},
+    }}
     {...rest}
   >
-    <ArrowLink
-      color={TONE_INK[tone]}
-      fontWeight={300}
-      gap="20px"
-      _hover={{}}
-      {...labelProps}
-    >
-      {children}
-    </ArrowLink>
+    {children}
+    {arrow && <ArrowRight aria-hidden size={16} strokeWidth={1.5} />}
   </Box>
 );

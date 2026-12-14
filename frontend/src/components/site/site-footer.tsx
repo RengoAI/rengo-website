@@ -1,87 +1,131 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
-import { GRAIN_TILE, hoverFade } from "@/components/site/site-styles";
+import { BookingBand } from "@/components/site/booking-band";
+import { INK_BG } from "@/components/site/site-constants";
+import { hoverFade } from "@/components/site/site-styles";
 import { Box, chakra, Text } from "@chakra-ui/react";
-import React from "react";
 import { Link } from "react-router";
 
 const RouterLink = chakra(Link);
+const platform = rootRoute({}).platform({}).$;
 
-const LINKS = [
-  { label: "Blog", to: rootRoute({}).blog({}).$ },
-  { label: "Careers", to: rootRoute({}).careers({}).$ },
-  { label: "Privacy", to: rootRoute({}).legal({}).privacyPolicy({}).$ },
-  { label: "Terms", to: rootRoute({}).legal({}).termsOfService({}).$ },
+const GROUPS = [
+  {
+    title: "Platform",
+    links: [
+      { label: "Data Intelligence Platform", to: platform },
+      { label: "Applied AI", to: platform + "#how-we-work" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Careers", to: rootRoute({}).careers({}).$ },
+      { label: "Blog", to: rootRoute({}).blog({}).$ },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      {
+        label: "Privacy Policy",
+        to: rootRoute({}).legal({}).privacyPolicy({}).$,
+      },
+      {
+        label: "Terms of Service",
+        to: rootRoute({}).legal({}).termsOfService({}).$,
+      },
+    ],
+  },
 ];
 
-/**
- * Closing band: the wordmark, the links and the copyright. On phones they
- * stack in a left-aligned column; from tablets up they sit in one row,
- * spread across the band and centred on each other.
- */
-export const SiteFooter: React.FC = () => (
+const FooterLinks = () => (
   <Section
-    as="footer"
+    as="div"
+    data-nav-dark=""
     rhythm="none"
-    // One slim row, like ode.com's 86px band: 20px above and below the
-    // links' 44px tap height.
-    py={{ base: "32px", md: "20px" }}
-    bg="site.bg.footer"
-    // The hero's grain.
-    bgImage={GRAIN_TILE}
-    bgSize="200px 200px"
-    borderTop="1px solid"
-    // The nav's hairline.
-    borderTopColor="site.border"
+    py={{ base: "40px", md: "64px" }}
+    bg={INK_BG}
+    color="white"
   >
     <Box
-      display="flex"
-      flexDirection={{ base: "column", md: "row" }}
-      alignItems={{ base: "flex-start", md: "center" }}
-      justifyContent={{ md: "space-between" }}
-      gap={{ base: "16px", md: "gridGutter" }}
+      display="grid"
+      gridTemplateColumns={{ md: "1fr 2fr" }}
+      gridTemplateRows={{ md: "1fr 36px" }}
+      columnGap={{ base: "32px", lg: "64px" }}
+      rowGap={{ base: "32px", md: 0 }}
     >
-      <Link
+      <RouterLink
         to={rootRoute({}).$}
         aria-label="Rengo AI home"
-        style={{ display: "flex", textDecoration: "none" }}
+        justifySelf="start"
+        alignSelf="start"
       >
-        <Logo color="indigo.900" />
-      </Link>
-      <chakra.nav aria-label="Footer">
-        <chakra.ul
-          display="flex"
-          flexDirection={{ base: "column", md: "row" }}
-          alignItems={{ base: "flex-start", md: "center" }}
-          // The links' 44px tap height spaces them on phones.
-          gap={{ base: 0, md: "20px" }}
-        >
-          {LINKS.map((link) => (
-            <chakra.li key={link.label}>
-              <RouterLink
-                to={link.to}
-                // 44px tall, a comfortable tap target, whatever the text.
-                display="inline-flex"
-                alignItems="center"
-                minH="44px"
-                textStyle="body.sm"
-                letterSpacing="0"
-                lineHeight="1.5"
-                color="site.fg"
-                whiteSpace="nowrap"
-                cursor="pointer"
-                {...hoverFade}
-              >
-                {link.label}
-              </RouterLink>
-            </chakra.li>
-          ))}
-        </chakra.ul>
+        <Logo color="white" />
+      </RouterLink>
+      <chakra.nav
+        gridColumn={{ md: 2 }}
+        gridRow={{ md: "1 / 3" }}
+        aria-label="Footer"
+        display="grid"
+        gridTemplateColumns={{ base: "repeat(2, 1fr)", md: "1.45fr 1fr 1fr" }}
+        gap={{ base: "24px", lg: "40px" }}
+      >
+        {GROUPS.map(({ title, links }) => (
+          <Box
+            key={title}
+            gridColumn={
+              title === "Platform" ? { base: "1 / -1", md: "auto" } : undefined
+            }
+          >
+            <Text
+              as="h2"
+              fontFamily="body"
+              fontWeight={400}
+              fontSize="14px"
+              color="whiteAlpha.700"
+              mb="8px"
+            >
+              {title}
+            </Text>
+            <chakra.ul listStyleType="none">
+              {links.map(({ label, to }) => (
+                <chakra.li key={label}>
+                  <RouterLink
+                    to={to}
+                    display="inline-flex"
+                    alignItems="center"
+                    minH={{ base: "44px", md: "36px" }}
+                    fontSize="14px"
+                    lineHeight="1.4"
+                    color="white"
+                    {...hoverFade}
+                  >
+                    {label}
+                  </RouterLink>
+                </chakra.li>
+              ))}
+            </chakra.ul>
+          </Box>
+        ))}
       </chakra.nav>
-      <Text textStyle="label" color="site.fg" whiteSpace="nowrap">
+      <Text
+        gridColumn={{ md: 1 }}
+        gridRow={{ md: 2 }}
+        alignSelf="center"
+        fontSize="12px"
+        color="whiteAlpha.700"
+      >
         © 2026 Rengo AI, Inc.
       </Text>
     </Box>
   </Section>
+);
+
+export const SiteFooter = () => (
+  <footer>
+    <BookingBand />
+    <FooterLinks />
+  </footer>
 );

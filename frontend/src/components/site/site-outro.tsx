@@ -135,13 +135,10 @@ export const SiteOutro: React.FC<{
             >
               {heading}
             </Text>
-            {/* The hero's button, exactly: the site has one button, flat and
-              compact like the app's. */}
+
             <SolidCta
               href={ctaHref}
               onClick={ctaHref.startsWith("#") ? scrollToTarget : undefined}
-              h="27px"
-              labelProps={{ gap: "8px" }}
             >
               {cta}
             </SolidCta>

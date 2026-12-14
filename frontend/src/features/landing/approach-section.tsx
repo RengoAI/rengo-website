@@ -1,230 +1,163 @@
-import { GridCol } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
-import { FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
-import {
-  isDarkLight,
-  LightField,
-  type LightFieldVariant,
-} from "@/components/site/light-field";
+import { PhotoFinish } from "@/components/site/photo-finish";
+import { INK_BG } from "@/components/site/site-constants";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
-import { SECTION_TITLE } from "@/components/site/site-styles";
-import React from "react";
+import { useEffect, useState } from "react";
 
 const HOW_WE_WORK = [
   {
-    title: "Understand your business",
-    body: "We work with your team to understand how decisions are made, where work slows down, and what’s missing from the data.",
+    title: "Define the strategy",
+    background:
+      "linear-gradient(169deg, #25272c 5%, #746e65 19%, #c6bbaa 25%, #5f5c59 30%, #222328 35%, #777675 41%, #202126 54%)",
+    body: "We work with your team to understand your business, identify opportunities, and prioritize where AI can have the greatest impact.",
   },
   {
-    title: "Set priorities",
-    body: "We identify where better data and tools can make the biggest difference, then build a roadmap around your business priorities and existing systems.",
-  },
-  {
-    title: "Build and implement",
+    title: "Build and deploy",
+    background:
+      "radial-gradient(ellipse 34% 85% at 69% 0%, #e2cfac, transparent 65%), linear-gradient(115deg, #172621 12%, #627f73 31%, #263935 41%, #869483 53%, #24332c 65%)",
     body: "We connect your systems, organize your data, and build the tools your team needs to put it to work.",
   },
   {
-    title: "Support and grow",
-    body: "We maintain the systems we build and work with your team to bring new departments, data sources, and workflows onto the platform.",
+    title: "Support and scale",
+    background:
+      "linear-gradient(186deg, #a8b4bf 4%, #607789 19%, #314150 25%, #94a5ae 31%, #566c80 40%, #1e2831 52%)",
+    body: "We maintain what we build and expand into new departments, data sources, and workflows.",
   },
-];
+] as const;
 
-/**
- * Light panels separate the steps from the section's wash. Narrow beams
- * leave most of each panel clear, including the copy at its foot.
- */
-const STRIP_BG = "#F7F8FA";
-
-/**
- * Each step's light, in the Business Overview's mid-ramp and deepening a
- * little from first to last: haze with steel, steel, its bluer
- * slate-light, then steel over a slate core.
- */
-const STEP_LIGHT: LightFieldVariant[] = [
-  "ovHazeDeep",
-  "ovSteel",
-  "ovSteelBlue",
-  "ovSteelDeep",
-];
-
-/** The section's head: the partnership line. */
-const ApproachHead: React.FC = () => (
-  <Box display="flex" flexDirection="column" alignItems="flex-start" gap="14px">
-    <Text as="h2" {...SECTION_TITLE} color="site.fg.heading">
-      A partner from{" "}
-      <Box as="span" color="site.highlight">
-        strategy to deployment
-      </Box>
-    </Text>
-  </Box>
-);
-
-/** ms each step stays open before the next opens, until someone picks one. */
-const ACCORDION_ADVANCE = 5000;
-
-/**
- * How we work, as an accordion (after metic.'s services row): the head on top,
- * then the four steps as tall strips side by side. One is open, wide, with
- * its number, title in the serif and description; the others are narrow,
- * their titles turned on end. Hovering, focusing or clicking a strip opens
- * it; until then they open in turn. Phones list the steps open, stacked.
- */
-const ApproachAccordion: React.FC = () => {
-  const [open, setOpen] = React.useState(0);
-  const [picked, setPicked] = React.useState(false);
+export const ApproachSection = () => {
+  const [active, setActive] = useState(0);
+  const [picked, setPicked] = useState(false);
   const reduced = usePrefersReducedMotion();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (picked || reduced) return;
-    const id = window.setInterval(
-      () => setOpen((i) => (i + 1) % HOW_WE_WORK.length),
-      ACCORDION_ADVANCE,
+    const timer = window.setInterval(
+      () => setActive((i) => (i + 1) % HOW_WE_WORK.length),
+      5000,
     );
-    return () => window.clearInterval(id);
+    return () => window.clearInterval(timer);
   }, [picked, reduced]);
 
-  const pick = (i: number) => {
+  const pick = (index: number) => {
     setPicked(true);
-    setOpen(i);
+    setActive(index);
   };
 
   return (
-    // Plain, so the strips carry the light: one gradient at a time. The
-    // big moments' height, the strips growing to fill it under the heading.
-    <Section
-      grid
-      bg="site.bg.surface"
-      minH={FEATURE_BAND_MIN_H}
-      display="flex"
-      gridProps={{ w: "full", gridTemplateRows: { md: "auto 1fr" } }}
-    >
-      <GridCol span={{ base: 16, lg: 9 }} pb={{ base: "40px", lg: "56px" }}>
-        <ApproachHead />
-      </GridCol>
-      <GridCol
+    <Section id="how-we-work" bg={INK_BG} data-nav-dark="" rhythm="tight">
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+        A partner from strategy to deployment
+      </Text>
+      <Box
         as="ol"
-        span={16}
+        containerType="inline-size"
         display="flex"
         flexDirection={{ base: "column", md: "row" }}
-        gap="8px"
-        // Short enough that the section fits one laptop screen.
-        minH={{ md: "300px" }}
+        gap="gridGutter"
+        mt={{ base: "16px", md: "40px" }}
+        listStyleType="none"
       >
-        {HOW_WE_WORK.map((step, i) => {
-          const isOpen = open === i;
-          // Light type on a dark strip (the Overview's slate and navy).
-          const dark = isDarkLight(STEP_LIGHT[i]);
-          const ink = dark ? "site.fg.onDark" : "site.fg.strong";
-          const inkSoft = dark ? "overview.onDark2" : "soot.600";
+        {HOW_WE_WORK.map(({ title, body, background }, index) => {
+          const open = index === active;
           return (
             <Box
               as="li"
-              key={step.title}
+              key={title}
               position="relative"
-              flexGrow={{ md: isOpen ? 5 : 1 }}
-              flexBasis={{ md: 0 }}
-              minW={{ md: "72px" }}
-              bg={STRIP_BG}
-              // On the plain page, border.subtle reads as a soft grey edge.
-              border="1px solid"
-              borderColor="border.subtle"
-              borderRadius="4px"
               overflow="hidden"
-              cursor={{ md: "pointer" }}
-              transition="flex-grow 500ms ease, background-color 300ms ease"
+              borderRadius="12px"
+              flexBasis={{ md: 0 }}
+              flexGrow={{ md: open ? 2 : 1 }}
+              minW="0"
+              minH={{ base: "280px", md: "clamp(360px, 31vw, 480px)" }}
+              display="flex"
+              alignItems="flex-end"
+              isolation="isolate"
+              bg={INK_BG}
+              color="site.fg.onDark"
+              transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1)"
               _motionReduce={{ transition: "none" }}
-              onMouseEnter={() => pick(i)}
-              onClick={() => pick(i)}
             >
-              {/* The whole strip is the control, for keyboards too. */}
               <Box
-                as="button"
-                aria-expanded={isOpen}
-                onFocus={() => pick(i)}
                 position="absolute"
-                inset={0}
-                display={{ base: "none", md: "block" }}
-                aria-label={step.title}
-                _focusVisible={{
-                  outline: "2px solid",
-                  outlineColor: "site.highlight",
-                  outlineOffset: "-2px",
-                  borderRadius: "4px",
-                }}
+                inset="-24px"
+                bgImage={background}
+                filter="blur(15px) saturate(0.62)"
               />
-              {/* The step's light, stronger when open. */}
-              <LightField
-                variant={STEP_LIGHT[i]}
-                position="absolute"
-                inset={0}
-                // Dark strips stay near full when closed, or they turn muddy.
-                // Phones show every strip open, so every light at full.
-                opacity={{ base: 1, md: isOpen ? 1 : dark ? 0.9 : 0.55 }}
-                transition="opacity 500ms ease"
-                _motionReduce={{ transition: "none" }}
-              />
-              {/* Closed: the title on end, reading up from the bottom. */}
-              <Text
-                display={{ base: "none", md: "block" }}
-                position="absolute"
-                left="16px"
-                bottom="16px"
-                textStyle="h6"
-                fontSize="1.125rem"
-                fontWeight={400}
-                color={ink}
-                whiteSpace="nowrap"
-                css={{
-                  writingMode: "vertical-rl",
-                  transform: "rotate(180deg)",
-                }}
-                opacity={isOpen ? 0 : 1}
-                transition="opacity 200ms ease"
-                aria-hidden
-              >
-                {step.title}
-              </Text>
-              {/* Open: the title in the serif and the description, at the
-                strip's foot. Always shown on phones, where it sits in the
-                flow: positioned (relative) so it paints above the light. */}
               <Box
-                position={{ base: "relative", md: "absolute" }}
-                left={{ md: "24px" }}
-                right={{ md: "24px" }}
-                bottom={{ md: "24px" }}
-                p={{ base: "18px 16px", md: 0 }}
-                maxW={{ md: "420px" }}
-                display="flex"
-                flexDirection="column"
-                gap="8px"
-                opacity={{ base: 1, md: isOpen ? 1 : 0 }}
-                transition={
-                  isOpen ? "opacity 300ms ease 250ms" : "opacity 150ms ease"
-                }
-                _motionReduce={{ transition: "none" }}
-                pointerEvents="none"
+                position="absolute"
+                inset="0"
+                bgImage={`linear-gradient(transparent 15%, ${INK_BG}99 65%, ${INK_BG})`}
+              />
+              <PhotoFinish />
+              <Box
+                position="relative"
+                w="full"
+                p={{ base: "20px", md: "14px", lg: "20px", xl: "26px" }}
               >
                 <Text
                   as="h3"
-                  textStyle="d4"
-                  fontSize={{ base: "1.375rem", md: "1.75rem" }}
-                  lineHeight="1.1"
-                  color={ink}
-                  whiteSpace={{ md: "nowrap" }}
+                  {...CARD_TITLE}
+                  fontSize={{
+                    base: "24px",
+                    md: "17px",
+                    lg: "clamp(21px, 2vw, 28px)",
+                  }}
+                  textWrap="balance"
                 >
-                  {step.title}
+                  {title}
                 </Text>
-                <Text textStyle="body.sm" color={inkSoft}>
-                  {step.body}
-                </Text>
+                <Box
+                  display="grid"
+                  gridTemplateRows={{ md: open ? "1fr" : "0fr" }}
+                  opacity={{ md: open ? 1 : 0 }}
+                  transition={
+                    open
+                      ? "grid-template-rows 400ms ease, opacity 250ms ease 150ms"
+                      : "grid-template-rows 400ms ease, opacity 120ms ease"
+                  }
+                  _motionReduce={{ transition: "none" }}
+                >
+                  <Box overflow="hidden">
+                    <Text
+                      id={`deployment-step-${index}`}
+                      pt="12px"
+                      fontSize={{ base: "16px", md: "14px", lg: "16px" }}
+                      lineHeight="1.5625"
+                      // Keep line breaks stable while the panel expands.
+                      w={{ md: "min(42cqw, 44ch)" }}
+                      textWrap="pretty"
+                    >
+                      {body}
+                    </Text>
+                  </Box>
+                </Box>
               </Box>
+              <Box
+                as="button"
+                display={{ base: "none", md: "block" }}
+                position="absolute"
+                inset={0}
+                aria-label={title}
+                aria-expanded={open}
+                aria-describedby={`deployment-step-${index}`}
+                cursor="pointer"
+                onMouseEnter={() => pick(index)}
+                onFocus={() => pick(index)}
+                onClick={() => pick(index)}
+                _focusVisible={{
+                  outline: "2px solid white",
+                  outlineOffset: "-5px",
+                  borderRadius: "12px",
+                }}
+              />
             </Box>
           );
         })}
-      </GridCol>
+      </Box>
     </Section>
   );
 };
-
-export const ApproachSection = ApproachAccordion;

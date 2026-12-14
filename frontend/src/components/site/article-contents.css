@@ -1,0 +1,103 @@
+.article-rail {
+  display: none;
+}
+.article-contents {
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--rengo-colors-border-subtle);
+  font-size: 14px;
+}
+.article-contents summary,
+.article-contents a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.article-contents summary {
+  cursor: pointer;
+  list-style: none;
+  justify-content: space-between;
+}
+.article-contents summary::-webkit-details-marker {
+  display: none;
+}
+.article-contents[open] summary svg {
+  transform: rotate(180deg);
+}
+:is(.article-contents, .article-rail) ol {
+  list-style: none;
+}
+:is(.article-contents, .article-rail) a {
+  color: var(--rengo-colors-site-fg-muted);
+  text-decoration: none;
+}
+:is(.article-contents, .article-rail)
+  a:is([aria-current], :hover, :focus-visible) {
+  color: var(--rengo-colors-site-fg-strong);
+}
+
+/* Leave the full reading column clear, including when labels are visible. */
+@media (min-width: 80rem) and (min-height: 38rem) and (hover: hover) and (pointer: fine) {
+  .article-contents {
+    display: none;
+  }
+  .article-rail {
+    display: block;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(310px, calc(50% - 352px));
+    pointer-events: none;
+  }
+  .article-rail nav {
+    position: sticky;
+    top: max(80px, 50vh - 76px);
+    pointer-events: auto;
+    width: 44px;
+  }
+  .article-rail nav:is(:hover, :has(:focus-visible)) {
+    width: 100%;
+  }
+  .article-rail a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 16px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .article-rail a::before {
+    content: "";
+    flex: 0 0 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: #bec3ca;
+    transform: scaleX(0.5);
+    transform-origin: left;
+  }
+  .article-rail a:is(:hover, :focus-visible, [aria-current])::before {
+    background: currentColor;
+    transform: none;
+  }
+  .article-rail span {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-6px);
+    min-width: 0;
+    max-height: 16px;
+    overflow: hidden;
+  }
+  .article-rail nav:is(:hover, :has(:focus-visible)) span {
+    max-height: none;
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .article-rail span,
+    .article-rail a::before {
+      transition:
+        transform 180ms ease,
+        opacity 150ms ease,
+        background-color 150ms ease;
+    }
+  }
+}

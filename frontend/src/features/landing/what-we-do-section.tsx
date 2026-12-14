@@ -1,0 +1,159 @@
+import { rootRoute } from "@/app/app-routes";
+import { Section } from "@/components/layout/section";
+import { PhotoFinish } from "@/components/site/photo-finish";
+import { INK_BG } from "@/components/site/site-constants";
+import { CanvasFill } from "@/components/site/canvas/canvas-fill";
+import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
+import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
+import { SolidCta } from "@/components/site/solid-cta";
+import { useRef } from "react";
+import { Link } from "react-router";
+
+import { drawSharedFold } from "./shared-fold";
+
+const Card = chakra(Link);
+
+const offerings = [
+  {
+    title: "Data Intelligence Platform",
+    description: "A secure foundation for your data",
+    action: "Explore the platform",
+    hash: "",
+    photo: "investor-relations",
+    background: "#131e31",
+    scale: "scale(3, 1.12)",
+  },
+  {
+    title: "Applied AI",
+    description: "Hands-on expertise from strategy through deployment",
+    action: "How we work",
+    hash: "#how-we-work",
+    photo: "legal-compliance",
+    background: "#1c232b",
+    scale: "scale(1.08)",
+  },
+];
+
+const OfferingCard = ({
+  offering,
+  index,
+}: {
+  offering: (typeof offerings)[number];
+  index: number;
+}) => {
+  const { title, description, action, hash, photo, background, scale } =
+    offering;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const fold = useStaticCanvas((ctx, width, height) => {
+    if (!heading.current) return;
+    // The heading can move up when the description wraps on narrower cards.
+    const available = heading.current.offsetTop - 10;
+    drawSharedFold(ctx, width, Math.min(available, height * 0.63), index);
+  });
+
+  return (
+    <Card
+      to={{ pathname: rootRoute({}).platform({}).$, hash }}
+      position="relative"
+      isolation="isolate"
+      overflow="hidden"
+      borderRadius="12px"
+      bg={background}
+      color="site.fg.onDark"
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      justifyContent="flex-end"
+      textAlign="center"
+      containerType="inline-size"
+      px={{ base: "16px", lg: "24px" }}
+      pb={{ base: "32px", lg: "clamp(44px, 4vw, 64px)" }}
+      minH={{ base: "380px", lg: "clamp(440px, 42vw, 600px)" }}
+      css={{
+        "&:is(:hover, :focus-visible) canvas": {
+          opacity: 1,
+          filter: "brightness(1.24)",
+        },
+      }}
+      _focusVisible={{
+        outline: "2px solid",
+        outlineOffset: "4px",
+        outlineColor: "site.fg.strong",
+      }}
+    >
+      <Box
+        position="absolute"
+        inset="0"
+        zIndex="-1"
+        backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
+        backgroundSize="cover"
+        backgroundPosition="center top"
+        filter="blur(20px) saturate(0.59)"
+        opacity={0.36}
+        transform={scale}
+        css={{
+          maskImage:
+            "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
+        }}
+      />
+      <PhotoFinish />
+      <CanvasFill
+        ref={fold}
+        pointerEvents="none"
+        opacity={0.87}
+        transition="opacity 350ms, filter 350ms"
+        _motionReduce={{ transition: "none" }}
+      />
+      <Text
+        ref={heading}
+        position="relative"
+        as="h3"
+        {...CARD_TITLE}
+        fontSize={{
+          base: "min(8.5cqw, 26px)",
+          lg: "min(8.5cqw, 28px)",
+        }}
+        whiteSpace="nowrap"
+      >
+        {title}
+      </Text>
+      <Text
+        position="relative"
+        mt="12px"
+        minH={{ md: "2lh", lg: "auto" }}
+        fontSize="16px"
+        lineHeight="25px"
+        textWrap="balance"
+      >
+        {description}
+      </Text>
+      <SolidCta embedded tone="light" mt={{ base: "20px", lg: "28px" }}>
+        {action}
+      </SolidCta>
+    </Card>
+  );
+};
+
+export const WhatWeDoSection = () => (
+  <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
+    <Text
+      as="h2"
+      {...SECTION_TITLE}
+      maxW="full"
+      fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
+      color="site.fg.onDark"
+    >
+      Our technology and expertise
+    </Text>
+    <SimpleGrid
+      columns={{ base: 1, md: 2 }}
+      gap="gridGutter"
+      mt={{ base: "16px", md: "40px" }}
+    >
+      {offerings.map((offering, index) => (
+        <OfferingCard key={offering.title} offering={offering} index={index} />
+      ))}
+    </SimpleGrid>
+  </Section>
+);

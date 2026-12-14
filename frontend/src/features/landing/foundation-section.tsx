@@ -1,17 +1,17 @@
 import { colSpanWidth, Grid, GridCol } from "@/components/layout/grid";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Section } from "@/components/layout/section";
 import { NAV_H } from "@/components/site/site-constants";
-import { colorVar, SECTION_TITLE } from "@/components/site/site-styles";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
-import { prefersReducedMotion } from "@/shared/utils/motion";
+import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { GRID_COLUMNS } from "@/theme/tokens/layout";
-import { Box, Image, Text } from "@chakra-ui/react";
+import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import React from "react";
 
 const ART = "/img/rebrand/";
 
 /** The four layers of the foundation, top to bottom. */
-const FOUNDATION_LAYERS: { title: string; description: string }[] = [
+const FOUNDATION_LAYERS = [
   {
     title: "Applications",
     description: "Software built around how your business works",
@@ -28,35 +28,29 @@ const FOUNDATION_LAYERS: { title: string; description: string }[] = [
     title: "Infrastructure",
     description: "A secure foundation that connects data and powers AI",
   },
-];
+] as const;
 
 /** Columns reserved for each layer's label and description. */
-const FOUNDATION_COPY_SPAN = 5;
+const FOUNDATION_COPY_SPAN = 7;
 
 /** Consistent text blocks align with the graphics without connector lines. */
 const FoundationLayer: React.FC<{ title: string; description: string }> = ({
   title,
   description,
 }) => (
-  <Box
-    display="flex"
-    flexDirection="column"
-    gap="10px"
-    alignItems="flex-start"
-    maxW="280px"
-  >
+  <Box display="flex" flexDirection="column" gap="10px" alignItems="flex-start">
     <Text
       as="h3"
-      textStyle="h6"
-      fontSize="1.25rem"
+      fontFamily="body"
+      fontSize={{ base: "1.375rem", lg: "1.625rem" }}
       fontWeight={400}
       lineHeight="1.2"
-      letterSpacing="-0.5px"
+      letterSpacing="-0.035em"
       color="site.fg"
     >
       {title}
     </Text>
-    <Text textStyle="body.sm" color="site.fg">
+    <Text fontSize="16px" lineHeight="25px" color="site.fg">
       {description}
     </Text>
   </Box>
@@ -73,9 +67,9 @@ const FOUNDATION_LAYER_SIZES: [number, number][] = [
 /** Each render tucks this share of its height under the one above. */
 const FOUNDATION_LAYER_OVERLAP = 0.3;
 /** Widest a render gets; narrower when its column is. */
-const FOUNDATION_LAYER_MAX_W = { base: "642px", lg: "826px" };
+const FOUNDATION_LAYER_MAX_W = { base: "570px", lg: "610px" };
 /** Columns the renders take from lg, out of GRID_COLUMNS. */
-const FOUNDATION_RENDER_SPAN = 11;
+const FOUNDATION_RENDER_SPAN = GRID_COLUMNS - FOUNDATION_COPY_SPAN;
 
 /**
  * A render's width from lg, in terms of its row's width (a row's `100%`):
@@ -89,50 +83,15 @@ const FOUNDATION_RENDER_W = `min(${FOUNDATION_LAYER_MAX_W.lg}, ${colSpanWidth(
 /** A render's width on phones, where it fills its row up to the max. */
 const FOUNDATION_RENDER_W_PHONE = `min(${FOUNDATION_LAYER_MAX_W.base}, 100%)`;
 
-/** px between the nav and the foundation heading while it's pinned. */
-const FOUNDATION_HEADING_TOP = 44; // 60px less 1rem
-
-/** Share of the section the pinned heading has passed when it fades out. */
-const FOUNDATION_HEADING_FADE_AT = 0.8;
-
 /**
- * True once a point `pinTop` px down the viewport (where a heading pins) has
- * passed `at` of the way down the section enclosing `ref`, and false again
- * above it. For fading a pinned heading out as its section ends.
- */
-const useFadeOutPast = (
-  ref: React.RefObject<HTMLElement>,
-  pinTop: number,
-  at: number,
-): boolean => {
-  const [past, setPast] = React.useState(false);
-  useScrollFrame(
-    React.useCallback(() => {
-      const section = ref.current?.closest("section");
-      if (!section) return;
-      const box = section.getBoundingClientRect();
-      setPast((pinTop - box.top) / box.height > at);
-    }, [ref, pinTop, at]),
-  );
-  return past;
-};
-
-/**
- * Each layer row fades out as it rises: fully shown while its centre is
- * below the middle of the viewport, gone by the time it reaches the pinned
- * heading. Driven straight from scroll, so it eases back in on the way down.
- */
-const FOUNDATION_ROW_FADE_END = NAV_H + FOUNDATION_HEADING_TOP;
-
-/**
- * Fades the `[data-row-fade]` parts of each `[data-row]` inside `ref`'s
- * section by how far the row's centre has risen past the viewport's middle,
+ * Fades the `[data-row-fade]` parts of each `[data-row]` inside the list
+ * by how far the row's centre has risen past the viewport's middle,
  * reaching 0 at `end` px from the top. Reduced motion leaves them shown.
  */
 const useRowFade = (ref: React.RefObject<HTMLElement>, end: number) => {
-  const [reduced] = React.useState(prefersReducedMotion);
+  const reduced = usePrefersReducedMotion();
   const update = React.useCallback(() => {
-    const section = ref.current?.closest("section");
+    const section = ref.current;
     if (!section) return;
     const mid = window.innerHeight / 2;
     section.querySelectorAll<HTMLElement>("[data-row]").forEach((row) => {
@@ -140,98 +99,47 @@ const useRowFade = (ref: React.RefObject<HTMLElement>, end: number) => {
       const centre = box.top + box.height / 2;
       const t = Math.min(Math.max((mid - centre) / (mid - end), 0), 1);
       // Smoothstep, so the fade starts and finishes gently.
-      const opacity = String(1 - t * t * (3 - 2 * t));
+      const opacity = String(reduced ? 1 : 1 - t * t * (3 - 2 * t));
       row
         .querySelectorAll<HTMLElement>("[data-row-fade]")
         .forEach((part) => (part.style.opacity = opacity));
     });
-  }, [ref, end]);
+  }, [ref, end, reduced]);
+  React.useEffect(() => {
+    if (reduced) update();
+  }, [update, reduced]);
   useScrollFrame(reduced ? null : update);
 };
 
 /**
- * The unified data layer on a white band. Each layer is one row: its
- * copy on the left and its render on the right, flush to the right edge.
+ * The unified data layer. Each layer is one row: its
+ * copy on the left and its render on the right in a centered grid.
  * From lg each row pulls up by 30% of its render's height, so the planes
  * stack on one another, the top layer in front. The row is exactly as tall
  * as its render, so the copy, centred in the row, sits level with the
  * plane's centre.
  */
 export const FoundationSection: React.FC = () => {
-  const headingRef = React.useRef<HTMLHeadingElement>(null);
-  useRowFade(headingRef, FOUNDATION_ROW_FADE_END);
-  const headingGone = useFadeOutPast(
-    headingRef,
-    NAV_H + FOUNDATION_HEADING_TOP,
-    FOUNDATION_HEADING_FADE_AT,
-  );
+  const layersRef = React.useRef<HTMLUListElement>(null);
+  useRowFade(layersRef, NAV_H + 44);
   return (
     <Section
       bg="site.bg.surface"
-      // 20px less than the usual section rhythm above the heading, and 40px
-      // less below the last layer.
-      pt="calc(var(--site-gutter-y) - 20px)"
       pb="calc(var(--site-gutter-y) - 40px)"
-      borderTopRadius="4px"
       isolation="isolate"
-      // Keeps the heading's strip from showing above the section before it
-      // pins. `clip`, not `hidden`, so the heading still sticks.
-      overflow="clip"
     >
-      {/* The section's heading: top left, over both the renders and the
-        copy. From lg it pins FOUNDATION_HEADING_TOP under the nav while
-        the layers scroll up past it, and leaves with the section's bottom
-        edge. */}
-      <Grid
-        pb={{ base: "48px", lg: "40px" }}
-        position={{ lg: "sticky" }}
-        top={{ lg: `${NAV_H + FOUNDATION_HEADING_TOP}px` }}
-        zIndex={FOUNDATION_LAYERS.length + 1}
-        pointerEvents="none"
-        // Fades out, strip and all, once the section is mostly scrolled.
-        opacity={headingGone ? 0 : 1}
-        transition="opacity 300ms ease"
-        _motionReduce={{ transition: "none" }}
+      <Text
+        as="h2"
+        {...SECTION_TITLE}
+        maxW="full"
+        color="site.fg.strong"
+        textWrap="balance"
+        textAlign="center"
+        mb="gutterYCompact"
       >
-        {/* A band-coloured strip, edge to edge, from the nav's bottom to just
-          under the heading, so nothing shows behind the heading as it
-          scrolls up beneath. Only the left half (the heading's side) is
-          solid: it fades out by the middle, leaving the right half clear so
-          the renders scroll up there without a hard-edged block. Before the
-          heading pins, it sits in the section's own top padding, the same
-          colour. */}
-        <Box
-          aria-hidden
-          display={{ base: "none", lg: "block" }}
-          position="absolute"
-          top={`-${FOUNDATION_HEADING_TOP}px`}
-          bottom="32px"
-          left="calc(-1 * var(--site-gutter))"
-          right="calc(-1 * var(--site-gutter))"
-          bgImage={`linear-gradient(to right, ${colorVar("site.bg.surface")} 0%, ${colorVar("site.bg.surface")} 35%, transparent 50%)`}
-        />
-        <GridCol
-          span={{ base: 16, lg: 7 }}
-          position="relative"
-          pointerEvents={headingGone ? "none" : "auto"}
-        >
-          <Text
-            ref={headingRef}
-            as="h2"
-            {...SECTION_TITLE}
-            color="site.fg.heading"
-          >
-            {/* What we do, before the layers show it; "We partner…" below
-              is the people side. */}
-            The{" "}
-            <Box as="span" color="site.highlight">
-              operating layer
-            </Box>{" "}
-            for enterprise AI
-          </Text>
-        </GridCol>
-      </Grid>
-      <Box as="ul">
+        The operating layer for enterprise AI
+      </Text>
+      <chakra.ul ref={layersRef} maxW="1100px" mx="auto">
         {FOUNDATION_LAYERS.map((layer, i) => {
           const [w, h] = FOUNDATION_LAYER_SIZES[i];
           return (
@@ -239,7 +147,7 @@ export const FoundationSection: React.FC = () => {
               as="li"
               key={layer.title}
               data-row
-              rowGap="24px"
+              rowGap="16px"
               // Tablet stacks each layer's copy over its render; phones show
               // the renders alone, each tucked under the one above like on
               // desktop.
@@ -259,7 +167,7 @@ export const FoundationSection: React.FC = () => {
               }
             >
               {/* Text first in the source, so it reads above the render when
-              stacked; from lg it takes cols 1–5 and the render cols 6–16. */}
+              stacked; from lg it takes the first seven columns and the render the rest. */}
               <GridCol
                 // Hidden on phones.
                 display={{ base: "none", md: "block" }}
@@ -267,7 +175,6 @@ export const FoundationSection: React.FC = () => {
                 start={{ lg: 1 }}
                 gridRow={{ lg: 1 }}
                 alignSelf="center"
-                pr={{ lg: "32px" }}
                 // The row's parts fade on their own rather than the row as a
                 // whole, which would flatten the renders' stacking order.
                 data-row-fade
@@ -279,28 +186,30 @@ export const FoundationSection: React.FC = () => {
                 start={{ lg: GRID_COLUMNS - FOUNDATION_RENDER_SPAN + 1 }}
                 gridRow={{ lg: 1 }}
               >
-                <Image
+                <Box
                   data-row-fade
-                  src={`${ART}foundation-layer-${i + 1}.webp`}
-                  alt=""
                   aria-hidden
                   position="relative"
-                  // Nudged into the page's right padding, short of the
-                  // screen's edge.
-                  left={{ lg: "20px" }}
                   zIndex={FOUNDATION_LAYERS.length - i}
                   display="block"
                   w="full"
                   h="auto"
                   maxW={FOUNDATION_LAYER_MAX_W}
-                  ml="auto"
+                  mx="auto"
                   aspectRatio={w / h}
-                />
+                >
+                  <Image
+                    src={`${ART}foundation-layer-${i + 1}.webp`}
+                    alt=""
+                    w="full"
+                    h="full"
+                  />
+                </Box>
               </GridCol>
             </Grid>
           );
         })}
-      </Box>
+      </chakra.ul>
       {/* Phones show the renders alone, stacked, so the layers' names and
           descriptions follow underneath as a list, top layer first. */}
       <Box
@@ -308,7 +217,7 @@ export const FoundationSection: React.FC = () => {
         display={{ base: "flex", md: "none" }}
         flexDirection="column"
         gap="24px"
-        mt="48px"
+        mt="32px"
       >
         {FOUNDATION_LAYERS.map((layer) => (
           <Box as="li" key={layer.title}>

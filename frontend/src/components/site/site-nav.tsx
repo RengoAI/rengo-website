@@ -2,7 +2,8 @@ import { rootRoute } from "@/app/app-routes";
 import { Grid, GridCol } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
-import { CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
+import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
+import { INK_BG, CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
 import { dottedTop, hoverFade } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
 import { Box, chakra } from "@chakra-ui/react";
@@ -40,16 +41,14 @@ const DESKTOP_QUERY = "(min-width: 768px)";
  * `overlay` lays the bar over the top of the first section instead of above
  * it. The section has to extend up behind it, as the /v3 hero does.
  *
- * Once the page scrolls, a solid hairline underneath and a soft shadow lift
- * the bar off what passes beneath; at the very top it draws neither.
+ * The glass fades in on scroll and follows the section behind the links.
  */
 
 /** The bar's links, "Log in" among them, from `md` up. */
 const DESKTOP_LINK = {
   textStyle: "body.sm",
-  letterSpacing: "0",
+  letterSpacing: "-0.02em",
   pt: "2px",
-  color: "site.fg.strong",
   whiteSpace: "nowrap",
   ...hoverFade,
 } as const;
@@ -64,29 +63,38 @@ const SHEET_LINK = {
   ...hoverFade,
 } as const;
 
-/** Whether the page has scrolled at all. */
-const useScrolled = () => {
+// Switch contrast as a section boundary crosses the middle of the bar.
+const useNavSurface = (darkHero: boolean) => {
   const [scrolled, setScrolled] = React.useState(false);
-  React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+  const [overDark, setOverDark] = React.useState(darkHero);
+  const update = React.useCallback(() => {
+    setScrolled(window.scrollY > 0);
+    const middle = NAV_H / 2;
+    setOverDark(
+      Array.from(document.querySelectorAll("[data-nav-dark]")).some(
+        (section) => {
+          const { top, bottom } = section.getBoundingClientRect();
+          return top <= middle && bottom > middle;
+        },
+      ),
+    );
   }, []);
-  return scrolled;
+  useScrollFrame(update);
+  return { scrolled, overDark };
 };
 
 export const SiteNav: React.FC<{
   overlay?: boolean;
+  darkHero?: boolean;
   /**
-   * Show the hairline under the bar from the start, not only once the page
-   * scrolls: for pages whose first section is coloured (the colour wash),
-   * where the bar would otherwise sit on it without an edge.
+   * Keep a hairline under the bar on light sections.
    */
   edge?: boolean;
-}> = ({ overlay = false, edge = false }) => {
-  const scrolled = useScrolled();
+}> = ({ overlay = false, edge = false, darkHero = false }) => {
+  const { scrolled, overDark } = useNavSurface(darkHero);
   const [isOpen, setIsOpen] = React.useState(false);
+  const dark = overDark && !isOpen;
+  const ink = dark ? "white" : "site.fg.strong";
   const close = React.useCallback(() => setIsOpen(false), []);
 
   React.useEffect(() => {
@@ -117,25 +125,28 @@ export const SiteNav: React.FC<{
       position="sticky"
       top={0}
       zIndex={10}
-      // Opaque, including while content scrolls underneath.
-      bg="site.bg.surface"
+      bg={isOpen ? "site.bg.surface" : "transparent"}
+      _before={{
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        zIndex: -1,
+        pointerEvents: "none",
+        backdropFilter: "blur(10px)",
+        bg: dark ? `${INK_BG}99` : "rgba(250, 250, 250, 0.84)",
+        opacity: scrolled && !isOpen ? 1 : 0,
+        transition:
+          "opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+        _motionReduce: { transition: "none" },
+      }}
       borderBottom="1px solid"
-      // The hairline once the page scrolls, or from the start over a
-      // coloured first section; otherwise transparent, keeping the bar's
-      // height.
-      borderColor={scrolled || edge ? "site.border" : "transparent"}
+      borderColor={edge && !dark ? "site.border" : "transparent"}
       mb={overlay ? `-${NAV_H}px` : undefined}
       py="8px"
       minH={`${NAV_H}px`}
       display="flex"
       flexDirection="column"
       justifyContent="center"
-      // A soft shadow once the page scrolls, lifting the bar off what
-      // passes beneath it.
-      boxShadow={
-        scrolled ? "0 2px 12px rgba(12, 29, 52, 0.03)" : "0 0 0 transparent"
-      }
-      transition="box-shadow 200ms ease, border-color 200ms ease"
     >
       {/* Skip link: the first thing a keyboard reaches, hidden until it has
           focus. Every page's <main> carries id="main". */}
@@ -168,7 +179,7 @@ export const SiteNav: React.FC<{
             aria-label="Rengo AI home"
             style={{ display: "flex", textDecoration: "none" }}
           >
-            <Logo color="indigo.900" />
+            <Logo color={dark ? "white" : "indigo.900"} />
           </Link>
         </GridCol>
         <GridCol
@@ -181,7 +192,7 @@ export const SiteNav: React.FC<{
         >
           {LINKS.map((link) => (
             <chakra.li key={link.label}>
-              <RouterLink to={link.to} {...DESKTOP_LINK}>
+              <RouterLink to={link.to} {...DESKTOP_LINK} color={ink}>
                 {link.label}
               </RouterLink>
             </chakra.li>
@@ -200,16 +211,15 @@ export const SiteNav: React.FC<{
             rel="noopener noreferrer"
             display={{ base: "none", md: "block" }}
             {...DESKTOP_LINK}
+            color={ink}
           >
             Log in
           </chakra.a>
           <Box display={{ base: "none", md: "block" }}>
-            {/* "Book a call" at the hero button's 27px, in the secondary tone. */}
             <SolidCta
-              tone="secondary"
-              h="27px"
+              tone={dark ? "light" : "dark"}
+              size="nav"
               href={CONTACT_HREF}
-              labelProps={{ gap: "8px" }}
             >
               Book a call
             </SolidCta>
@@ -225,7 +235,7 @@ export const SiteNav: React.FC<{
             boxSize="44px"
             my="-14px"
             mr="-12px"
-            color="site.fg.strong"
+            color={ink}
             cursor="pointer"
             aria-label={isOpen ? "Close menu" : "Open menu"}
             aria-expanded={isOpen}
@@ -285,14 +295,7 @@ export const SiteNav: React.FC<{
               </chakra.a>
             </Box>
           </Box>
-          <SolidCta
-            tone="secondary"
-            href={CONTACT_HREF}
-            w="full"
-            justifyContent="center"
-            onClick={close}
-            labelProps={{ gap: "8px" }}
-          >
+          <SolidCta href={CONTACT_HREF} w="full" onClick={close}>
             Book a call
           </SolidCta>
         </Box>

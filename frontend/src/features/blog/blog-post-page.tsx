@@ -2,24 +2,19 @@ import { rootRoute } from "@/app/app-routes";
 import {
   ARTICLE_INK as INK,
   ARTICLE_MUTED as MUTED,
-  ArticleBody,
-  ArticleFlow,
-  ArticleHeader,
   ArticleHeading,
   ArticleList,
   ArticleParagraph,
-  PROSE,
   SMALL,
 } from "@/components/site/article";
-import { SiteFooter } from "@/components/site/site-footer";
+import { Editorial } from "@/components/site/editorial";
 import { colorVar } from "@/components/site/site-styles";
-import { SiteNav } from "@/components/site/site-nav";
+
 import { FIGURES } from "@/features/blog/blog-figures";
 import { FIGURE_WELL } from "@/features/blog/blog-styles";
 import {
-  formatPostDate,
+  formatPostDateShort,
   getPostBySlug,
-  readMinutes,
   type PostBlock,
 } from "@/features/blog/posts";
 import { useRequiredStringParams } from "@/shared/hooks/use-required-string-params";
@@ -245,10 +240,6 @@ const Block: React.FC<{ block: PostBlock }> = ({ block }) => {
   }
 };
 
-/**
- * One post, in the site's long-read layout (components/site/article): the
- * header on the colour wash, then the body in one reading column.
- */
 export const BlogPostPage: React.FC = () => {
   const { slug } = useRequiredStringParams();
   const post = getPostBySlug(slug);
@@ -258,65 +249,26 @@ export const BlogPostPage: React.FC = () => {
   }
 
   return (
-    <Box bg="site.bg.page">
-      <SiteNav edge />
-
-      <Box as="main" id="main">
-        <Box as="article">
-          <ArticleHeader
-            // The calmest band for reading: an even haze fading in from the left.
-            light="bandHaze"
-            back={{ to: rootRoute({}).blog({}).$, label: "Blog" }}
-            title={post.title}
-            dek={post.dek}
-            properties={[
-              `${post.author.name}, ${post.author.role}`,
-              <chakra.time key="date" dateTime={post.date}>
-                {formatPostDate(post.date)}
-              </chakra.time>,
-              `${readMinutes(post)} min read`,
-            ]}
-          />
-
-          <ArticleBody
-            contents={post.body.flatMap((block) =>
-              block.type === "heading" ? [block.text] : [],
-            )}
-          >
-            {/* The argument up front, for readers who only have a minute. */}
-            {post.shortVersion && (
-              <Box as="section" aria-label="The short version" mb="32px">
-                <Text {...PROSE} mb="6px">
-                  The short version
-                </Text>
-                <ArticleParagraph>{post.shortVersion}</ArticleParagraph>
-              </Box>
-            )}
-
-            <Box
-              mt={post.shortVersion ? { base: "36px", md: "44px" } : 0}
-              // The body's paragraphs and lists in the Business Overview's
-              // face, EB Garamond, set a size up for its smaller x-height.
-              // Figures and tables keep the site's sans.
-              css={{
-                "& > div > p, & > div > ul, & > div > ol": {
-                  fontFamily: "var(--rengo-fonts-garamond)",
-                  fontSize: "1.1875rem",
-                  lineHeight: "1.55",
-                },
-              }}
-            >
-              <ArticleFlow>
-                {post.body.map((block, i) => (
-                  <Block key={i} block={block} />
-                ))}
-              </ArticleFlow>
-            </Box>
-          </ArticleBody>
-        </Box>
-      </Box>
-
-      <SiteFooter />
-    </Box>
+    <Editorial
+      title={post.title}
+      description={post.dek}
+      image={<img src={post.cover} alt="" />}
+      meta={[
+        post.author.name,
+        <time key="date" dateTime={post.date}>
+          {formatPostDateShort(post.date)}
+        </time>,
+      ]}
+    >
+      {post.shortVersion && (
+        <>
+          <h2>The short version</h2>
+          <p>{post.shortVersion}</p>
+        </>
+      )}
+      {post.body.map((block, i) => (
+        <Block key={i} block={block} />
+      ))}
+    </Editorial>
   );
 };
