@@ -78,6 +78,8 @@ export const FoundationSection = () => {
               top={`${50 + (index - (FOUNDATION_LAYERS.length - 1) / 2) * LAYER_STEP}%`}
               transform={`translateY(-${(y / height) * 100}%)`}
               zIndex={FOUNDATION_LAYERS.length - index}
+              // Transparent corners overlap the controls of the layer below.
+              pointerEvents="none"
               w="full"
               aspectRatio={ART_WIDTH / height}
             >
@@ -104,6 +106,7 @@ export const FoundationSection = () => {
                 }}
                 onFocus={() => setActive(index)}
                 onClick={() => setActive(index)}
+                pointerEvents="auto"
                 cursor="pointer"
                 minH="44px"
                 display="flex"
