@@ -16,7 +16,11 @@
 .editorial {
   padding: 64px 24px 120px;
 }
-.editorial header {
+.editorial.legal-header {
+  padding-bottom: 0;
+}
+.editorial header,
+.editorial.legal-header {
   text-align: center;
 }
 .editorial-meta {

@@ -1,25 +1,10 @@
 import { Section } from "@/components/layout/section";
 import { NAV_H } from "@/components/site/site-constants";
-import { colorVar, hoverFade } from "@/components/site/site-styles";
-import {
-  LightField,
-  type LightFieldVariant,
-} from "@/components/site/light-field";
-import { TypedText } from "@/components/site/typed-text";
+import { colorVar } from "@/components/site/site-styles";
 import { prefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import React from "react";
-import { Link } from "react-router";
-
-/**
- * The site's long-read layout, shared by blog posts and careers roles: a
- * header on the colour wash (a link back, the title, an optional italic
- * line and one line of properties), then the body in a single reading
- * column, in a few sizes of one ink.
- */
-
-const RouterLink = chakra(Link);
 
 /** Text and headings. */
 export const ARTICLE_INK = "site.fg.strong";
@@ -28,10 +13,6 @@ export const ARTICLE_MUTED = "soot.600";
 
 /** The reading measure, px. */
 export const ARTICLE_MEASURE = 680;
-
-/** How far a title may run on wide screens, px: past the column, so the
- * longest current titles (about 890px at 44px) hold one line. */
-const TITLE_MEASURE = 920;
 
 /** Body copy. */
 export const PROSE = {
@@ -75,143 +56,6 @@ const goToSection = (event: React.MouseEvent, id: string) => {
   });
   history.pushState(null, "", `#${id}`);
 };
-
-/** A plain link back to the section's index, over the title, at the byline's size. */
-const BackLink: React.FC<{ to: string; label: string }> = ({ to, label }) => (
-  <chakra.nav aria-label="Breadcrumb">
-    <RouterLink
-      to={to}
-      display="inline-flex"
-      alignItems="center"
-      gap="6px"
-      fontFamily="body"
-      fontSize="0.9375rem"
-      color={ARTICLE_INK}
-      textDecoration="none"
-      {...hoverFade}
-      css={{
-        "& svg": { transition: "transform 150ms ease" },
-        "&:hover svg": { transform: "translateX(-2px)" },
-      }}
-    >
-      <ArrowLeft size={15} strokeWidth={1.75} aria-hidden />
-      {label}
-    </RouterLink>
-  </chakra.nav>
-);
-
-/**
- * The header, on the colour wash: the link back, the title, an optional
- * italic line, and one line of properties set apart by space, the first in
- * ink and the rest muted.
- */
-export const ArticleHeader: React.FC<{
-  /** The link back to the section's index, if it has one. */
-  back?: { to: string; label: string };
-  title: string;
-  dek?: string;
-  /** Who, when, how long; an index page has none. */
-  properties?: React.ReactNode[];
-  /** Type the title in, as the careers hero does: for index pages. */
-  typed?: boolean;
-  /** The band's light (a LightField variant); washBand by default. */
-  light?: LightFieldVariant;
-}> = ({
-  back,
-  title,
-  dek,
-  properties = [],
-  typed = false,
-  light = "washBand",
-}) => (
-  <Section
-    as="header"
-    rhythm="none"
-    pt={{ base: "56px", md: "88px" }}
-    pb={{ base: "48px", md: "72px" }}
-    position="relative"
-    overflow="hidden"
-  >
-    {/* The page bands' light, in the Business Overview's colours. */}
-    <LightField variant={light} position="absolute" inset={0} />
-    <Box position="relative" maxW={`${ARTICLE_MEASURE}px`} mx="auto">
-      {back && (
-        <Box mb={{ base: "28px", md: "36px" }}>
-          <BackLink {...back} />
-        </Box>
-      )}
-      <Text
-        as="h1"
-        fontFamily="body"
-        fontSize={{ base: "2rem", md: "2.75rem" }}
-        fontWeight={300}
-        lineHeight="1.15"
-        letterSpacing="-0.025em"
-        color={ARTICLE_INK}
-        textWrap="balance"
-        // From 1280px the title may run past the reading column to the
-        // right, up to TITLE_MEASURE, so most titles hold one line; its left
-        // edge stays with the text.
-        mr={{ xl: `${ARTICLE_MEASURE - TITLE_MEASURE}px` }}
-      >
-        {typed ? <TypedText text={title} /> : title}
-      </Text>
-      {/* The italic line in EB Garamond, as the Business Overview sets its
-          subtitles and the blog index its descriptions; a size up for
-          Garamond's smaller letters. */}
-      {dek && (
-        <Text
-          fontFamily="garamond"
-          fontSize={{ base: "1.25rem", md: "1.4375rem" }}
-          fontStyle="italic"
-          fontWeight={400}
-          lineHeight="1.35"
-          color={ARTICLE_INK}
-          mt="14px"
-        >
-          {dek}
-        </Text>
-      )}
-      {/* A byline under a soft rule: the first property (the author, the
-          group) on the left, the rest on the right with a hyphen
-          between them, as on the blog index. Stacks on narrow screens. */}
-      {properties.length > 0 && (
-        <Box
-          display="flex"
-          flexWrap="wrap"
-          justifyContent="space-between"
-          alignItems="baseline"
-          columnGap="24px"
-          rowGap="4px"
-          mt={{ base: "24px", md: "32px" }}
-          pt="14px"
-          // A soft solid hairline: the ink at low opacity, so it shows
-          // faintly on the wash.
-          borderTop="1px solid rgba(21, 23, 24, 0.08)"
-          {...PROSE}
-          fontSize="0.9375rem"
-          color={ARTICLE_MUTED}
-        >
-          <chakra.span color={ARTICLE_INK}>{properties[0]}</chakra.span>
-          {properties.length > 1 && (
-            <span>
-              {properties.slice(1).map((property, i) => (
-                <React.Fragment key={i}>
-                  {i > 0 && (
-                    <chakra.span aria-hidden mx="8px">
-                      -
-                    </chakra.span>
-                  )}
-                  {property}
-                </React.Fragment>
-              ))}
-            </span>
-          )}
-        </Box>
-      )}
-    </Box>
-  </Section>
-);
 
 /** Pages with at least this many sections list them. */
 const CONTENTS_MIN = 3;
@@ -374,7 +218,7 @@ export const ArticleBody: React.FC<{
       rhythm="none"
       pt={{ base: "40px", md: "56px" }}
       pb={{ base: "76px", md: "100px" }}
-      bg="site.bg.surface"
+      bg="white"
     >
       <Box position="relative">
         {listed && <MarginContents headings={contents} />}

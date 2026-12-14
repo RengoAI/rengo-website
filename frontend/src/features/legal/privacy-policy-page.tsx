@@ -1,11 +1,11 @@
 import {
   ArticleBody,
   ArticleFlow,
-  ArticleHeader,
   ArticleHeading,
   ArticleParagraph,
   ArticleSubheading,
 } from "@/components/site/article";
+import { LegalHeader } from "@/features/legal/legal-header";
 import { Box, Link, VStack } from "@chakra-ui/react";
 import React from "react";
 
@@ -27,10 +27,7 @@ const SECTIONS = [
 
 export const PrivacyPolicyPage: React.FC = () => (
   <>
-    <ArticleHeader
-      title="Privacy Policy"
-      properties={["Effective: July 24, 2025"]}
-    />
+    <LegalHeader title="Privacy Policy" effective="July 24, 2025" />
     <ArticleBody contents={SECTIONS}>
       <ArticleFlow>
         <ArticleParagraph>
