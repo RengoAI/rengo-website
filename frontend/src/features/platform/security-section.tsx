@@ -1,27 +1,28 @@
 import { Section } from "@/components/layout/section";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
+import { EyeOff, LockKeyhole, ScanSearch, ShieldCheck } from "lucide-react";
 import { SecurityIllustration } from "./security-illustration";
 
 const safeguards = [
   {
-    art: "controls",
+    icon: ShieldCheck,
     title: "SOC 2 Type II",
     description:
       "Independently audited controls for data protection and access.",
   },
   {
-    art: "core",
+    icon: ScanSearch,
     title: "Pen-tested",
     description: "Tested every year by independent security firms.",
   },
   {
-    art: "isolation",
+    icon: EyeOff,
     title: "No training on your data",
     description: "Your data is never used to train or improve models.",
   },
   {
-    art: "encryption",
+    icon: LockKeyhole,
     title: "Encrypted everywhere",
     description:
       "Data is encrypted in transit and at rest across the platform.",
@@ -35,10 +36,10 @@ export const SecuritySection = () => (
         Security built for your most sensitive data
       </Text>
     </Section>
-    {safeguards.map(({ title, description, art }) => (
+    {safeguards.map(({ title, description, icon }) => (
       <Section
         as="div"
-        key={art}
+        key={title}
         rhythm="none"
         display="grid"
         gridTemplateColumns={{ md: "1fr 24% 24%" }}
@@ -72,7 +73,7 @@ export const SecuritySection = () => (
           gridRow={{ md: 1 }}
           mt={{ base: "24px", md: 0 }}
         >
-          <SecurityIllustration kind={art} />
+          <SecurityIllustration icon={icon} />
         </Box>
       </Section>
     ))}
