@@ -1,6 +1,7 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
+import { BookingBand } from "@/components/site/booking-band";
 import { INK_BG } from "@/components/site/site-constants";
 import { hoverFade } from "@/components/site/site-styles";
 import { Box, chakra, Text } from "@chakra-ui/react";
@@ -39,9 +40,9 @@ const GROUPS = [
   },
 ];
 
-export const SiteFooter = () => (
+const FooterLinks = () => (
   <Section
-    as="footer"
+    as="div"
     data-nav-dark=""
     rhythm="none"
     py={{ base: "40px", md: "64px" }}
@@ -120,4 +121,11 @@ export const SiteFooter = () => (
       </Text>
     </Box>
   </Section>
+);
+
+export const SiteFooter = () => (
+  <footer>
+    <BookingBand />
+    <FooterLinks />
+  </footer>
 );

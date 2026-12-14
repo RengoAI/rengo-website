@@ -1,6 +1,5 @@
 import { PLATFORM_DESCRIPTION } from "@/app/page-meta";
 import { Section } from "@/components/layout/section";
-import { BookingBand } from "@/components/site/booking-band";
 import { INK_BG, NAV_H } from "@/components/site/site-constants";
 import { HeroParticles } from "@/components/site/hero-particles";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -70,7 +69,6 @@ export const PlatformPage = () => (
       <FoundationSection />
       <ApproachSection />
       <SecuritySection />
-      <BookingBand />
     </Box>
     <SiteFooter />
   </Box>

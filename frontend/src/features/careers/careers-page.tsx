@@ -1,6 +1,5 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
-import { BookingBand } from "@/components/site/booking-band";
 import { INTRO_MIN_H, NAV_H } from "@/components/site/site-constants";
 import { SoftFocusPhoto } from "@/components/site/photo-finish";
 import { photos } from "@/components/site/photos";
@@ -74,7 +73,6 @@ export const CareersPage = () => (
           </div>
         </Box>
       </div>
-      <BookingBand />
     </Box>
     <SiteFooter />
   </Box>
