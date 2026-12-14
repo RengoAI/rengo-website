@@ -5,6 +5,7 @@ import { prefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { ChevronDown } from "lucide-react";
 import React from "react";
+import "./article-contents.css";
 
 /** Text and headings. */
 export const ARTICLE_INK = "site.fg.strong";
@@ -100,114 +101,40 @@ const useActiveHeading = (ids: string[]) => {
   return active;
 };
 
-/**
- * The sections as links, in the Business Overview's ink: the one being read
- * in navy at medium weight, the rest in slate at regular weight.
- */
-const ContentsLinks: React.FC<{
-  headings: string[];
-  active?: string;
-}> = ({ headings, active }) => (
-  <Box as="ol" display="flex" flexDirection="column" gap="6px">
-    {headings.map((text) => {
-      const id = headingId(text);
-      const current = id === active;
-      return (
-        <li key={text}>
-          <chakra.a
-            href={`#${id}`}
-            onClick={(event) => goToSection(event, id)}
-            aria-current={current ? "location" : undefined}
-            {...SMALL}
-            display="block"
-            // The Business Overview's ink: slate, the one being read navy.
-            color={current ? "overview.navy" : "overview.slate"}
-            fontWeight={current ? 500 : 400}
-            textDecoration="none"
-            transition="color 150ms ease"
-            _hover={{ color: "overview.navy" }}
-          >
-            {text}
-          </chakra.a>
-        </li>
-      );
-    })}
-  </Box>
-);
-
-/**
- * The sections of a longer page, from 1280px: a list in the left margin
- * that stays in view and marks the section being read.
- */
-const MarginContents: React.FC<{ headings: string[] }> = ({ headings }) => {
+const ArticleContents = ({ headings }: { headings: string[] }) => {
   const ids = React.useMemo(() => headings.map(headingId), [headings]);
   const active = useActiveHeading(ids);
+  const links = (
+    <ol>
+      {headings.map((text, index) => (
+        <li key={text}>
+          <a
+            href={`#${ids[index]}`}
+            aria-current={ids[index] === active ? "location" : undefined}
+            onClick={(event) => goToSection(event, ids[index])}
+          >
+            <span>{text}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
   return (
-    <Box
-      display={{ base: "none", xl: "block" }}
-      position="absolute"
-      top={0}
-      bottom={0}
-      left={0}
-      w="200px"
-    >
-      <chakra.nav
-        aria-label="On this page"
-        position="sticky"
-        top={`${NAV_H + 32}px`}
-      >
-        {/* A label for the list, not an entry in it: smaller and grey. */}
-        <Text {...SMALL} fontSize="0.75rem" color="overview.slate" mb="10px">
+    <>
+      <div className="article-rail">
+        <nav aria-label="On this page">{links}</nav>
+      </div>
+      <details className="article-contents">
+        <summary>
           On this page
-        </Text>
-        <ContentsLinks headings={headings} active={active} />
-      </chakra.nav>
-    </Box>
+          <ChevronDown size={16} aria-hidden />
+        </summary>
+        {links}
+      </details>
+    </>
   );
 };
 
-/** The box, at the top of the column on narrower screens. */
-const BoxContents: React.FC<{ headings: string[] }> = ({ headings }) => (
-  <chakra.details
-    display={{ base: "block", xl: "none" }}
-    open
-    // The Business Overview's panel tint, as the landing's customer quote
-    // section: a quiet cool grey that sits with the page, with a fine edge.
-    bg="overview.tint"
-    border="1px solid"
-    borderColor="border.subtle"
-    borderRadius="4px"
-    px="16px"
-    py="14px"
-    mb={{ base: "32px", md: "40px" }}
-    css={{
-      "& > summary::-webkit-details-marker": { display: "none" },
-      "&[open] > summary svg": { transform: "rotate(180deg)" },
-    }}
-  >
-    <chakra.summary
-      listStyle="none"
-      cursor="pointer"
-      display="flex"
-      alignItems="center"
-      justifyContent="space-between"
-      {...SMALL}
-      color="overview.navy"
-    >
-      On this page
-      <ChevronDown size={14} style={{ transition: "transform 150ms" }} />
-    </chakra.summary>
-    <Box mt="10px">
-      <ContentsLinks headings={headings} />
-    </Box>
-  </chakra.details>
-);
-
-/**
- * The body: one reading column on the page surface. Given its section
- * headings, a page with three or more lists them: in the margin from
- * 1280px, in a box at the top below that.
- */
 export const ArticleBody: React.FC<{
   children: React.ReactNode;
   contents?: string[];
@@ -221,9 +148,8 @@ export const ArticleBody: React.FC<{
       bg="white"
     >
       <Box position="relative">
-        {listed && <MarginContents headings={contents} />}
         <Box maxW={`${ARTICLE_MEASURE}px`} mx="auto">
-          {listed && <BoxContents headings={contents} />}
+          {listed && <ArticleContents headings={contents} />}
           {children}
         </Box>
       </Box>
