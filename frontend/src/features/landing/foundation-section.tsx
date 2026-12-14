@@ -1,9 +1,6 @@
 import { Section } from "@/components/layout/section";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
-import { CanvasFill } from "@/components/site/canvas/canvas-fill";
-import { seededRandom } from "@/components/site/canvas/canvas-utils";
-import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { Box, chakra, Text } from "@chakra-ui/react";
+import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { useState } from "react";
 
 /** The four layers of the foundation, top to bottom. */
@@ -25,61 +22,6 @@ const FOUNDATION_LAYERS = [
     description: "A secure foundation that connects data and powers AI",
   },
 ] as const;
-
-const LABEL_X = 0.75;
-const labelY = (index: number) => 0.24 + index * 0.195;
-
-// Each trajectory passes through its control and levels off toward the edge.
-const LayerCurve = ({ index, active }: { index: number; active: boolean }) => {
-  const ref = useStaticCanvas((ctx, width, height) => {
-    const random = seededRandom(4417 + index);
-    const y = (x: number) => {
-      const t = x / LABEL_X;
-      const progress = t * t * (2 - t);
-      return height * (0.86 - (0.86 - labelY(index)) * progress);
-    };
-    const scale = Math.min(1.4, Math.max(0.8, width / 620));
-    const blue = "#08569f";
-    ctx.beginPath();
-    for (let x = 0; x <= width; x++) ctx.lineTo(x, y(x / width));
-    ctx.strokeStyle = blue;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = scale;
-    ctx.stroke();
-    ctx.lineTo(width, height);
-    ctx.lineTo(0, height);
-    ctx.fillStyle = "#7aade7";
-    ctx.globalAlpha = 0.15;
-    ctx.fill();
-
-    for (let i = 0; i < width * 2.5; i++) {
-      const x = random();
-      const spread = 4 + 12 * Math.sin(5 * x + index * 0.4) ** 2;
-      const offset = (2 * random() - 1) * spread * random() ** 2;
-      ctx.fillStyle = random() > 0.75 ? "#3a8ad3" : blue;
-      ctx.globalAlpha = 0.35 + random() * 0.6;
-      ctx.beginPath();
-      ctx.arc(
-        x * width,
-        y(x) + offset * scale,
-        scale * (0.65 + random() * 0.7),
-        0,
-        2 * Math.PI,
-      );
-      ctx.fill();
-    }
-  });
-
-  return (
-    <CanvasFill
-      ref={ref}
-      pointerEvents="none"
-      opacity={active ? 1 : 0.28}
-      transition="opacity 180ms ease"
-      _motionReduce={{ transition: "none" }}
-    />
-  );
-};
 
 export const FoundationSection = () => {
   const [active, setActive] = useState(0);
@@ -121,17 +63,43 @@ export const FoundationSection = () => {
         }}
         background="radial-gradient(ellipse at 42% 42%, white, transparent 62%), linear-gradient(#f3f7fc, #e2ebf8)"
       >
-        {FOUNDATION_LAYERS.map(({ title }, index) => (
-          <LayerCurve key={title} index={index} active={active === index} />
-        ))}
+        <Box
+          position="absolute"
+          left={{ base: "30%", sm: "34%", lg: "40%" }}
+          top="50%"
+          transform="translate(-50%, -50%)"
+          h="86%"
+          aspectRatio={1 / 1.39}
+          maxW={{ base: "54%", sm: "59%", lg: "71%" }}
+        >
+          {FOUNDATION_LAYERS.map(({ title }, index) => (
+            <Image
+              key={title}
+              src={`/img/rebrand/foundation-layer-${index + 1}.webp`}
+              alt=""
+              position="absolute"
+              top={`${index * 17.2}%`}
+              zIndex={FOUNDATION_LAYERS.length - index}
+              w="full"
+              opacity={active === index ? 1 : 0.72}
+              filter={
+                active === index
+                  ? "brightness(.88) sepia(.3) hue-rotate(175deg) saturate(2.5)"
+                  : "brightness(.96)"
+              }
+              transition="opacity 180ms ease, filter 180ms ease"
+              _motionReduce={{ transition: "none" }}
+            />
+          ))}
+        </Box>
         {FOUNDATION_LAYERS.map(({ title }, index) => (
           <chakra.button
             key={title}
             type="button"
             position="absolute"
-            left={`${LABEL_X * 100}%`}
-            top={`${labelY(index) * 100}%`}
-            transform="translate(-50%, -50%)"
+            right={{ base: "3%", lg: "5%" }}
+            top={`${26 + index * 15.5}%`}
+            transform="translateY(-50%)"
             aria-pressed={active === index}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") setActive(index);
@@ -140,7 +108,7 @@ export const FoundationSection = () => {
             onClick={() => setActive(index)}
             cursor="pointer"
             minH="44px"
-            w={{ base: "128px", lg: "156px" }}
+            w={{ base: "112px", lg: "144px" }}
             fontSize={{ base: "14px", lg: "16px" }}
             borderRadius="8px"
             border="1px solid #17467725"

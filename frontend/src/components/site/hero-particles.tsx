@@ -7,7 +7,7 @@ import { Box } from "@chakra-ui/react";
 import { parseToRgba } from "color2k";
 import { useEffect, useRef, useState } from "react";
 import landing from "./hero-landing.vert?raw";
-import orbit from "./hero-orbit.vert?raw";
+import growth from "./hero-growth.vert?raw";
 import fragment from "./hero-particles.frag?raw";
 import shared from "./hero-particles.glsl?raw";
 
@@ -20,8 +20,8 @@ const createSurface = (canvas: HTMLCanvasElement, variant: Variant) => {
   const program = gl.createProgram();
   if (!program) return;
   const platform = variant === "platform";
-  const vertex = shared + (platform ? orbit : landing);
-  const particleCount = platform ? 48 * 250 : 4 * 16 * 100;
+  const vertex = shared + (platform ? growth : landing);
+  const particleCount = platform ? 4 * 3000 : 4 * 16 * 100;
   for (const [stage, source] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
@@ -199,15 +199,18 @@ export const HeroParticles = ({ variant }: { variant: Variant }) => {
         pointerEvents="none"
         aria-hidden
         css={{
-          maskImage: {
-            // Leave room for wrapped copy even on short phones.
-            base: "linear-gradient(black min(39%, 100% - 330px), transparent min(70%, 100% - 280px))",
-            md: "linear-gradient(black 60%, transparent 80%)",
-            lg:
-              variant === "landing"
-                ? "linear-gradient(black 65%, transparent 85%)"
-                : "radial-gradient(ellipse 55% 24% at 18% 48%, transparent 38%, black 85%)",
-          },
+          maskImage:
+            variant === "platform" && !fallback
+              ? "none"
+              : {
+                  // Leave room for wrapped copy even on short phones.
+                  base: "linear-gradient(black min(39%, 100% - 330px), transparent min(70%, 100% - 280px))",
+                  md: "linear-gradient(black 60%, transparent 80%)",
+                  lg:
+                    variant === "platform"
+                      ? "linear-gradient(90deg, transparent 48%, black 75%)"
+                      : "linear-gradient(black 65%, transparent 85%)",
+                },
         }}
       >
         {fallback ? <StillDots /> : <CanvasFill ref={ref} />}
