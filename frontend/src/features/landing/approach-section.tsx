@@ -1,55 +1,35 @@
 import { Section } from "@/components/layout/section";
-import { PhotoFinish } from "@/components/site/photo-finish";
 import { INK_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { ApproachArt } from "./approach-art";
 
 const HOW_WE_WORK = [
   {
     title: "Define the strategy",
-    background:
-      "linear-gradient(169deg, #25272c 5%, #746e65 19%, #c6bbaa 25%, #5f5c59 30%, #222328 35%, #777675 41%, #202126 54%)",
+    stage: "converge",
     body: "We work with your team to understand your business, identify opportunities, and prioritize where AI can have the greatest impact.",
   },
   {
     title: "Build and deploy",
-    background:
-      "radial-gradient(ellipse 34% 85% at 69% 0%, #e2cfac, transparent 65%), linear-gradient(115deg, #172621 12%, #627f73 31%, #263935 41%, #869483 53%, #24332c 65%)",
+    stage: "organize",
     body: "We connect your systems, organize your data, and build the tools your team needs to put it to work.",
   },
   {
     title: "Support and scale",
-    background:
-      "linear-gradient(186deg, #a8b4bf 4%, #607789 19%, #314150 25%, #94a5ae 31%, #566c80 40%, #1e2831 52%)",
+    stage: "branch",
     body: "We maintain what we build and expand into new departments, data sources, and workflows.",
   },
 ] as const;
 
 export const ApproachSection = () => {
   const [active, setActive] = useState(0);
-  const [picked, setPicked] = useState(false);
-  const reduced = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (picked || reduced) return;
-    const timer = window.setInterval(
-      () => setActive((i) => (i + 1) % HOW_WE_WORK.length),
-      5000,
-    );
-    return () => window.clearInterval(timer);
-  }, [picked, reduced]);
-
-  const pick = (index: number) => {
-    setPicked(true);
-    setActive(index);
-  };
 
   return (
     <Section id="how-we-work" bg={INK_BG} data-nav-dark="" rhythm="tight">
       <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
-        A partner from strategy to deployment
+        From strategy to deployment
       </Text>
       <Box
         as="ol"
@@ -57,10 +37,10 @@ export const ApproachSection = () => {
         display="flex"
         flexDirection={{ base: "column", md: "row" }}
         gap="gridGutter"
-        mt={{ base: "16px", md: "40px" }}
+        mt={{ base: "28px", md: "40px" }}
         listStyleType="none"
       >
-        {HOW_WE_WORK.map(({ title, body, background }, index) => {
+        {HOW_WE_WORK.map(({ title, body, stage }, index) => {
           const open = index === active;
           return (
             <Box
@@ -72,39 +52,33 @@ export const ApproachSection = () => {
               flexBasis={{ md: 0 }}
               flexGrow={{ md: open ? 2 : 1 }}
               minW="0"
-              minH={{ base: "280px", md: "clamp(360px, 31vw, 480px)" }}
+              minH={{ base: "350px", md: "clamp(400px, 35vw, 540px)" }}
               display="flex"
-              alignItems="flex-end"
-              isolation="isolate"
-              bg={INK_BG}
+              flexDirection="column"
+              justifyContent="space-between"
+              bg="radial-gradient(ellipse at 55% 24%, #233652, transparent 70%), #111c2b"
               color="site.fg.onDark"
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1)"
               _motionReduce={{ transition: "none" }}
             >
               <Box
-                position="absolute"
-                inset="-24px"
-                bgImage={background}
-                filter="blur(15px) saturate(0.62)"
-              />
-              <Box
-                position="absolute"
-                inset="0"
-                bgImage={`linear-gradient(transparent 15%, ${INK_BG}99 65%, ${INK_BG})`}
-              />
-              <PhotoFinish />
+                position="relative"
+                mt={{ base: "12px", md: "24px" }}
+                h={{ base: "156px", md: "clamp(176px, 18vw, 280px)" }}
+              >
+                <ApproachArt stage={stage} active={open} />
+              </Box>
               <Box
                 position="relative"
                 w="full"
-                p={{ base: "20px", md: "14px", lg: "20px", xl: "26px" }}
+                p={{ base: "24px", md: "18px", lg: "24px", xl: "32px" }}
               >
                 <Text
                   as="h3"
                   {...CARD_TITLE}
                   fontSize={{
-                    base: "24px",
-                    md: "17px",
-                    lg: "clamp(21px, 2vw, 28px)",
+                    base: "26px",
+                    md: "clamp(19px, 2vw, 28px)",
                   }}
                   textWrap="balance"
                 >
@@ -145,9 +119,9 @@ export const ApproachSection = () => {
                 aria-expanded={open}
                 aria-describedby={`deployment-step-${index}`}
                 cursor="pointer"
-                onMouseEnter={() => pick(index)}
-                onFocus={() => pick(index)}
-                onClick={() => pick(index)}
+                onMouseEnter={() => setActive(index)}
+                onFocus={() => setActive(index)}
+                onClick={() => setActive(index)}
                 _focusVisible={{
                   outline: "2px solid white",
                   outlineOffset: "-5px",
