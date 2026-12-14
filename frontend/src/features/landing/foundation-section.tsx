@@ -1,57 +1,46 @@
 import { Section } from "@/components/layout/section";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, Image, Text } from "@chakra-ui/react";
 import { useState } from "react";
 
 /** The four layers of the foundation, top to bottom. */
 const FOUNDATION_LAYERS = [
-  {
-    title: "Applications",
-    description: "Software built around how your business works",
-  },
-  {
-    title: "Agents",
-    description: "AI that handles work across systems",
-  },
-  {
-    title: "Ontology",
-    description: "A map of your data and how it’s used",
-  },
-  {
-    title: "Infrastructure",
-    description: "A secure foundation that connects data and powers AI",
-  },
+  "Applications",
+  "Agents",
+  "Ontology",
+  "Infrastructure",
 ] as const;
 
 export const FoundationSection = () => {
   const [active, setActive] = useState(0);
-  const layer = FOUNDATION_LAYERS[active];
 
   return (
     <Section
       bg="white"
       display="grid"
       gridTemplateColumns={{ md: "42fr 56fr" }}
-      gridTemplateRows={{ md: "1fr 1fr" }}
+      alignItems="center"
       alignContent="center"
       columnGap="gridGutter"
-      rowGap={{ base: "28px", md: "56px" }}
+      rowGap="32px"
       py={{ base: "52px", md: "96px", lg: "120px" }}
       minH={{ md: "760px", lg: "clamp(780px, 58.5vw, 880px)" }}
     >
-      <Text
-        as="h2"
-        {...SECTION_TITLE}
-        color="site.fg.strong"
-        alignSelf="end"
-        maxW="480px"
-      >
-        The operating layer for enterprise AI
-      </Text>
+      <Box maxW="480px">
+        <Text as="h2" {...SECTION_TITLE} color="site.fg.strong">
+          The operating layer for enterprise AI
+        </Text>
+        <Text
+          mt="16px"
+          fontSize={{ base: "16px", lg: "18px" }}
+          lineHeight="1.5"
+          color="site.fg"
+          textWrap="balance"
+        >
+          Building the foundation for every AI-native organization
+        </Text>
+      </Box>
       <Box
-        gridRow={{ md: "1 / 3" }}
-        gridColumn={{ md: "2" }}
-        alignSelf="center"
         position="relative"
         overflow="hidden"
         borderRadius="12px"
@@ -72,7 +61,7 @@ export const FoundationSection = () => {
           aspectRatio={1 / 1.39}
           maxW={{ base: "54%", sm: "59%", lg: "71%" }}
         >
-          {FOUNDATION_LAYERS.map(({ title }, index) => (
+          {FOUNDATION_LAYERS.map((title, index) => (
             <Image
               key={title}
               src={`/img/rebrand/foundation-layer-${index + 1}.webp`}
@@ -92,7 +81,7 @@ export const FoundationSection = () => {
             />
           ))}
         </Box>
-        {FOUNDATION_LAYERS.map(({ title }, index) => (
+        {FOUNDATION_LAYERS.map((title, index) => (
           <chakra.button
             key={title}
             type="button"
@@ -108,37 +97,25 @@ export const FoundationSection = () => {
             onClick={() => setActive(index)}
             cursor="pointer"
             minH="44px"
-            w={{ base: "112px", lg: "144px" }}
-            fontSize={{ base: "14px", lg: "16px" }}
-            borderRadius="8px"
-            border="1px solid #17467725"
-            bg={active === index ? "#08569f" : "white"}
-            color={active === index ? "white" : "site.fg.strong"}
-            boxShadow="0 2px 8px #1746770d"
+            display="flex"
+            alignItems="center"
+            gap={{ base: "6px", lg: "12px" }}
+            w={{ base: "106px", lg: "154px" }}
+            fontSize={{ base: "13px", lg: "14px" }}
+            fontWeight="400"
+            color={active === index ? "#08569f" : "site.fg.muted"}
+            _before={{
+              content: '""',
+              width: { base: "10px", lg: "38px" },
+              height: "1px",
+              bg: "currentColor",
+              opacity: active === index ? 1 : 0.35,
+            }}
             focusVisibleRing="outside"
           >
             {title}
           </chakra.button>
         ))}
-      </Box>
-      <Box
-        alignSelf="start"
-        maxW="375px"
-        minH="100px"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <Text
-          as="h3"
-          {...CARD_TITLE}
-          fontSize={{ base: "24px", lg: "28px" }}
-          color="site.fg.strong"
-        >
-          {layer.title}
-        </Text>
-        <Text mt="12px" fontSize="16px" lineHeight="1.5" color="site.fg">
-          {layer.description}
-        </Text>
       </Box>
     </Section>
   );
