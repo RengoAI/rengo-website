@@ -1,12 +1,6 @@
 .careers {
-  --inset: 24px;
   --section-space: 80px;
   color: var(--rengo-colors-site-fg-strong);
-}
-.careers-intro .soft-focus-photo {
-  width: 100%;
-  aspect-ratio: 342 / 400;
-  max-height: 560px;
 }
 .careers-statement {
   display: grid;
@@ -40,7 +34,7 @@
   padding-bottom: var(--section-space);
 }
 .careers-roles > h2 {
-  margin: 0 var(--inset) 32px;
+  margin: 0 var(--site-gutter) 32px;
 }
 .careers-roles ul {
   list-style: none;
@@ -48,7 +42,7 @@
 .careers-role {
   display: grid;
   align-items: start;
-  padding: 24px var(--inset) 48px;
+  padding: 24px var(--site-gutter) 48px;
   text-decoration: none;
   color: inherit;
 }
@@ -66,7 +60,7 @@
   margin-top: 16px;
 }
 .careers-contact {
-  margin-inline: var(--inset);
+  margin-inline: var(--site-gutter);
   padding-block: 36px;
   border-top: 1px solid rgba(21, 23, 24, 0.1);
 }
@@ -81,12 +75,7 @@
 }
 @media (min-width: 810px) {
   .careers {
-    --inset: 40px;
     --section-space: 100px;
-  }
-  .careers-intro .soft-focus-photo {
-    aspect-ratio: 1.65;
-    max-height: none;
   }
   .careers-roles > h2 {
     margin-bottom: 48px;
@@ -111,7 +100,6 @@
 }
 @media (min-width: 1440px) {
   .careers {
-    --inset: max(60px, (100% - 1680px) / 2);
     --section-space: 120px;
   }
   .careers-roles > h2 {

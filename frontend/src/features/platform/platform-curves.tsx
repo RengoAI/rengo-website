@@ -69,13 +69,7 @@ export const PlatformCurves = () => {
   });
 
   return (
-    <Box
-      position="relative"
-      bg={INK_BG}
-      aspectRatio={{ base: 1.12, md: 2.2 }}
-      pointerEvents="none"
-      aria-hidden
-    >
+    <Box position="relative" bg={INK_BG} pointerEvents="none" aria-hidden>
       <CanvasFill ref={ref} />
     </Box>
   );
