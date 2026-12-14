@@ -60,6 +60,15 @@
   object-fit: cover;
   border-radius: inherit;
 }
+.editorial-reading-area {
+  position: relative;
+}
+.editorial-body > .article-rail {
+  left: 16px;
+}
+.editorial-body > .article-contents {
+  margin-bottom: 0;
+}
 .editorial-body {
   display: flex;
   flex-direction: column;

@@ -1,5 +1,6 @@
 import { rootRoute } from "@/app/app-routes";
 import {
+  ArticleContents,
   ArticleHeading,
   ArticleList,
   ArticleParagraph,
@@ -49,6 +50,7 @@ export const JobListingPage: React.FC = () => {
       image={<SoftFocusPhoto photo={role.image} />}
       meta={[role.location, role.employmentType]}
     >
+      <ArticleContents headings={role.sections.map(({ heading }) => heading)} />
       {role.sections.map((section) => (
         <React.Fragment key={section.heading}>
           <ArticleHeading text={section.heading} />

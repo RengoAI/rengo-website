@@ -33,7 +33,9 @@ export const Editorial = ({
           {description && <p>{description}</p>}
         </header>
         <div className="editorial-cover">{image}</div>
-        <div className="editorial-body">{children}</div>
+        <div className="editorial-reading-area">
+          <div className="editorial-body">{children}</div>
+        </div>
       </article>
     </main>
     <SiteFooter />

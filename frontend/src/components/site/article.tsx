@@ -101,7 +101,7 @@ const useActiveHeading = (ids: string[]) => {
   return active;
 };
 
-const ArticleContents = ({ headings }: { headings: string[] }) => {
+export const ArticleContents = ({ headings }: { headings: string[] }) => {
   const ids = React.useMemo(() => headings.map(headingId), [headings]);
   const active = useActiveHeading(ids);
   const links = (
