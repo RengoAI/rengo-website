@@ -1,6 +1,10 @@
 import { SiteShell } from "@/app/site-shell";
 import NotFoundPage from "@/components/empty/app-not-found-page";
 import { RouteErrorPage } from "@/components/error/route-error-page";
+import {
+  brandSystemColorsRoutes,
+  brandSystemRoutes,
+} from "@/features/brand-system/brand-system-routes";
 import { blogRoutes } from "@/features/blog/blog-routes";
 import { careersRoutes } from "@/features/careers/careers-routes";
 import {
@@ -30,6 +34,8 @@ const STANDALONE_ROUTES: RouteObject[] = [
   blogRoutes,
   legalRoutes,
   styleguideRoutes,
+  brandSystemRoutes,
+  brandSystemColorsRoutes,
   {
     id: "companyRedirect",
     path: "company",

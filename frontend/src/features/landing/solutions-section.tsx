@@ -1,12 +1,21 @@
-import { Section } from "@/components/layout/section";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
-import { photos } from "@/components/site/photos";
-import { INK_BG } from "@/components/site/site-constants";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { Box, chakra, Text } from "@chakra-ui/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  brandColor as c,
+  brandSemantic,
+  brandSpace,
+  brandTypeStyle,
+  Grid12,
+  GridCol,
+  Section,
+  Surface,
+} from "@/brand-system";
+import { photos, type SitePhoto } from "@/components/site/photos";
+import { Text } from "@/features/brand-site/shared";
+import { RevealGroup, duration, ease } from "@/motion";
+import { Box, chakra } from "@chakra-ui/react";
+import { motion } from "motion/react";
+import { forwardRef } from "react";
+
+import { sectionTitleType } from "./landing-type";
 
 const SOLUTIONS = [
   { title: "Operational Value Creation", photo: photos.valueCreation },
@@ -15,152 +24,104 @@ const SOLUTIONS = [
   { title: "Legal & Compliance", photo: photos.legalCompliance },
 ];
 
-export const SolutionsSection = () => {
-  const list = useRef<HTMLUListElement>(null);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
-  const reduced = usePrefersReducedMotion();
+const Img = chakra("img");
+const MotionBox = chakra(motion.div);
 
-  useEffect(() => {
-    const row = list.current;
-    if (!row) return;
-    const update = () => {
-      setAtStart(row.scrollLeft <= 1);
-      setAtEnd(row.scrollLeft + row.clientWidth >= row.scrollWidth - 1);
-    };
-    const resize = new ResizeObserver(update);
-    resize.observe(row);
-    row.addEventListener("scroll", update);
-    return () => {
-      resize.disconnect();
-      row.removeEventListener("scroll", update);
-    };
-  }, []);
+/**
+ * A photo card with its title inside, in paper type along the bottom, over a
+ * soft dark fade that keeps it legible on any photo.
+ */
+const SolutionCard = ({
+  title,
+  photo,
+}: {
+  title: string;
+  photo: SitePhoto;
+}) => (
+  <Surface
+    as="article"
+    bg="transparent"
+    flex="1"
+    position="relative"
+    overflow="hidden"
+  >
+    <Box flexShrink={0} h="339px">
+      <Img
+        src={photo.src}
+        alt=""
+        loading="lazy"
+        w="full"
+        h="full"
+        objectFit="cover"
+        objectPosition={photo.position ?? "center"}
+        display="block"
+      />
+    </Box>
+    <Box
+      aria-hidden
+      position="absolute"
+      inset="0"
+      top="auto"
+      h="45%"
+      bgImage={`linear-gradient(180deg, transparent, color-mix(in srgb, ${c.blue.void} 70%, transparent))`}
+      pointerEvents="none"
+    />
+    <Text
+      as="h3"
+      position="absolute"
+      left="16px"
+      right="16px"
+      bottom="16px"
+      {...brandTypeStyle("bodyLg", "dark")}
+      color={c.neutral.paper}
+    >
+      {title}
+    </Text>
+  </Surface>
+);
 
-  const scrollCards = (direction: number) => {
-    const row = list.current;
-    if (!row) return;
-    const [first, second] = row.children;
-    const step =
-      second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    row.scrollBy({
-      left: direction * step,
-      behavior: reduced ? "instant" : "smooth",
-    });
-  };
+/** A card's entrance: opacity only, slow, one after another. */
+const cardFade = (i: number) => ({
+  hidden: { opacity: 0 },
+  shown: {
+    opacity: 1,
+    transition: {
+      duration: 1.2,
+      ease: ease.out,
+      delay: duration.base + i * 0.15,
+    },
+  },
+});
 
-  useEffect(() => {
-    if (reduced || !list.current) return;
-
-    // Stagger only cards arriving together, so a single mobile card never waits.
-    const observer = new IntersectionObserver((entries) => {
-      let delay = 0;
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        observer.unobserve(target);
-        target.animate(
-          [
-            { opacity: 0, transform: "translateY(12px)" },
-            { opacity: 1, transform: "translateY(0)" },
-          ],
-          { duration: 650, delay, easing: "ease-out", fill: "backwards" },
-        );
-        delay += 90;
-      }
-    });
-    for (const card of list.current.children) observer.observe(card);
-    return () => observer.disconnect();
-  }, [reduced]);
-
-  return (
-    <Section bg="site.bg.surface" pb="0">
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="space-between"
-        flexWrap="wrap"
-        gap="12px"
-      >
-        <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+/**
+ * The solutions as a grid of photo cards. Heading 1–5 / 1–6 / 1–4; cards 3
+ * each / 4 each / 4 each. Takes a ref as `SiteNav`'s trigger, being the
+ * section after the hero.
+ */
+export const SolutionsSection = forwardRef<HTMLDivElement>((_, ref) => (
+  <Section ref={ref} name="solutions" gap="60px">
+    <Grid12>
+      <GridCol span={{ base: "full", md: 6, lg: 5 }}>
+        <Text
+          as="h2"
+          {...sectionTitleType}
+          color={brandSemantic["primary-text"]}
+        >
           Bringing AI to the heart of your business
         </Text>
-        <Box display="flex" ml="auto" gap="8px">
-          {[
-            {
-              label: "Previous solution",
-              icon: ArrowLeft,
-              direction: -1,
-              disabled: atStart,
-            },
-            {
-              label: "Next solution",
-              icon: ArrowRight,
-              direction: 1,
-              disabled: atEnd,
-            },
-          ].map(({ label, icon: Icon, direction, disabled }) => (
-            <chakra.button
-              key={label}
-              type="button"
-              aria-label={label}
-              disabled={disabled}
-              onClick={() => scrollCards(direction)}
-              boxSize="40px"
-              borderRadius="full"
-              display="grid"
-              placeItems="center"
-              bg="site.bg.footer"
-              color="site.fg"
-              cursor="pointer"
-              _disabled={{ opacity: 0.35, cursor: "default" }}
-            >
-              <Icon size={19} strokeWidth={1.5} aria-hidden />
-            </chakra.button>
-          ))}
-        </Box>
-      </Box>
-      <chakra.ul
-        ref={list}
-        display="flex"
-        overflowX="auto"
-        scrollSnapType="x mandatory"
-        css={{ scrollbarWidth: "none" }}
-        mt={{ base: "16px", md: "40px" }}
-        gap="gridGutter"
-      >
-        {SOLUTIONS.map(({ title, photo }) => (
-          <Box
-            as="li"
-            key={photo.src}
-            isolation="isolate"
-            position="relative"
-            overflow="hidden"
-            borderRadius="10px"
-            flex="none"
-            w="min(92%, clamp(330px, 34vw, 480px))"
-            aspectRatio={1}
-            scrollSnapAlign="start"
-            display="flex"
-            alignItems="flex-end"
-          >
-            <SoftFocusPhoto photo={photo} loading="lazy" behindTitle />
-            <Text
-              as="h3"
-              position="relative"
-              w="full"
-              pt="96px"
-              px="24px"
-              pb="24px"
-              bgImage={`linear-gradient(transparent, ${INK_BG}85 55%, ${INK_BG}b3)`}
-              {...CARD_TITLE}
-              textWrap="balance"
-              color="site.fg.onDark"
-            >
-              {title}
-            </Text>
-          </Box>
+      </GridCol>
+    </Grid12>
+    <RevealGroup>
+      <Grid12 rowGap={brandSpace.gap.lg}>
+        {SOLUTIONS.map((card, i) => (
+          <GridCol key={card.title} span={{ base: "full", md: 4, lg: 3 }}>
+            <MotionBox variants={cardFade(i)} display="flex" h="full">
+              <SolutionCard {...card} />
+            </MotionBox>
+          </GridCol>
         ))}
-      </chakra.ul>
-    </Section>
-  );
-};
+      </Grid12>
+    </RevealGroup>
+  </Section>
+));
+SolutionsSection.displayName = "SolutionsSection";

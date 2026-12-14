@@ -1,11 +1,12 @@
+import { brandColor as c } from "@/brand-system";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { seededRandom } from "@/components/site/canvas/canvas-utils";
 import { INK } from "@/components/site/canvas/ink";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { INK_BG } from "@/components/site/site-constants";
 import { Box } from "@chakra-ui/react";
 
 // The Opportunity's four trajectories, drawn once at the hero's actual size.
+// Fills its positioned parent.
 export const PlatformCurves = () => {
   const ref = useStaticCanvas((ctx, width, height) => {
     const random = seededRandom(4417);
@@ -69,7 +70,13 @@ export const PlatformCurves = () => {
   });
 
   return (
-    <Box position="relative" bg={INK_BG} pointerEvents="none" aria-hidden>
+    <Box
+      position="absolute"
+      inset={0}
+      bg={c.blue.ink}
+      pointerEvents="none"
+      aria-hidden
+    >
       <CanvasFill ref={ref} />
     </Box>
   );

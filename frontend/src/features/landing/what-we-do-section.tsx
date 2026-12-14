@@ -4,7 +4,9 @@ import { PhotoFinish } from "@/components/site/photo-finish";
 import { INK_BG } from "@/components/site/site-constants";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { brandColor as c } from "@/brand-system";
+import { CARD_TITLE } from "@/components/site/site-styles";
+import { sectionTitleType } from "@/features/landing/landing-type";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
@@ -14,24 +16,23 @@ import { drawSharedFold } from "./shared-fold";
 
 const Card = chakra(Link);
 
+/** Both cards' artwork: a dotted blue field over the card's ground. */
+const CARD_ART = "/img/rebrand/what-we-do-dots.webp";
+
 const offerings = [
   {
     title: "Data Intelligence Platform",
     description: "A secure foundation for your data",
     action: "Explore the platform",
     hash: "",
-    photo: "investor-relations",
     background: "#131e31",
-    scale: "scale(3, 1.12)",
   },
   {
     title: "Applied AI",
     description: "Hands-on expertise from strategy through deployment",
     action: "How we work",
     hash: "#how-we-work",
-    photo: "legal-compliance",
     background: "#1c232b",
-    scale: "scale(1.08)",
   },
 ];
 
@@ -42,8 +43,7 @@ const OfferingCard = ({
   offering: (typeof offerings)[number];
   index: number;
 }) => {
-  const { title, description, action, hash, photo, background, scale } =
-    offering;
+  const { title, description, action, hash, background } = offering;
   const heading = useRef<HTMLHeadingElement>(null);
   const fold = useStaticCanvas((ctx, width, height) => {
     if (!heading.current) return;
@@ -75,6 +75,19 @@ const OfferingCard = ({
           opacity: 1,
           filter: "brightness(1.24)",
         },
+        // The button appears on hover or focus; it keeps its space, so the
+        // text above it doesn't move. Touch screens, with no hover, show it.
+        "@media (hover: hover)": {
+          "& [data-hover-reveal]": {
+            opacity: 0,
+            transform: "translateY(6px)",
+            transition: "opacity 250ms ease, transform 250ms ease",
+          },
+          "&:is(:hover, :focus-visible) [data-hover-reveal]": {
+            opacity: 1,
+            transform: "none",
+          },
+        },
       }}
       _focusVisible={{
         outline: "2px solid",
@@ -86,16 +99,16 @@ const OfferingCard = ({
         position="absolute"
         inset="0"
         zIndex="-1"
-        backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
+        backgroundImage={`url(${CARD_ART})`}
         backgroundSize="cover"
         backgroundPosition="center top"
-        filter="blur(20px) saturate(0.59)"
-        opacity={0.36}
-        transform={scale}
-        css={{
-          maskImage:
-            "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
-        }}
+      />
+      {/* Darkens the lower half, where the title and description sit. */}
+      <Box
+        position="absolute"
+        inset="0"
+        zIndex="-1"
+        bgImage="linear-gradient(180deg, transparent 35%, rgba(9, 15, 26, 0.55) 62%, rgba(9, 15, 26, 0.8) 100%)"
       />
       <PhotoFinish />
       <CanvasFill
@@ -110,6 +123,7 @@ const OfferingCard = ({
         position="relative"
         as="h3"
         {...CARD_TITLE}
+        fontWeight={300}
         fontSize={{
           base: "min(8.5cqw, 1.5rem)",
           lg: "min(8.5cqw, 1.75rem)",
@@ -124,11 +138,17 @@ const OfferingCard = ({
         minH={{ md: "2lh", lg: "auto" }}
         fontSize="16px"
         lineHeight="25px"
+        fontWeight={300}
         textWrap="balance"
       >
         {description}
       </Text>
-      <SolidCta embedded tone="light" mt={{ base: "20px", lg: "28px" }}>
+      <SolidCta
+        embedded
+        tone="light"
+        mt={{ base: "20px", lg: "28px" }}
+        data-hover-reveal=""
+      >
         {action}
       </SolidCta>
     </Card>
@@ -137,7 +157,13 @@ const OfferingCard = ({
 
 export const WhatWeDoSection = () => (
   <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+    <Text
+      as="h2"
+      {...sectionTitleType}
+      fontWeight={350}
+      textWrap="balance"
+      color={c.neutral.paper}
+    >
       Our technology and expertise
     </Text>
     <SimpleGrid

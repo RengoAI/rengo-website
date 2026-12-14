@@ -51,6 +51,8 @@ export const rootRoute = route(
       },
     ),
     styleguide: route("/styleguide", {}, {}),
+    brandSystem: route("/brand-system", {}, {}),
+    brandSystemColors: route("/brand-system/colors", {}, {}),
     companyRedirect: route("/company", {}, {}),
     notFound: route("/*", {}, {}),
   },

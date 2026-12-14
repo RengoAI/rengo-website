@@ -1,20 +1,19 @@
 import { rootRoute } from "@/app/app-routes";
-import { SolidCta } from "@/components/site/solid-cta";
-import { Center, Text, VStack } from "@chakra-ui/react";
+import { Button } from "@/brand-system";
+import { ErrorNotice } from "@/components/error/error-notice";
+import { Link } from "react-router";
 
 export const NotFound = () => (
-  <Center w="100%" flex="1" px="gutter" py="96px">
-    <VStack alignItems="flex-start" gap={6} w="100%" maxW="450px">
-      <Text as="h1" textStyle="site.reading" color="site.fg.strong">
-        Page not found
-      </Text>
-      <Text textStyle="body.md" color="site.fg">
-        The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.
-      </Text>
-      {/* The site's button: one way out. */}
-      <SolidCta mt="16px" href={rootRoute({}).$}>
-        Go to the homepage
-      </SolidCta>
-    </VStack>
-  </Center>
+  <ErrorNotice
+    code="404"
+    title="Page not found"
+    body={
+      <>The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.</>
+    }
+  >
+    {/* The site's button: one way out. */}
+    <Button as={Link} to={rootRoute({}).$}>
+      Go to the homepage
+    </Button>
+  </ErrorNotice>
 );

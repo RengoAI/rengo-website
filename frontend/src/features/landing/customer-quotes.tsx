@@ -1,3 +1,4 @@
+import { brandFonts } from "@/brand-system";
 import { Section } from "@/components/layout/section";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -80,6 +81,8 @@ export const CustomerQuotes = () => {
               }
               _motionReduce={{ transition: "none", transform: "none" }}
               textStyle="site.quote"
+              fontFamily={brandFonts.display}
+              fontWeight={300}
               textWrap="balance"
               color="site.fg.strong"
             >

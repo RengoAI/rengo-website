@@ -1,73 +1,113 @@
-import { Section } from "@/components/layout/section";
-import { HeroParticles } from "@/components/site/hero-particles";
-import { INK_BG, CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
-import { DISPLAY_TYPE } from "@/components/site/site-styles";
-import { SolidCta } from "@/components/site/solid-cta";
-import { Box, Text } from "@chakra-ui/react";
-import React from "react";
+import {
+  Button,
+  brandColor as c,
+  BrandText,
+  brandSpace,
+  Grid12,
+  GridCol,
+  Section,
+} from "@/brand-system";
+import { CONTACT_HREF } from "@/components/site/site-constants";
+import { ConfluenceField } from "@/components/site/confluence-field";
+import { Text } from "@/features/brand-site/shared";
+import { RevealBlock } from "@/features/brand-site/reveal-box";
+import { Magnetic, useScrollFade } from "@/motion";
+import { chakra, Flex, Stack } from "@chakra-ui/react";
+import { motion } from "motion/react";
 
-const HEADLINE = "Accelerating enterprise transformation through AI";
+import { responsiveType } from "./landing-type";
 
-export const LandingHero: React.FC = () => (
-  <Box
-    as="section"
-    data-nav-dark=""
-    position="relative"
-    overflow="hidden"
-    minH="100svh"
-    pt={{ base: `${NAV_H + 200}px`, lg: `${NAV_H + 280}px` }}
-    display="flex"
-    flexDirection="column"
-    justifyContent="flex-end"
-    bg={INK_BG}
-    isolation="isolate"
-  >
-    <HeroParticles />
+/** The dark hero's ground: near-black, cooling to blue. */
+const HERO_BG = "linear-gradient(180deg, #12161c 0%, #10141e 82.465%)";
+
+/** Geist Header 1, Header 3 on phones, at 300. */
+const TITLE_TYPE = {
+  ...responsiveType({ base: "h3", lg: "h1" }, "dark"),
+  fontWeight: 300,
+};
+
+/**
+ * The hero fills the viewport (100svh, 100vh where svh is unsupported); the
+ * fixed nav lies over it. Below this it stops shrinking and the page
+ * scrolls, so the copy never runs into the nav.
+ */
+const HERO_MIN_H = { base: "520px", lg: "560px" };
+
+const MotionFlex = chakra(motion.div);
+
+/**
+ * The dark hero, with the confluence particle field: the copy along the bottom, the
+ * title left and the lede and button right; stacked on phones. Only the copy
+ * fades: in on load, and out, lifting, as the hero scrolls off.
+ */
+export const LandingHero = () => {
+  const fade = useScrollFade<HTMLDivElement>();
+  return (
     <Section
-      as="div"
-      rhythm="none"
-      display="grid"
-      gridTemplateColumns={{
-        md: "repeat(8, minmax(0, 1fr))",
-        lg: "repeat(12, minmax(0, 1fr))",
+      ref={fade.ref}
+      name="hero"
+      pad="none"
+      gutter="none"
+      position="relative"
+      css={{
+        height: "100vh",
+        "@supports (height: 100svh)": { height: "100svh" },
       }}
-      columnGap="20px"
-      rowGap="24px"
-      alignItems="center"
-      pt="24px"
-      pb={{ base: "56px", lg: "94px" }}
+      minH={HERO_MIN_H}
+      overflow="hidden"
+      isolation="isolate"
+      bgImage={HERO_BG}
     >
-      <Text
-        as="h1"
-        {...DISPLAY_TYPE}
-        fontSize={{
-          base: "clamp(1.75rem, 8.2vw, 2.25rem)",
-          lg: "min(3.5rem, 4vw)",
-        }}
-        textWrap="balance"
-        color="white"
-        gridColumn={{ md: "1 / span 6" }}
-      >
-        {HEADLINE}
-      </Text>
-      <Box
+      {/* The confluence field: its own canvas, above the copy. */}
+      <ConfluenceField />
+      <MotionFlex
+        data-motion-part="hero-content"
+        style={{ opacity: fade.opacity, y: fade.y }}
+        position="relative"
         display="flex"
+        flex="1"
         flexDirection="column"
-        gridColumn={{ md: "1 / span 6", lg: "8 / span 5" }}
-        justifySelf={{ lg: "end" }}
-        alignItems="flex-start"
-        gap="16px"
+        justifyContent="flex-end"
+        pt="136px"
+        pb={{ base: "56px", lg: "94px" }}
+        px={brandSpace.margin}
+        color={c.neutral.paper}
       >
-        <Text textStyle="site.lead" color="white" w="full">
-          Rengo helps organizations realize the full{" "}
-          <Box as="span" display="block">
-            potential of AI
-          </Box>
-        </Text>
-        <SolidCta tone="light" href={CONTACT_HREF}>
-          Book a call
-        </SolidCta>
-      </Box>
+        {/* Title 1–5 / 1–6 / 1–4; lede and button 9–12 / 1–6 / 1–4. */}
+        <Grid12 alignItems="end" rowGap={brandSpace.gap.md}>
+          <GridCol span={{ base: "full", md: 6, lg: 5 }}>
+            <RevealBlock immediate>
+              <Text as="h1" {...TITLE_TYPE} pb={{ lg: "11px" }}>
+                Accelerating enterprise transformation through AI
+              </Text>
+            </RevealBlock>
+          </GridCol>
+          <GridCol
+            start={{ base: 1, lg: 9 }}
+            span={{ base: "full", md: 6, lg: 4 }}
+          >
+            <RevealBlock immediate delay={0.4}>
+              <Stack gap={brandSpace.gap.lg} align="flex-start">
+                <BrandText
+                  variant="lead"
+                  tone="dark"
+                  color={c.neutral.paper}
+                  css={{ textWrap: "balance" }}
+                >
+                  Rengo helps organizations realize the full potential of AI
+                </BrandText>
+                <Flex gap="12px" wrap="wrap">
+                  <Magnetic>
+                    <Button variant="secondary" size="sm" href={CONTACT_HREF}>
+                      Book a call
+                    </Button>
+                  </Magnetic>
+                </Flex>
+              </Stack>
+            </RevealBlock>
+          </GridCol>
+        </Grid12>
+      </MotionFlex>
     </Section>
-  </Box>
-);
+  );
+};
