@@ -1,6 +1,5 @@
 import { Section } from "@/components/layout/section";
 import { Box, chakra, Text } from "@chakra-ui/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 
 const QUOTES = [
@@ -40,16 +39,13 @@ export const CustomerQuotes = () => {
       py={{ base: "40px", md: "48px" }}
       minH={{ base: "500px", lg: "600px" }}
       display="grid"
-      gridTemplateColumns={{ base: "1fr 1fr", lg: "44px minmax(0, 1fr) 44px" }}
       alignContent="center"
       alignItems="center"
-      gap={{ base: "20px", lg: "32px" }}
+      gap="18px"
     >
       {/* The tallest quote sets the row height so the attribution stays put. */}
       <Box
         display="grid"
-        gridColumn={{ base: "1 / -1", lg: "2" }}
-        gridRow="1"
         justifySelf="center"
         maxW="880px"
         aria-live="polite"
@@ -104,31 +100,42 @@ export const CustomerQuotes = () => {
           </Box>
         ))}
       </Box>
-      {[
-        { label: "Previous quote", icon: ArrowLeft, step: -1 },
-        { label: "Next quote", icon: ArrowRight, step: 1 },
-      ].map(({ label, icon: Icon, step }) => (
-        <chakra.button
-          key={label}
-          type="button"
-          aria-label={label}
-          onClick={() =>
-            setCurrent((i) => (i + step + QUOTES.length) % QUOTES.length)
-          }
-          gridRow={{ base: "2", lg: "1" }}
-          gridColumn={step < 0 ? "1" : { base: "2", lg: "3" }}
-          justifySelf={step < 0 ? "end" : "start"}
-          display="grid"
-          placeItems="center"
-          boxSize="44px"
-          borderRadius="full"
-          cursor="pointer"
-          color="site.fg.strong"
-          _hover={{ bg: "site.bg.footer" }}
-        >
-          <Icon size={24} strokeWidth={1.5} aria-hidden />
-        </chakra.button>
-      ))}
+      <Box
+        display="flex"
+        justifyContent="center"
+        role="group"
+        aria-label="Choose a quote"
+      >
+        {QUOTES.map((quote, index) => (
+          <chakra.button
+            key={quote.role}
+            type="button"
+            aria-label={`Quote ${index + 1} of ${QUOTES.length}`}
+            aria-current={index === current || undefined}
+            onClick={() => setCurrent(index)}
+            w="40px"
+            h="44px"
+            display="grid"
+            placeItems="center"
+            cursor="pointer"
+            color={index === current ? "site.fg.strong" : "#c4c8cd"}
+            _hover={{ color: "site.fg.strong" }}
+            _focusVisible={{
+              outline: "2px solid",
+              outlineColor: "site.fg.strong",
+            }}
+            transition="color 200ms"
+            _motionReduce={{ transition: "none" }}
+            _before={{
+              content: '""',
+              width: "30px",
+              height: "2px",
+              borderRadius: "4px",
+              bg: "currentColor",
+            }}
+          />
+        ))}
+      </Box>
     </Section>
   );
 };

@@ -30,3 +30,6 @@ export const CONTACT_HREF = "mailto:sales@rengoai.com";
 
 /** Shared near-black for dark sections, navigation, buttons and photo overlays. */
 export const INK_BG = "#090F1A";
+
+export const PLATFORM_CARD_BG =
+  "radial-gradient(ellipse at 55% 24%, #233652, transparent 70%), #111c2b";

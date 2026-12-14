@@ -19,7 +19,7 @@ export type PageMeta = {
 };
 
 export const PLATFORM_DESCRIPTION =
-  "Rengo AI provides a managed data and AI platform, combining software with the engineering expertise to build and maintain the infrastructure behind it.";
+  "We turn your organization's data into AI that improves decisions, automates work, and drives growth.";
 
 const HOME_DESCRIPTION =
   "We build the data layer that enables AI to learn from and act on your organization’s knowledge.";

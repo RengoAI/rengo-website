@@ -7,24 +7,31 @@ import { GRID_GUTTER } from "@/theme/tokens/layout";
 
 const tints = ["#5579aa", INK.rengo400, INK.sky, "#d0e2f9"];
 
-/** Each card crops one half of the same ribbon. Leave the gutter out when stacked. */
+/** Each card crops a section of the same ribbon. */
 export const drawSharedFold = (
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
   index: number,
+  layout: "pair" | "expanding-trio" = "pair",
 ) => {
   if (height <= 0) return;
   const sample = seededRandom(15 + index);
   const scale = Math.max(0.68, Math.min(1.34, width / 649));
-  const gap = window.innerWidth >= 768 ? parseFloat(GRID_GUTTER) / width : 0;
-  const count = Math.floor(4150 * scale);
+  // Expanding cards need fixed sampling so dots stay in place as the crop stretches.
+  const expanding = layout === "expanding-trio";
+  const parts = expanding ? 3 : 2;
+  const gap =
+    !expanding && window.innerWidth >= 768
+      ? parseFloat(GRID_GUTTER) / width
+      : 0;
+  const count = expanding ? Math.round(height * 16) : Math.floor(4150 * scale);
 
   for (let i = 0; i < count; i++) {
     // Extend the sampling area past the crop so the dots meet at both edges.
     const along = sample() * 1.32 - 0.16;
     const across = sample() * 2 - 1;
-    const progress = (along + index * (1 + gap)) / (2 + gap);
+    const progress = (along + index * (1 + gap)) / (parts + gap);
     const phase = 8.43 * progress + 0.53;
     const center =
       0.51 +

@@ -6,12 +6,48 @@
   font-size: 16px;
   line-height: 1.5;
 }
-:is(.editorial, .blog, .careers) :is(h1, h2, h3) {
+/* Page-specific heading sizes must win regardless of route CSS load order. */
+:where(.editorial, .blog, .careers, .page-intro) :is(h1, h2, h3) {
   font-family: Geist, "Inter Variable", sans-serif;
   font-size: 28px;
   font-weight: 300;
   letter-spacing: -0.04em;
   line-height: 1.15;
+}
+.page-intro {
+  padding: 68px 24px 0;
+  color: var(--rengo-colors-site-fg-strong);
+}
+.page-intro > h1 + * {
+  overflow: hidden;
+  border-radius: 8px;
+}
+.page-intro h1 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin-bottom: 54px;
+}
+@media (min-width: 810px) {
+  .page-intro {
+    padding-inline: 40px;
+  }
+  .page-intro h1 {
+    font-size: 48px;
+    line-height: 1.05;
+  }
+}
+@media (min-width: 1200px) {
+  .page-intro h1 {
+    font-size: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .page-intro {
+    padding: 108px max(60px, (100% - 1680px) / 2) 0;
+  }
+  .page-intro h1 {
+    margin-bottom: 60px;
+  }
 }
 .editorial {
   padding: 64px 24px 120px;
