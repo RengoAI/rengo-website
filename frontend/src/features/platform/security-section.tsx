@@ -1,86 +1,80 @@
 import { Section } from "@/components/layout/section";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
-import { Box, SimpleGrid, Text } from "@chakra-ui/react";
-import { EyeOff, Lock, ScanSearch, ShieldCheck } from "lucide-react";
+import { Box, Text } from "@chakra-ui/react";
+import { SecurityIllustration } from "./security-illustration";
 
 const safeguards = [
   {
-    icon: ShieldCheck,
+    art: "controls",
     title: "SOC 2 Type II",
     description:
       "Independently audited controls for data protection and access.",
   },
   {
-    icon: ScanSearch,
+    art: "core",
     title: "Pen-tested",
     description: "Tested every year by independent security firms.",
   },
   {
-    icon: EyeOff,
+    art: "isolation",
     title: "No training on your data",
     description: "Your data is never used to train or improve models.",
   },
   {
-    icon: Lock,
+    art: "encryption",
     title: "Encrypted everywhere",
     description:
       "Data is encrypted in transit and at rest across the platform.",
   },
-];
+] as const;
 
 export const SecuritySection = () => (
-  <Section
-    bg="white"
-    minH={{ xl: "clamp(680px, 74svh, 760px)" }}
-    display="flex"
-    flexDirection="column"
-    justifyContent="center"
-    py={{ base: "gutterYTight", xl: "gutterY" }}
-  >
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
-      Security built for your most sensitive data
-    </Text>
-    <SimpleGrid
-      columns={{ base: 1, md: 2, xl: 4 }}
-      columnGap={{ base: "0", md: "32px" }}
-      rowGap={{ base: "32px", md: "44px" }}
-      mt={{ base: "48px", md: "56px", xl: "100px" }}
-    >
-      {safeguards.map(({ title, description, icon: Icon }) => (
-        <Box
-          key={title}
-          borderLeftWidth="1px"
-          borderColor="site.border"
-          px={{ base: "20px", lg: "28px" }}
-          py={{ base: "16px", md: "20px", xl: "36px" }}
+  <Box as="section" bg="white" pt="gutterY" pb="gutterYCompact">
+    <Section as="div" rhythm="none" mb={{ base: "24px", lg: "48px" }}>
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+        Security built for your most sensitive data
+      </Text>
+    </Section>
+    {safeguards.map(({ title, description, art }) => (
+      <Section
+        as="div"
+        key={art}
+        rhythm="none"
+        display="grid"
+        gridTemplateColumns={{ md: "1fr 24% 24%" }}
+        columnGap="min(5vw, 74px)"
+        py={{ base: "32px", md: "clamp(40px, 4.2vw, 60px)" }}
+        alignItems="start"
+        transition="background-color 180ms ease"
+        _motionReduce={{ transition: "none" }}
+        _hover={{ bg: "site.bg.footer" }}
+      >
+        <Text
+          as="h3"
+          {...CARD_TITLE}
+          fontSize={{ base: "24px", lg: "28px" }}
+          color="site.fg.strong"
         >
-          <Box
-            color="site.fg.strong"
-            mb={{ base: "24px", md: "36px", xl: "64px" }}
-          >
-            <Icon aria-hidden size={30} strokeWidth={1.5} />
-          </Box>
-          <Text
-            as="h3"
-            {...CARD_TITLE}
-            fontSize="22px"
-            color="site.fg.strong"
-            textWrap="pretty"
-          >
-            {title}
-          </Text>
-          <Text
-            mt={{ base: "12px", md: "24px" }}
-            maxW="340px"
-            fontSize="16px"
-            lineHeight="1.5"
-            color="site.fg"
-            textWrap="pretty"
-          >
-            {description}
-          </Text>
+          {title}
+        </Text>
+        <Text
+          gridColumn={{ md: 3 }}
+          mt={{ base: "12px", md: 0 }}
+          fontSize="16px"
+          lineHeight="1.5"
+          color="site.fg"
+          textWrap="pretty"
+        >
+          {description}
+        </Text>
+        <Box
+          gridColumn={{ md: 2 }}
+          gridRow={{ md: 1 }}
+          mt={{ base: "24px", md: 0 }}
+        >
+          <SecurityIllustration kind={art} />
         </Box>
-      ))}
-    </SimpleGrid>
-  </Section>
+      </Section>
+    ))}
+  </Box>
 );
