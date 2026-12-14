@@ -8,7 +8,11 @@ import {
   Section,
 } from "@/brand-system";
 import { CONTACT_HREF } from "@/components/site/site-constants";
-import { ConfluenceField } from "@/components/site/confluence-field";
+import { type ConfluencePalette } from "@/components/site/canvas/confluence";
+import {
+  ConfluenceField,
+  type FieldFactory,
+} from "@/components/site/confluence-field";
 import { Text } from "@/features/brand-site/shared";
 import { RevealBlock } from "@/features/brand-site/reveal-box";
 import { Magnetic, useScrollFade } from "@/motion";
@@ -18,7 +22,7 @@ import { motion } from "motion/react";
 import { responsiveType } from "./landing-type";
 
 /** The dark hero's ground: near-black, cooling to blue. */
-const HERO_BG = "linear-gradient(180deg, #12161c 0%, #10141e 82.465%)";
+export const HERO_BG = "linear-gradient(180deg, #12161c 0%, #10141e 82.465%)";
 
 /** Geist Header 1, Header 3 on phones, at 300. */
 const TITLE_TYPE = {
@@ -40,7 +44,18 @@ const MotionFlex = chakra(motion.div);
  * title left and the lede and button right; stacked on phones. Only the copy
  * fades: in on load, and out, lifting, as the hero scrolls off.
  */
-export const LandingHero = () => {
+export const LandingHero = ({
+  background = HERO_BG,
+  palette,
+  field,
+}: {
+  /** The hero's ground, any CSS background image. */
+  background?: string;
+  /** The particle field's colours; the hero's blues by default. */
+  palette?: ConfluencePalette;
+  /** Another particle field in place of the confluence. */
+  field?: FieldFactory;
+} = {}) => {
   const fade = useScrollFade<HTMLDivElement>();
   return (
     <Section
@@ -56,10 +71,10 @@ export const LandingHero = () => {
       minH={HERO_MIN_H}
       overflow="hidden"
       isolation="isolate"
-      bgImage={HERO_BG}
+      bgImage={background}
     >
       {/* The confluence field: its own canvas, above the copy. */}
-      <ConfluenceField />
+      <ConfluenceField palette={palette} create={field} />
       <MotionFlex
         data-motion-part="hero-content"
         style={{ opacity: fade.opacity, y: fade.y }}

@@ -1,23 +1,17 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { PhotoFinish } from "@/components/site/photo-finish";
-import { INK_BG } from "@/components/site/site-constants";
-import { CanvasFill } from "@/components/site/canvas/canvas-fill";
-import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
 import { brandColor as c } from "@/brand-system";
 import { CARD_TITLE } from "@/components/site/site-styles";
 import { sectionTitleType } from "@/features/landing/landing-type";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
-import { useRef } from "react";
 import { Link } from "react-router";
-
-import { drawSharedFold } from "./shared-fold";
 
 const Card = chakra(Link);
 
-/** Both cards' artwork: a dotted blue field over the card's ground. */
-const CARD_ART = "/img/rebrand/what-we-do-dots.webp";
+/** The French blue both cards' art is set on, shown while it loads. */
+const ART_GROUND = "#445073";
 
 const offerings = [
   {
@@ -25,32 +19,25 @@ const offerings = [
     description: "A secure foundation for your data",
     action: "Explore the platform",
     hash: "",
-    background: "#131e31",
+    /** A cube drawn in drifting particles, light on French blue. */
+    art: "/img/rebrand/what-we-do-platform-v2.webp",
   },
   {
     title: "Applied AI",
     description: "Hands-on expertise from strategy through deployment",
     action: "How we work",
     hash: "#how-we-work",
-    background: "#1c232b",
+    /** A soft pool of light with two crosshairs, on French blue. */
+    art: "/img/rebrand/what-we-do-applied-ai-v2.webp",
   },
 ];
 
 const OfferingCard = ({
   offering,
-  index,
 }: {
   offering: (typeof offerings)[number];
-  index: number;
 }) => {
-  const { title, description, action, hash, background } = offering;
-  const heading = useRef<HTMLHeadingElement>(null);
-  const fold = useStaticCanvas((ctx, width, height) => {
-    if (!heading.current) return;
-    // The heading can move up when the description wraps on narrower cards.
-    const available = heading.current.offsetTop - 10;
-    drawSharedFold(ctx, width, Math.min(available, height * 0.63), index);
-  });
+  const { title, description, action, hash, art } = offering;
 
   return (
     <Card
@@ -59,8 +46,8 @@ const OfferingCard = ({
       isolation="isolate"
       overflow="hidden"
       borderRadius="12px"
-      bg={background}
-      color="site.fg.onDark"
+      bg={ART_GROUND}
+      color={c.neutral.white}
       display="flex"
       flexDirection="column"
       alignItems="center"
@@ -71,10 +58,6 @@ const OfferingCard = ({
       pb={{ base: "32px", lg: "clamp(44px, 4vw, 64px)" }}
       minH={{ base: "380px", lg: "clamp(440px, 42vw, 600px)" }}
       css={{
-        "&:is(:hover, :focus-visible) canvas": {
-          opacity: 1,
-          filter: "brightness(1.24)",
-        },
         // The button appears on hover or focus; it keeps its space, so the
         // text above it doesn't move. Touch screens, with no hover, show it.
         "@media (hover: hover)": {
@@ -99,27 +82,12 @@ const OfferingCard = ({
         position="absolute"
         inset="0"
         zIndex="-1"
-        backgroundImage={`url(${CARD_ART})`}
+        backgroundImage={`url(${art})`}
         backgroundSize="cover"
-        backgroundPosition="center top"
-      />
-      {/* Darkens the lower half, where the title and description sit. */}
-      <Box
-        position="absolute"
-        inset="0"
-        zIndex="-1"
-        bgImage="linear-gradient(180deg, transparent 35%, rgba(9, 15, 26, 0.55) 62%, rgba(9, 15, 26, 0.8) 100%)"
+        backgroundPosition="center"
       />
       <PhotoFinish />
-      <CanvasFill
-        ref={fold}
-        pointerEvents="none"
-        opacity={0.87}
-        transition="opacity 350ms, filter 350ms"
-        _motionReduce={{ transition: "none" }}
-      />
       <Text
-        ref={heading}
         position="relative"
         as="h3"
         {...CARD_TITLE}
@@ -156,13 +124,13 @@ const OfferingCard = ({
 };
 
 export const WhatWeDoSection = () => (
-  <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
+  <Section rhythm="compact" bg={c.neutral.paper}>
     <Text
       as="h2"
       {...sectionTitleType}
       fontWeight={350}
       textWrap="balance"
-      color={c.neutral.paper}
+      color={c.blue.ink}
     >
       Our technology and expertise
     </Text>
@@ -171,8 +139,8 @@ export const WhatWeDoSection = () => (
       gap="gridGutter"
       mt={{ base: "16px", md: "40px" }}
     >
-      {offerings.map((offering, index) => (
-        <OfferingCard key={offering.title} offering={offering} index={index} />
+      {offerings.map((offering) => (
+        <OfferingCard key={offering.title} offering={offering} />
       ))}
     </SimpleGrid>
   </Section>

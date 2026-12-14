@@ -8,7 +8,6 @@ import {
   Section,
   Surface,
 } from "@/brand-system";
-import { photos, type SitePhoto } from "@/components/site/photos";
 import { Text } from "@/features/brand-site/shared";
 import { RevealGroup, duration, ease } from "@/motion";
 import { Box, chakra } from "@chakra-ui/react";
@@ -17,11 +16,14 @@ import { forwardRef } from "react";
 
 import { sectionTitleType } from "./landing-type";
 
+/** Each card's photo, cropped to the card as the brand drafts frame it. */
+const ART = "/img/rebrand/solutions";
+
 const SOLUTIONS = [
-  { title: "Operational Value Creation", photo: photos.valueCreation },
-  { title: "Portfolio Management", photo: photos.portfolioManagement },
-  { title: "Investor Relations", photo: photos.investorRelations },
-  { title: "Legal & Compliance", photo: photos.legalCompliance },
+  { title: "Operational Value Creation", src: `${ART}/value-creation.webp` },
+  { title: "Portfolio Management", src: `${ART}/portfolio-management.webp` },
+  { title: "Investor Relations", src: `${ART}/investor-relations.webp` },
+  { title: "Legal & Compliance", src: `${ART}/legal-compliance.webp` },
 ];
 
 const Img = chakra("img");
@@ -31,13 +33,7 @@ const MotionBox = chakra(motion.div);
  * A photo card with its title inside, in paper type along the bottom, over a
  * soft dark fade that keeps it legible on any photo.
  */
-const SolutionCard = ({
-  title,
-  photo,
-}: {
-  title: string;
-  photo: SitePhoto;
-}) => (
+const SolutionCard = ({ title, src }: { title: string; src: string }) => (
   <Surface
     as="article"
     bg="transparent"
@@ -47,13 +43,12 @@ const SolutionCard = ({
   >
     <Box flexShrink={0} h="339px">
       <Img
-        src={photo.src}
+        src={src}
         alt=""
         loading="lazy"
         w="full"
         h="full"
         objectFit="cover"
-        objectPosition={photo.position ?? "center"}
         display="block"
       />
     </Box>

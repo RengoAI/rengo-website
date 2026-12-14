@@ -12,19 +12,24 @@ import React, { useRef } from "react";
  * The landing page: the dark dot hero, with the nav's light text over it
  * until the solutions reach the bar, then the light page's sections.
  */
-export const LandingPage: React.FC = () => {
+export const LandingPage = ({
+  hero,
+}: {
+  /** Overrides for the hero's ground and particle colours. */
+  hero?: React.ComponentProps<typeof LandingHero>;
+}) => {
   const afterHero = useRef<HTMLDivElement>(null);
   return (
     <>
       <SiteNav overlay darkHero trigger={afterHero} />
       <Box as="main" id="main">
-        <LandingHero />
+        <LandingHero {...hero} />
         <SolutionsSection ref={afterHero} />
         <LandingIntro />
         <WhatWeDoSection />
         <CustomerQuotes />
       </Box>
-      <SiteFooter />
+      <SiteFooter variant="stipple" />
     </>
   );
 };

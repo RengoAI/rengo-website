@@ -53,6 +53,7 @@ export const rootRoute = route(
     styleguide: route("/styleguide", {}, {}),
     brandSystem: route("/brand-system", {}, {}),
     brandSystemColors: route("/brand-system/colors", {}, {}),
+    heroLab: route("/hero-lab", {}, {}),
     companyRedirect: route("/company", {}, {}),
     notFound: route("/*", {}, {}),
   },

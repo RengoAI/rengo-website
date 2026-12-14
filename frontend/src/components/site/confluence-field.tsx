@@ -2,6 +2,7 @@ import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import {
   type ConfluenceConfig,
   type ConfluencePalette,
+  type ConfluenceSurface,
   createConfluence,
 } from "@/components/site/canvas/confluence";
 import { INK } from "@/components/site/canvas/ink";
@@ -22,6 +23,12 @@ export const HERO_PALETTE: ConfluencePalette = {
   glow: INK.sky,
 };
 
+/** Builds a particle field on a canvas, or returns undefined without WebGL. */
+export type FieldFactory = (
+  canvas: HTMLCanvasElement,
+  palette: ConfluencePalette,
+) => ConfluenceSurface | undefined;
+
 /** The hero's field: its neck three quarters of the way across. */
 const HERO_CONFIG: Partial<ConfluenceConfig> = { neckAt: 0.75 };
 
@@ -37,29 +44,40 @@ const STILL_AT = 0.3;
 export const ConfluenceField = ({
   palette = HERO_PALETTE,
   config = HERO_CONFIG,
+  create,
 }: {
   palette?: ConfluencePalette;
   config?: Partial<ConfluenceConfig>;
+  /** Builds another field on the canvas in place of the confluence. */
+  create?: FieldFactory;
 }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
   const reduced = usePrefersReducedMotion();
+  const field = useRef<ConfluenceSurface>(undefined);
+  // The palette is read when the field is built and applied live after, so
+  // recolouring never rebuilds it.
+  const paletteRef = useRef(palette);
+  paletteRef.current = palette;
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || fallback) return;
-    const field = createConfluence(canvas, palette, config);
-    if (!field) {
+    const surface = create
+      ? create(canvas, paletteRef.current)
+      : createConfluence(canvas, paletteRef.current, config);
+    if (!surface) {
       setFallback(true);
       return;
     }
+    field.current = surface;
 
     // The art fills the space above the heading, less a little air.
     const heading = canvas.closest("section")?.querySelector("h1");
     const fit = () => {
       const top = canvas.getBoundingClientRect().top;
       const title = heading?.getBoundingClientRect().top;
-      field.resize(title === undefined ? undefined : title - top - 24);
+      surface.resize(title === undefined ? undefined : title - top - 24);
     };
     const resize = new ResizeObserver(fit);
     resize.observe(canvas);
@@ -67,12 +85,12 @@ export const ConfluenceField = ({
     fit();
 
     let frame: number | undefined;
-    let elapsed = STILL_AT * field.loopPeriod;
+    let elapsed = STILL_AT * surface.loopPeriod;
     let last = 0;
     const tick = (now: number) => {
       elapsed += last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
-      field.draw(elapsed);
+      surface.draw(elapsed);
       frame = requestAnimationFrame(tick);
     };
     const stop = () => {
@@ -86,7 +104,7 @@ export const ConfluenceField = ({
       else if (!entry.isIntersecting) stop();
     });
     visible.observe(canvas);
-    field.draw(elapsed);
+    surface.draw(elapsed);
 
     const lost = () => setFallback(true);
     canvas.addEventListener("webglcontextlost", lost);
@@ -95,9 +113,12 @@ export const ConfluenceField = ({
       visible.disconnect();
       resize.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
-      field.dispose();
+      surface.dispose();
+      field.current = undefined;
     };
-  }, [fallback, reduced, palette, config]);
+  }, [fallback, reduced, config, create]);
+
+  useEffect(() => field.current?.setPalette(palette), [palette]);
 
   return (
     <Box

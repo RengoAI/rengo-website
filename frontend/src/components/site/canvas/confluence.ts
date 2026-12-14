@@ -44,6 +44,16 @@ export type ConfluenceConfig = {
   /** Opacity, far to near, and in the grid. */
   opacity: [number, number];
   gridOpacity: number;
+  /**
+   * What leaves the neck: the ordered dot grid, or a dense stream of fine
+   * dots that flares into a cone, brightest along its axis.
+   */
+  outflow: "grid" | "cone";
+  /** The cone's dots, its half height at the right edge as a share of the
+   * envelope's, and how it opens (1 straight-sided, above 1 a trumpet). */
+  coneParticles: number;
+  coneSpread: number;
+  coneFlare: number;
 };
 
 /** Far particles, near ones (and the grid), and the glow at the neck. */
@@ -70,6 +80,10 @@ export const CONFLUENCE_DEFAULTS: ConfluenceConfig = {
   gridDotSize: 3.4,
   opacity: [0.42, 0.88],
   gridOpacity: 0.72,
+  outflow: "grid",
+  coneParticles: 42000,
+  coneSpread: 0.85,
+  coneFlare: 1.25,
 };
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -81,6 +95,25 @@ const seeded = (seed: number) => () => {
 };
 
 /**
+ * The output grid's size: about square cells, as many rows as fit the
+ * envelope's full height at the columns' pitch.
+ */
+const gridShape = (c: ConfluenceConfig) => {
+  const loop = c.sheets * c.pitch;
+  const rows = Math.max(
+    2,
+    Math.round(c.particles / (c.sheets * c.depthLayers)),
+  );
+  const count = c.sheets * c.depthLayers * rows;
+  const gridRows = Math.max(
+    2,
+    Math.round(Math.sqrt((count * 2 * c.halfHeight) / loop)),
+  );
+  const gridCols = Math.ceil(count / gridRows);
+  return { loop, rows, count, gridRows, gridCols, spacing: loop / gridCols };
+};
+
+/**
  * Per-particle constants. `lattice` is (x0, depth, v): the start along the
  * loop, 0 far to 1 near, and the height in the envelope, -1 to 1. `motion` is
  * (phase, sway cycles per loop, sway amplitude, scatter); `grid` is the
@@ -88,12 +121,7 @@ const seeded = (seed: number) => () => {
  */
 const buildField = (c: ConfluenceConfig) => {
   const random = seeded(0x4c8e53b9);
-  const loop = c.sheets * c.pitch;
-  const rows = Math.max(
-    2,
-    Math.round(c.particles / (c.sheets * c.depthLayers)),
-  );
-  const count = c.sheets * c.depthLayers * rows;
+  const { rows, count, gridRows, gridCols, spacing } = gridShape(c);
   const lattice = new Float32Array(count * 3);
   const motion = new Float32Array(count * 4);
   const grid = new Float32Array(count * 2);
@@ -120,12 +148,6 @@ const buildField = (c: ConfluenceConfig) => {
   // The grid's rows and columns are sized to keep its cells about square.
   // Columns take particles in loop order, each sorted by height, so no two
   // particles share a cell and none crosses another on the way in.
-  const gridRows = Math.max(
-    2,
-    Math.round(Math.sqrt((count * 2 * c.halfHeight) / loop)),
-  );
-  const gridCols = Math.ceil(count / gridRows);
-  const spacing = loop / gridCols;
   const at = (id: number, axis: number) => lattice[id * 3 + axis];
   const order = Array.from({ length: count }, (_, i) => i).sort(
     (a, b) => at(a, 0) - at(b, 0) || at(a, 1) - at(b, 1) || at(a, 2) - at(b, 2),
@@ -206,6 +228,7 @@ void main() {
   color = mix(color, glowTint, .35 * glow * (1. - gridMix));
   float alpha = min(.94, mix(mix(${f(c.opacity[0])}, ${f(c.opacity[1])}, layer), ${f(c.gridOpacity)}, gridMix)
     * mix(.73, 1.1, pulse) * light);
+  ${c.outflow === "cone" ? "alpha *= 1. - smoothstep(-110., -20., x);" : ""}
   pigment = vec4(color * alpha, alpha);
 }`;
   const fragment = `
@@ -220,10 +243,20 @@ void main() {
 };
 
 /** Any CSS colour as 0–1 RGB. */
-const rgb = (color: string) =>
+export const rgb = (color: string) =>
   parseToRgba(color)
     .slice(0, 3)
     .map((v) => v / 255);
+
+/**
+ * Switches off every vertex attribute. A canvas keeps its WebGL context
+ * when one field replaces another on it, and an attribute the last field
+ * left on, with its buffer since deleted, fails every draw of the next.
+ */
+export const clearAttributes = (gl: WebGLRenderingContext) => {
+  const slots = gl.getParameter(gl.MAX_VERTEX_ATTRIBS) as number;
+  for (let i = 0; i < slots; i++) gl.disableVertexAttribArray(i);
+};
 
 export type ConfluenceSurface = {
   /**
@@ -233,10 +266,137 @@ export type ConfluenceSurface = {
   resize: (artHeight?: number) => void;
   /** Draws the field at `seconds` into its loop. */
   draw: (seconds: number) => void;
+  /** Recolours the field and redraws the current frame. */
+  setPalette: (palette: ConfluencePalette) => void;
   /** The loop's length in seconds: a frame at t and t + loop match. */
   loopPeriod: number;
   dispose: () => void;
 };
+
+/**
+ * Sets up the field on a WebGL canvas, with a transparent ground so the
+ * page shows through. Returns undefined when WebGL is unavailable or the
+ * shaders don't compile, for the caller to show a fallback.
+ */
+/** A compiled program, its attribute buffers, and binding them to draw. */
+const layer = (
+  gl: WebGLRenderingContext,
+  vertex: string,
+  fragment: string,
+  attributes: readonly (readonly [string, Float32Array, number])[],
+) => {
+  const program = gl.createProgram();
+  if (!program) return;
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return;
+  }
+  const bound = attributes.map(([name, data, size]) => {
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    return { buffer, size, location: gl.getAttribLocation(program, name) };
+  });
+  const uniforms = new Map<string, WebGLUniformLocation | null>();
+  return {
+    /** Makes this the drawing program, with only its attributes on. */
+    use: () => {
+      clearAttributes(gl);
+      gl.useProgram(program);
+      for (const { buffer, size, location } of bound) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+      }
+    },
+    uniform: (name: string) => {
+      if (!uniforms.has(name))
+        uniforms.set(name, gl.getUniformLocation(program, name));
+      return uniforms.get(name) ?? null;
+    },
+    dispose: () => {
+      bound.forEach(({ buffer }) => gl.deleteBuffer(buffer));
+      gl.deleteProgram(program);
+    },
+  };
+};
+
+type Layer = NonNullable<ReturnType<typeof layer>>;
+
+/**
+ * Per cone dot: (phase along the cone, lane across it from -1 to 1,
+ * crossings per loop, seed). Lanes crowd the axis, so the cone is densest
+ * there; a share spread evenly fills it out to its edges.
+ */
+const buildCone = (count: number) => {
+  const random = seeded(0x2c41f07d);
+  const dots = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    let lane: number;
+    if (random() < 0.2) lane = random() * 2 - 1;
+    else
+      do {
+        lane =
+          0.42 *
+          Math.sqrt(-2 * Math.log(1 - random())) *
+          Math.cos(2 * Math.PI * random());
+      } while (Math.abs(lane) > 1);
+    dots.set([random(), lane, 3 + Math.floor(random() * 2), random()], i * 4);
+  }
+  return dots;
+};
+
+/** The cone, in the field's world units: it leaves the neck at x = 0. */
+const coneVertex = (c: ConfluenceConfig) => `
+precision highp float;
+attribute vec4 cone;
+uniform vec2 scale;
+uniform vec2 offset;
+uniform float time;
+uniform float throat;
+uniform float dotPixels;
+uniform vec3 far;
+uniform vec3 near;
+uniform vec3 glowTint;
+varying vec4 pigment;
+
+void main() {
+  // The canvas's right edge, in world units.
+  float end = (1. - offset.x) / scale.x + 20.;
+  float loop = time;
+  // From just inside the neck, where the field above fades out.
+  float x = fract(cone.x + loop * cone.z) * (end + 40.) - 40.;
+  float d = clamp(x / (end - 20.), 0., 1.);
+  float lane = cone.y;
+  float halfW = throat + ${f(c.coneSpread * c.halfHeight)} * pow(d, ${f(c.coneFlare)});
+  float sway = sin(6.2831853 * (loop * (2. + floor(cone.w * 4.)) + cone.w * 7.))
+    + .5 * sin(6.2831853 * (loop * (5. + floor(cone.w * 3.)) + cone.w * 13.));
+  float y = lane * halfW + sway * 6. * d * (.4 + abs(lane));
+
+  float axis = abs(lane);
+  vec3 color = mix(glowTint, near, smoothstep(0., .55, axis + d * .35));
+  color = mix(color, far, smoothstep(.35, 1., axis) * smoothstep(0., .5, d));
+  float alpha = .6
+    * (1. - .55 * smoothstep(.45, 1., axis) * smoothstep(0., .3, d))
+    * smoothstep(-40., 0., x)
+    * (1. - smoothstep(.93, 1., d));
+
+  gl_Position = vec4(vec2(x, y) * scale + offset, 0., 1.);
+  gl_PointSize = dotPixels;
+  pigment = vec4(color * alpha, alpha);
+}`;
 
 /**
  * Sets up the field on a WebGL canvas, with a transparent ground so the
@@ -257,48 +417,41 @@ export const createConfluence = (
   if (!gl) return;
 
   const { vertex, fragment, loopPeriod } = shaders(config);
-  const program = gl.createProgram();
-  if (!program) return;
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) return;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return;
-  }
-  gl.useProgram(program);
-
   const field = buildField(config);
-  const buffers = (
-    [
-      ["lattice", field.lattice, 3],
-      ["motion", field.motion, 4],
-      ["grid", field.grid, 2],
-    ] as const
-  ).map(([name, data, size]) => {
-    const buffer = gl.createBuffer();
-    const location = gl.getAttribLocation(program, name);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(location);
-    gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
-    return buffer;
-  });
+  const main = layer(gl, vertex, fragment, [
+    ["lattice", field.lattice, 3],
+    ["motion", field.motion, 4],
+    ["grid", field.grid, 2],
+  ]);
+  if (!main) return;
+  const layers: { layer: Layer; count: number; loopTime: boolean }[] = [
+    { layer: main, count: field.count, loopTime: false },
+  ];
+  if (config.outflow === "cone") {
+    const cone = layer(gl, coneVertex(config), fragment, [
+      ["cone", buildCone(config.coneParticles), 4],
+    ]);
+    if (!cone) {
+      main.dispose();
+      return;
+    }
+    layers.push({ layer: cone, count: config.coneParticles, loopTime: true });
+  }
 
-  const uniform = (name: string) => gl.getUniformLocation(program, name);
-  gl.uniform3fv(uniform("far"), rgb(palette.far));
-  gl.uniform3fv(uniform("near"), rgb(palette.near));
-  gl.uniform3fv(uniform("glowTint"), rgb(palette.glow));
-  const time = uniform("time");
+  /** Sets a uniform on every layer that has it. */
+  const everywhere = (apply: (layer: Layer) => void) => {
+    for (const { layer } of layers) {
+      layer.use();
+      apply(layer);
+    }
+  };
+  const colour = (next: ConfluencePalette) =>
+    everywhere((l) => {
+      gl.uniform3fv(l.uniform("far"), rgb(next.far));
+      gl.uniform3fv(l.uniform("near"), rgb(next.near));
+      gl.uniform3fv(l.uniform("glowTint"), rgb(next.glow));
+    });
+  colour(palette);
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -308,8 +461,16 @@ export const createConfluence = (
   const draw = (seconds: number) => {
     current = seconds % loopPeriod;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(time, current);
-    gl.drawArrays(gl.POINTS, 0, field.count);
+    for (const { layer, count, loopTime } of layers) {
+      layer.use();
+      // The cone's time is the share of the loop gone, so its whole
+      // crossings per loop keep it seamless.
+      gl.uniform1f(
+        layer.uniform("time"),
+        loopTime ? current / loopPeriod : current,
+      );
+      gl.drawArrays(gl.POINTS, 0, count);
+    }
   };
 
   const resize = (artHeight?: number) => {
@@ -326,20 +487,28 @@ export const createConfluence = (
       Math.max(width / 1800, 0.45),
       art / (2.3 * config.halfHeight),
     );
-    gl.uniform2f(uniform("scale"), (2 * s) / width, (2 * s) / height);
-    gl.uniform2f(uniform("offset"), 2 * config.neckAt - 1, 1 - art / height);
-    gl.uniform1f(uniform("pixels"), s * dpr);
-    gl.uniform1f(uniform("throat"), config.throatPx / (2 * s));
+    everywhere((l) => {
+      gl.uniform2f(l.uniform("scale"), (2 * s) / width, (2 * s) / height);
+      gl.uniform2f(
+        l.uniform("offset"),
+        2 * config.neckAt - 1,
+        1 - art / height,
+      );
+      gl.uniform1f(l.uniform("pixels"), s * dpr);
+      gl.uniform1f(l.uniform("dotPixels"), 1.7 * dpr);
+      gl.uniform1f(l.uniform("throat"), config.throatPx / (2 * s));
+    });
     draw(current);
   };
 
   return {
     resize,
     draw,
-    loopPeriod,
-    dispose: () => {
-      buffers.forEach((buffer) => gl.deleteBuffer(buffer));
-      gl.deleteProgram(program);
+    setPalette: (next) => {
+      colour(next);
+      draw(current);
     },
+    loopPeriod,
+    dispose: () => layers.forEach(({ layer }) => layer.dispose()),
   };
 };

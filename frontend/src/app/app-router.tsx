@@ -7,6 +7,7 @@ import {
 } from "@/features/brand-system/brand-system-routes";
 import { blogRoutes } from "@/features/blog/blog-routes";
 import { careersRoutes } from "@/features/careers/careers-routes";
+import { heroLabRoutes } from "@/features/hero-lab/hero-lab-routes";
 import {
   landingRoutes,
   legacyLandingRedirect,
@@ -36,6 +37,7 @@ const STANDALONE_ROUTES: RouteObject[] = [
   styleguideRoutes,
   brandSystemRoutes,
   brandSystemColorsRoutes,
+  heroLabRoutes,
   {
     id: "companyRedirect",
     path: "company",
