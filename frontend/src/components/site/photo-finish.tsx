@@ -61,8 +61,14 @@ export const SoftFocusPhoto = ({
       h="full"
       objectFit="cover"
       objectPosition={photo.position}
-      filter="blur(clamp(0.9px, 0.102vw, 1.5px)) saturate(0.59)"
-      opacity={photo.opacity ?? 0.69}
+      filter={{
+        base: "blur(0.45px) saturate(0.65) brightness(1.1)",
+        md: "blur(clamp(0.9px, 0.102vw, 1.5px)) saturate(0.59)",
+      }}
+      opacity={{
+        base: (photo.opacity ?? 0.69) + 0.1,
+        md: photo.opacity ?? 0.69,
+      }}
       transform="scale(1.055)"
       css={{
         maskImage: behindTitle
@@ -73,7 +79,10 @@ export const SoftFocusPhoto = ({
     <Box
       position="absolute"
       inset={0}
-      backdropFilter="blur(clamp(14px, 1.25vw, 18px))"
+      backdropFilter={{
+        base: "blur(clamp(5px, 1.6vw, 10px))",
+        md: "blur(clamp(14px, 1.25vw, 18px))",
+      }}
       css={{
         maskImage: `radial-gradient(ellipse 68% 67% at ${photo.focus}, transparent 4%, rgba(0,0,0,0.54) 34%, black 76%)`,
       }}

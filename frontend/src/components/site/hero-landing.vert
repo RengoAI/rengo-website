@@ -19,12 +19,14 @@ struct Strand {
   float twist;
 };
 
-Strand strand(float t, float band) {
+Strand strand(float t, float band, float compact) {
+  // Extend the loose dots without moving the join or changing horizontal speed.
+  t -= .12 * smoothstep(0., .37, t) * (1. - smoothstep(.37, JOIN_AT, t));
   float breathe = .54 * sin(time * .14);
-  float center = .506 + .094 * sin(7.88 * t + .99 + breathe)
-                      + .036 * sin(13.8 * t - .48 - .64 * breathe);
+  float center = .506 + mix(.094, .062, compact) * sin(7.88 * t + .99 + breathe)
+                      + mix(.036, .008, compact) * sin(13.8 * t - .48 - .64 * breathe);
   if (t >= JOIN_AT) {
-    // All four bands leave the same point as a single ribbon.
+    // All bands leave the same point as a single ribbon.
     float exitT = (t - JOIN_AT) / (1. - JOIN_AT);
     float width = .104 * soften(pow(exitT, .95));
     float twist = .3 + 1.3 * exitT + .24 * sin(time * .20);
@@ -34,8 +36,9 @@ Strand strand(float t, float band) {
   // Give the loose input dots room to settle before narrowing the bands.
   float settle = smoothstep(.012, .424, t);
   float scatter = .67 * pow(max(0., 1. - settle), 1.25);
-  float taper = soften(cos(.5 * PI * clamp((t - .48) / (JOIN_AT - .48), 0., 1.)));
-  float gap = .179 + .009 * sin(6.1 * t + time * .27);
+  float startTaper = mix(.48, .35, compact);
+  float taper = soften(cos(.5 * PI * clamp((t - startTaper) / (JOIN_AT - startTaper), 0., 1.)));
+  float gap = mix(.179, .135, compact) + .009 * sin(6.1 * t + time * .27);
   float drift = .015 * cos(6.7 * t + .48 * band + time * .22);
   center = mix(.50, center + (band * gap + drift + .041) * taper, smoothstep(.005, .349, t));
   float twist = 9.85 * t + .40 * band + time * .25 - 2.28 + .18 * sin(.23 * time + band);
@@ -54,8 +57,18 @@ void main() {
   float tint = randomAt(seed + 9u);
   float weight = randomAt(seed + 10u);
 
-  // Four bands, each with 16 lanes of 100 dots. Give each lane a stable speed.
-  float band = float(id % 4u) - 1.5;
+  // Tall phone layouts need more horizontal room for each fold to converge.
+  vec2 bounds = vec2(viewport.x, min(artHeight, viewport.x * .95));
+  float aspect = bounds.x / bounds.y;
+  float compact = 1. - smoothstep(1.1, 1.8, aspect);
+  float bands = aspect < 1.3 || bounds.y < 220. || bounds.x < 360. ? 2.
+              : aspect < 1.8 || bounds.x < 960. ? 3. : 4.;
+  float index = float(id % 4u);
+  if (index >= bands) {
+    gl_Position = vec4(2., 2., 0., 1.);
+    return;
+  }
+  float band = index * 3. / (bands - 1.) - 1.5;
   float lane = float((id / 4u) % 16u);
   float unit = 2. * (lane + .31 * (glint - .5)) / 15. - 1.;
   float row = randomAt((id % 64u) + 1973u);
@@ -63,19 +76,13 @@ void main() {
   float phase = fract((float(id / 64u) + .79 * start + row) / 100. + time * speed);
   float t = phase * 1.024 - .012;
 
-  // On phones the flow rises toward the nav. Crop both ends equally for
-  // the dots and the cursor so the highlight stays under the pointer.
-  bool phone = viewport.x < 768.;
-  vec2 bounds = vec2(viewport.x, artHeight);
-  vec2 mouse = pointer.xy / bounds;
-  float aim = phone ? 1. - mouse.y : mouse.x;
-  float crossAim = phone ? mouse.x : mouse.y;
-  if (phone) {
-    t = mix(.09, .976, t);
-    aim = mix(.09, .976, aim);
-  }
+  // Center a horizontal flow in the space above the heading.
+  vec2 offset = vec2(0., (artHeight - bounds.y) * .5);
+  vec2 mouse = (pointer.xy - offset) / bounds;
+  float aim = mouse.x;
+  float crossAim = mouse.y;
 
-  Strand path = strand(t, band);
+  Strand path = strand(t, band, compact);
   float depth = unit * cos(path.twist);
   float skew = .085 * unit * unit * cos(2. * path.twist) + .137 * (shade - .5);
   float fold = unit * (.88 * sin(path.twist) + .12) + skew + .046 * (tint - .5);
@@ -87,13 +94,13 @@ void main() {
   float lens = pointer.z * smoothstep(-.1, .045, aim) * (1. - smoothstep(.981, 1.08, aim));
   float trace = 0.;
   if (lens > 0.) {
-    Strand profile = strand(aim, band);
+    Strand profile = strand(aim, band, compact);
     float selected = pulse((crossAim - profile.center) / (.04 + profile.width * .59)) * lens;
     float local = lens * pulse((t - aim) / .14) * pulse((y - crossAim) / .178);
     trace = clamp(.80 * selected + .60 * local, 0., 1.);
     y = mix(y, aligned, .88 * local);
   }
-  vec2 pos = phone ? vec2(y, 1. - (t - .09) / .886) : vec2(t, y);
+  vec2 pos = vec2(t, y);
 
   float focus = t >= JOIN_AT ? 1. - smoothstep(.848, .874, t) : smoothstep(.81, JOIN_AT, t);
   float settled = 1. - smoothstep(.02, .24, path.scatter);
@@ -109,11 +116,10 @@ void main() {
   float share = mix(1. - .145 * settled, .30, smoothstep(.81, .876, t)) - .065 * focus;
   alpha *= mix(.09, 1., smoothstep(density - .11, density + .11, max(.12, share)));
   float edge = smoothstep(.005, .112, pos.y) * (1. - smoothstep(.872, .99, pos.y));
-  if (phone) edge *= smoothstep(0., .1, pos.x) * (1. - smoothstep(.9, 1., pos.x));
   float scale = clamp(min(bounds.x / 1350., bounds.y / 580.), .63, 1.28);
   float size = 1.04 + .49 * weight + .46 * pow(glint, 6.) + .18 * depth + .25 * gleam + .36 * trace;
   radius = scale * size * pixelRatio;
   gl_PointSize = radius * 2. + 1.;
   pigment = vec4(blue / 255., min(1., alpha) * edge);
-  gl_Position = vec4(pos * bounds / viewport * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+  gl_Position = vec4((pos * bounds + offset) / viewport * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
 }
