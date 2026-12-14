@@ -47,6 +47,7 @@ export const SolidCta = ({
     fontFamily="body"
     fontSize={size === "nav" ? "13px" : "14px"}
     fontWeight={400}
+    letterSpacing="normal"
     lineHeight="20px"
     whiteSpace="nowrap"
     cursor="pointer"

@@ -27,7 +27,7 @@ export const Logo: React.FC<LogoProps> = ({
   const wordmark = (
     <Text
       fontSize="xl"
-      fontFamily="heading"
+      fontFamily="wordmark"
       letterSpacing="-0.04em"
       color={color}
     >

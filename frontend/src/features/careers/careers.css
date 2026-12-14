@@ -1,12 +1,7 @@
 .careers {
   --inset: 24px;
   --section-space: 80px;
-  --heading: 34px;
-  --role-size: 24px;
   color: var(--rengo-colors-site-fg-strong);
-}
-.careers h2 {
-  font-size: var(--heading);
 }
 .careers-intro .soft-focus-photo {
   width: 100%;
@@ -17,9 +12,6 @@
   display: grid;
   place-items: center;
   text-align: center;
-}
-.careers-statement h2 {
-  font-size: 28px;
 }
 .careers-statement h2 > span {
   display: block;
@@ -49,7 +41,6 @@
 }
 .careers-roles > h2 {
   margin: 0 var(--inset) 32px;
-  line-height: 1.23;
 }
 .careers-roles ul {
   list-style: none;
@@ -62,7 +53,6 @@
   color: inherit;
 }
 .careers-role h3 {
-  font-size: var(--role-size);
   position: relative;
 }
 .careers-role .soft-focus-photo {
@@ -74,10 +64,6 @@
 .careers-role p,
 .careers-contact div {
   margin-top: 16px;
-  color: var(--rengo-colors-site-fg-muted);
-  font-size: 17px;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
 }
 .careers-contact {
   margin-inline: var(--inset);
@@ -85,6 +71,7 @@
   border-top: 1px solid rgba(21, 23, 24, 0.1);
 }
 .careers-contact div {
+  color: var(--rengo-colors-site-fg-muted);
   display: grid;
   gap: 12px;
   justify-items: start;
@@ -95,16 +82,11 @@
 @media (min-width: 810px) {
   .careers {
     --inset: 40px;
-    --heading: 42px;
-    --role-size: 22px;
     --section-space: 100px;
   }
   .careers-intro .soft-focus-photo {
     aspect-ratio: 1.65;
     max-height: none;
-  }
-  .careers-statement h2 {
-    font-size: 42px;
   }
   .careers-roles > h2 {
     margin-bottom: 48px;
@@ -125,29 +107,14 @@
   .careers-contact div {
     grid-column: 3;
     margin: 0;
-    font-size: 16px;
-    line-height: 24px;
-  }
-}
-@media (min-width: 1200px) {
-  .careers-roles > h2 {
-    font-size: 48px;
-    line-height: 1.1;
   }
 }
 @media (min-width: 1440px) {
   .careers {
     --inset: max(60px, (100% - 1680px) / 2);
-    --heading: 40px;
-    --role-size: 28px;
     --section-space: 120px;
   }
-  .careers-statement h2 {
-    font-size: 62px;
-  }
   .careers-roles > h2 {
-    font-size: 40px;
-    line-height: 1.225;
     margin-bottom: 65px;
   }
 }
@@ -164,7 +131,7 @@
     transform: scaleX(0);
   }
   .careers-role:is(:hover, :focus-visible) {
-    background: #f5f5f5;
+    background: var(--rengo-colors-site-bg-footer);
   }
   .careers-role:is(:hover, :focus-visible) h3 {
     padding-left: 52px;

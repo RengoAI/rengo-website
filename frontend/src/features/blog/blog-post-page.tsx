@@ -1,3 +1,4 @@
+import "@fontsource-variable/eb-garamond";
 import { rootRoute } from "@/app/app-routes";
 import {
   ARTICLE_INK as INK,
@@ -193,7 +194,7 @@ const emphasise = (text: string, phrases: string[] = []): React.ReactNode => {
   const escaped = phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return text.split(new RegExp(`(${escaped.join("|")})`)).map((part, i) =>
     phrases.includes(part) ? (
-      <chakra.strong key={i} fontWeight={700}>
+      <chakra.strong key={i} fontWeight={500}>
         {part}
       </chakra.strong>
     ) : (
@@ -250,6 +251,7 @@ export const BlogPostPage: React.FC = () => {
 
   return (
     <Editorial
+      articleProse
       title={post.title}
       description={post.dek}
       image={<img src={post.cover} alt="" />}
@@ -262,7 +264,7 @@ export const BlogPostPage: React.FC = () => {
     >
       {post.shortVersion && (
         <>
-          <h2>The short version</h2>
+          <chakra.h2 textStyle="site.subheading">The short version</chakra.h2>
           <p>{post.shortVersion}</p>
         </>
       )}

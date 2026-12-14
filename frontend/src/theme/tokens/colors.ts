@@ -2,6 +2,7 @@ import { defineTokens } from "@chakra-ui/react";
 import { rgba } from "color2k";
 
 export const colors = defineTokens.colors({
+  nearBlack: { value: "#090F1A" },
   transparent: { value: "transparent" },
   current: { value: "currentColor" },
   black: { value: "#09090B" },

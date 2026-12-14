@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import { chakra } from "@chakra-ui/react";
 import "@/components/site/editorial.css";
 
 export const LegalHeader = ({
@@ -10,6 +10,6 @@ export const LegalHeader = ({
 }) => (
   <header className="editorial legal-header">
     <div className="editorial-meta">Effective: {effective}</div>
-    <h1>{title}</h1>
+    <chakra.h1 textStyle="site.reading">{title}</chakra.h1>
   </header>
 );

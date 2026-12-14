@@ -15,7 +15,7 @@ export const colorVar = (token: string) =>
 /** The text links' hover: a quick fade. */
 export const hoverFade = {
   transition: "opacity 150ms ease",
-  _hover: { opacity: 0.6 },
+  _hover: { opacity: 0.75 },
 } as const;
 
 /**
@@ -106,18 +106,8 @@ export const tiledRuleX = (edge: "top" | "bottom") =>
     },
   }) as const;
 
-/**
- * Every section's title: light and set tight, after Wonderful's, at 40px
- * from lg (28px on phones, 32px on tablets).
- */
 export const SECTION_TITLE = {
-  textStyle: "h4",
-  fontSize: { base: "28px", md: "32px", lg: "40px" },
-  fontWeight: 350,
-  lineHeight: "1.15",
-  letterSpacing: "-0.02em",
-  // Even lines, never a lone word on the last, and no wider than about
-  // two dozen words' measure, so every title breaks onto two lines alike.
+  textStyle: "site.section",
   textWrap: "balance",
   maxW: "600px",
 } as const;
@@ -130,9 +120,4 @@ export const DISPLAY_TYPE = {
   lineHeight: 60 / 56,
 } as const;
 
-export const CARD_TITLE = {
-  fontFamily: "body",
-  fontWeight: 400,
-  letterSpacing: "-0.035em",
-  lineHeight: 33 / 28,
-} as const;
+export const CARD_TITLE = { textStyle: "site.card" } as const;

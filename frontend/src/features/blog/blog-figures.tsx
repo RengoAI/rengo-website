@@ -70,15 +70,11 @@ const Label: React.FC<{
   </text>
 );
 
-/**
- * A branch's YES or NO, as in the sales materials: about 70% of the steps'
- * size, medium-weight capitals spaced wide, in the slate of the headings rather
- * than grey, so they read as labels on the line.
- */
+/** Keep the YES and NO labels legible when the diagram scales down. */
 const Branch: React.FC<{ x: number; y: number; children: string }> = (
   props,
 ) => (
-  <Label {...props} size={9} weight={500} fill={C.branch} spacing="0.14em" />
+  <Label {...props} size={11} weight={500} fill={C.branch} spacing="0.14em" />
 );
 
 /** Line height of a label's lines, in chart units. */

@@ -111,8 +111,8 @@ const OfferingCard = ({
         as="h3"
         {...CARD_TITLE}
         fontSize={{
-          base: "min(8.5cqw, 26px)",
-          lg: "min(8.5cqw, 28px)",
+          base: "min(8.5cqw, 1.5rem)",
+          lg: "min(8.5cqw, 1.75rem)",
         }}
         whiteSpace="nowrap"
       >
@@ -137,13 +137,7 @@ const OfferingCard = ({
 
 export const WhatWeDoSection = () => (
   <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
-    <Text
-      as="h2"
-      {...SECTION_TITLE}
-      maxW="full"
-      fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
-      color="site.fg.onDark"
-    >
+    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
       Our technology and expertise
     </Text>
     <SimpleGrid

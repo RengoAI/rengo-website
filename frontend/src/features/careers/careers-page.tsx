@@ -6,9 +6,8 @@ import { photos } from "@/components/site/photos";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { OPEN_ROLES } from "@/features/careers/open-roles";
-import "@fontsource-variable/inter";
 import "@/components/site/editorial.css";
-import { Box } from "@chakra-ui/react";
+import { Box, chakra } from "@chakra-ui/react";
 import { Link } from "react-router";
 import "./careers.css";
 
@@ -32,14 +31,14 @@ export const CareersPage = () => (
     <Box as="main" id="main">
       <div className="careers">
         <header className="page-intro careers-intro">
-          <h1>Careers at Rengo AI</h1>
+          <chakra.h1 textStyle="site.page">Careers at Rengo AI</chakra.h1>
           <SoftFocusPhoto photo={photos.newYork} fetchPriority="high" />
         </header>
         <Section className="careers-statement" minH={INTRO_MIN_H}>
-          <h2>
+          <chakra.h2 textStyle="site.statement">
             <span>{revealWords("We’re a team of builders", 0)}</span>
             <span>{revealWords("From world-class engineering teams", 15)}</span>
-          </h2>
+          </chakra.h2>
         </Section>
         <Box
           as="section"
@@ -47,7 +46,7 @@ export const CareersPage = () => (
           id="open-roles"
           scrollMarginTop={`${NAV_H + 40}px`}
         >
-          <h2>Open roles</h2>
+          <chakra.h2 textStyle="site.section">Open roles</chakra.h2>
           <ul>
             {OPEN_ROLES.map((role) => (
               <li key={role.id}>
@@ -55,15 +54,17 @@ export const CareersPage = () => (
                   to={rootRoute({}).careers({}).role({ roleId: role.id }).$}
                   className="careers-role"
                 >
-                  <h3>{role.team}</h3>
-                  <p>{role.summary}</p>
+                  <chakra.h3 textStyle="site.card">{role.team}</chakra.h3>
+                  <chakra.p textStyle="body.md" color="site.fg">
+                    {role.summary}
+                  </chakra.p>
                   <SoftFocusPhoto photo={role.image} loading="lazy" />
                 </Link>
               </li>
             ))}
           </ul>
           <div className="careers-contact">
-            <h2>Join us</h2>
+            <chakra.h2 textStyle="site.section">Join us</chakra.h2>
             <div>
               <a href="mailto:careers@rengoai.com">careers@rengoai.com</a>
               <Link to={rootRoute({}).legal({}).privacyPolicy({}).$}>

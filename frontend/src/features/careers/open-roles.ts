@@ -48,11 +48,6 @@ const ABOUT_RENGO: JobSection = {
   ],
 };
 
-const THE_ROLE_OPENING: JobContentBlock = {
-  type: "paragraph",
-  text: "AI is fundamentally changing how engineering is performed. Engineers used to live on the factory line building the product. The job is now to be the one building the factory. This role is for people who own end-to-end technical outcomes and stay effective when the problem is still ambiguous.",
-};
-
 /** Benefits, with the role's salary range on the compensation line: New
  * York City requires a pay range on every posting for a role based there. */
 const benefits = (salaryRange: string): JobSection => ({
@@ -76,7 +71,7 @@ const HOW_RENGO_IS_DIFFERENT: JobSection = {
   blocks: [
     {
       type: "paragraph",
-      text: "A typical engineer here owns a product surface area that would normally be covered by an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.",
+      text: "Here, you'll own work that would normally take an entire team. You'll have outsized autonomy over the products and features you build, and you'll be working at the frontier of what it means to design a product entirely around AI.",
     },
     {
       type: "paragraph",
@@ -86,16 +81,16 @@ const HOW_RENGO_IS_DIFFERENT: JobSection = {
 };
 
 /** Both Member of Technical Staff roles' salary range. */
-const ENGINEERING_SALARY_RANGE = "$165,000 - $290,000";
+const SALARY_RANGE = "$165,000 - $290,000";
 
-const engineeringRole = ({
+const technicalStaffRole = ({
   id,
   team,
   image,
   summary,
   roleFocus,
   whatYoullDo,
-  specialty,
+  qualifications,
 }: {
   id: string;
   team: string;
@@ -103,7 +98,7 @@ const engineeringRole = ({
   summary: string;
   roleFocus: string;
   whatYoullDo: string[];
-  specialty: string;
+  qualifications: string[];
 }): OpenRole => ({
   id,
   title: `Member of Technical Staff, ${team}`,
@@ -117,7 +112,7 @@ const engineeringRole = ({
     ABOUT_RENGO,
     {
       heading: "The role",
-      blocks: [THE_ROLE_OPENING, { type: "paragraph", text: roleFocus }],
+      blocks: [{ type: "paragraph", text: roleFocus }],
     },
     {
       heading: "What you'll do",
@@ -129,25 +124,24 @@ const engineeringRole = ({
         {
           type: "list",
           items: [
-            "Engineering experience, with deep care for the craft. You've shipped complete products end-to-end and write production-ready code across multiple disciplines.",
-            specialty,
-            "Extreme ownership. You jump in without instruction, treat no job as too big or too small, and want to shape strategy and culture.",
+            ...qualifications,
+            "You take responsibility for a problem from the first conversation through launch and follow up to see whether you solved it.",
           ],
         },
       ],
     },
-    benefits(ENGINEERING_SALARY_RANGE),
+    benefits(SALARY_RANGE),
     HOW_RENGO_IS_DIFFERENT,
   ],
 });
 
 export const OPEN_ROLES: readonly OpenRole[] = [
-  engineeringRole({
+  technicalStaffRole({
     id: "member-of-technical-staff-data-infrastructure",
     team: "Data Infrastructure",
     image: photos.dataInfrastructure,
     summary:
-      "Build the governed data foundation that turns fragmented knowledge into a source of truth applications and agents can run on.",
+      "Design the systems that make enterprise data reliable enough to power decisions, applications, and AI agents.",
     roleFocus:
       "You'll work on a small, high-caliber team building Rengo's data foundation: ingestion, structured context, permissions, and lineage. You'll set technical direction, write code, and be the person the team looks to when something is hard.",
     whatYoullDo: [
@@ -156,25 +150,29 @@ export const OPEN_ROLES: readonly OpenRole[] = [
       "Own problems end-to-end, from an ambiguous brief to something a business runs every day.",
       "Work close to the workflows we're automating when that's what it takes to get the product right.",
     ],
-    specialty:
-      "Specific interest in applying software engineering fundamentals to data systems. You care about structure, lineage, and design that holds up under real use.",
+    qualifications: [
+      "You've shipped complete products end-to-end and write production-ready code across multiple disciplines.",
+      "You care about how data is structured, where it came from, and who can access it.",
+    ],
   }),
-  engineeringRole({
+  technicalStaffRole({
     id: "member-of-technical-staff-applied-ai",
     team: "Applied AI",
     image: photos.appliedAI,
     summary:
-      "Build the applications and agents that turn proprietary knowledge into operating leverage.",
+      "Work alongside customers to understand their day-to-day work and build AI tools that take repetitive tasks off their hands.",
     roleFocus:
-      "You'll work on a small, high-caliber team building the applications and agents that run on Rengo's data foundation. You'll set technical direction, write code, and be the person the team looks to when something is hard.",
+      "You'll work alongside the people who use our products. You'll learn how they make decisions, build a first version with them, and refine it as they put it to work.",
     whatYoullDo: [
-      "Design and ship production applications and agents on top of the governed data foundation.",
-      "Build AI that teams can actually use - source-backed, permissioned, and reliable enough to inform a decision.",
-      "Own problems end-to-end, from an ambiguous brief to something a business runs every day.",
-      "Work close to the workflows we're automating when that's what it takes to get the product right.",
+      "Follow a task from start to finish with a customer and identify where AI could save time or improve a decision.",
+      "Build and test applications and agents using the customer's own data.",
+      "Check answers against their sources and make sure people only see information they have permission to access.",
+      "Stay involved after launch to see what works and what still needs attention.",
     ],
-    specialty:
-      "Specific interest in applying software engineering fundamentals to AI systems. You care about balancing frontier model capabilities with good system design.",
+    qualifications: [
+      "You can take a problem someone describes in a conversation and turn it into a working prototype.",
+      "You know how to test an AI tool on real examples, spot where it falls short, and explain the tradeoffs to the people using it.",
+    ],
   }),
 ] as const;
 

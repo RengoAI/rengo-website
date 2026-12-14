@@ -34,13 +34,7 @@ export const FoundationSection = () => {
         <Text as="h2" {...SECTION_TITLE} color="site.fg.strong">
           The operating layer for enterprise AI
         </Text>
-        <Text
-          mt="16px"
-          fontSize={{ base: "16px", lg: "18px" }}
-          lineHeight="1.5"
-          color="site.fg"
-          textWrap="pretty"
-        >
+        <Text mt="16px" textStyle="site.lead" color="site.fg" textWrap="pretty">
           {PLATFORM_DESCRIPTION}
         </Text>
       </Box>

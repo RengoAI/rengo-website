@@ -41,8 +41,8 @@ export const LandingHero: React.FC = () => (
         as="h1"
         {...DISPLAY_TYPE}
         fontSize={{
-          base: "clamp(26px, calc(8.8vw - 3px), 36px)",
-          lg: "min(56px, 4vw)",
+          base: "clamp(1.75rem, 8.2vw, 2.25rem)",
+          lg: "min(3.5rem, 4vw)",
         }}
         textWrap="balance"
         color="white"
@@ -58,14 +58,7 @@ export const LandingHero: React.FC = () => (
         alignItems="flex-start"
         gap="16px"
       >
-        <Text
-          textStyle="body.md"
-          fontSize="18px"
-          lineHeight="28px"
-          letterSpacing="normal"
-          color="white"
-          w="full"
-        >
+        <Text textStyle="site.lead" color="white" w="full">
           Rengo helps organizations realize the full{" "}
           <Box as="span" display="block">
             potential of AI

@@ -1,3 +1,4 @@
+import "@fontsource-variable/eb-garamond";
 import { Grid, GridCol } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { GRID_COLUMNS } from "@/theme/tokens/layout";
@@ -10,81 +11,49 @@ import React from "react";
  * from the token file.
  */
 
-const TYPE_SPECIMENS: {
-  style: string;
-  label: string;
-  sample: string;
-}[] = [
+const TYPE_SPECIMENS = [
   {
-    style: "h1",
-    label: "60 / -0.06em / 1.0",
-    sample: "Ready to make your data your alpha?",
+    style: "site.page",
+    label: "38–64 / 350",
+    sample: "Data Intelligence Platform",
   },
   {
-    style: "h2",
-    label: "44 / -0.05em / 1.05",
-    sample: "How our system performs",
+    style: "site.statement",
+    label: "28–44 / 350",
+    sample: "We’re a team of builders",
   },
   {
-    style: "h3",
-    label: "32 / -0.02em / 1.1",
-    sample: "Building your intelligent data layer",
+    style: "site.section",
+    label: "28–40 / 350",
+    sample: "Bringing AI to the heart of your business",
+  },
+  { style: "site.reading", label: "34–40 / 350", sample: "The Opportunity" },
+  { style: "site.card", label: "24–28 / 400", sample: "Define the strategy" },
+  { style: "site.subheading", label: "22 / 400", sample: "What you bring" },
+  {
+    style: "site.quote",
+    label: "22–34 / 400",
+    sample: "A secure foundation for your data",
   },
   {
-    style: "h4",
-    label: "32 / -0.05em / 1.1",
-    sample: "How your workflows could be agent-driven",
-  },
-  {
-    style: "h5",
-    label: "24 / -0.04em / 1.15",
-    sample: "An agent-ready data foundation",
-  },
-  {
-    style: "h6",
-    label: "20 / -0.02em / 1.2",
-    sample: "Compare new deals without rebuilding context",
-  },
-  {
-    style: "d1",
-    label: "Serrif 60 / -0.04em / 1.0",
-    sample: "Ready to make your data your alpha?",
-  },
-  {
-    style: "d2",
-    label: "Serrif 44 / -0.04em / 1.0",
-    sample: "26 % time saved",
-  },
-  {
-    style: "d3",
-    label: "Serrif 36 / -0.035em / 1.0",
-    sample: "Building your intelligent data layer",
-  },
-  {
-    style: "d4",
-    label: "Serrif 26 / -0.03em / 1.0",
-    sample: "Compare new deals without rebuilding context",
-  },
-  {
-    style: "d5",
-    label: "Serrif 20 / -0.02em / 1.25",
-    sample: "“The platform does the heavy lifting.”",
+    style: "site.lead",
+    label: "16–18 / 400",
+    sample: "Rengo helps organizations realize the full potential of AI",
   },
   {
     style: "body.md",
-    label: "16 / -0.04em / 1.4",
+    label: "16 / 400",
     sample:
-      "We're the embedded partner that builds the data intelligence layer for AI systems to learn and act from your firm's knowledge.",
+      "We connect your systems, organize your data, and build the tools your team needs to put it to work.",
   },
+  { style: "body.sm", label: "14 / 400", sample: "Book a call" },
   {
-    style: "body.sm",
-    label: "14 / -0.02em / 1.4",
+    style: "site.prose",
+    label: "20 / 400",
     sample:
-      "We connect your source systems, structure them into a permissioned ontology, and build applications and agents for your work.",
+      "AI is fundamentally changing how people work and how software is built.",
   },
-  { style: "label", label: "12 / +0.02em / 1.2", sample: "Investor relations" },
-  { style: "caption", label: "10 / +0.02em / 1.0", sample: "Your systems" },
-];
+] as const;
 
 const STEPS = [100, 200, 300, 400, 500, 600, 700, 800];
 
@@ -134,6 +103,7 @@ const SEMANTIC_GROUPS: { group: string; tokens: string[] }[] = [
     group: "site.border",
     tokens: [
       "DEFAULT",
+      "control",
       "dashed",
       "dashedSubtle",
       "dashedOnTint",
@@ -191,14 +161,13 @@ export const StyleguidePage: React.FC = () => (
         </Box>
       </Text>
       <Text textStyle="body.md" color="site.fg.muted" maxW="60ch" mt={5}>
-        Tokens and layout primitives only. Every value traces back to the
-        marketing site Figma; nothing here is a finished component.
+        Responsive type, color and layout used on the Rengo AI website.
       </Text>
     </Section>
 
     {/* --- Typography -------------------------------------------------- */}
     <Section mb="100px">
-      <Heading note="Two scales at matching sizes: h1–h6 in Geist Regular for structural headings, d1–d5 in Serrif Light for the display voice. Serrif runs looser at every step — it carries more weight, so the same tracking would close its counters up.">
+      <Heading note="Geist for headings and interface copy, EB Garamond for article prose. Labels show size in pixels and font weight.">
         Type scale
       </Heading>
       <Box
@@ -371,7 +340,7 @@ export const StyleguidePage: React.FC = () => (
           Full-bleed background, content inset by the same 40px gutter as every
           light section above it.
         </Text>
-        <Text textStyle="d2" color="site.fg.onDark" mt={8}>
+        <Text textStyle="site.section" color="site.fg.onDark" mt={8}>
           1 month
         </Text>
       </Section>

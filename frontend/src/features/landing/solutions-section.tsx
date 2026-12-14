@@ -81,14 +81,7 @@ export const SolutionsSection = () => {
         flexWrap="wrap"
         gap="12px"
       >
-        <Text
-          as="h2"
-          {...SECTION_TITLE}
-          maxW="full"
-          textWrap="nowrap"
-          fontSize={{ base: "clamp(15px, 5vw, 32px)", lg: "40px" }}
-          color="site.fg.strong"
-        >
+        <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
           Bringing AI to the heart of your business
         </Text>
         <Box display="flex" ml="auto" gap="8px">
@@ -158,9 +151,8 @@ export const SolutionsSection = () => {
               pt="96px"
               px="24px"
               pb="24px"
-              bgImage={`linear-gradient(transparent, ${INK_BG}3d 65%, ${INK_BG}78)`}
+              bgImage={`linear-gradient(transparent, ${INK_BG}85 55%, ${INK_BG}b3)`}
               {...CARD_TITLE}
-              fontSize={{ base: "22px", lg: "clamp(22px, 2vw, 28px)" }}
               textWrap="balance"
               color="site.fg.onDark"
             >
