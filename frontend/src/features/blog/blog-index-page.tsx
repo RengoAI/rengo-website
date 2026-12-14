@@ -85,7 +85,7 @@ export const BlogIndexPage = () => {
           {posts.map((post) => (
             <li key={post.slug}>
               <Link to={postPath(post.slug)}>
-                <img src={post.cover} alt="" loading="lazy" />
+                <img src={post.thumbnail ?? post.cover} alt="" loading="lazy" />
                 <CardHeading>{post.title}</CardHeading>
                 <time dateTime={post.date}>
                   {formatPostDateShort(post.date)}

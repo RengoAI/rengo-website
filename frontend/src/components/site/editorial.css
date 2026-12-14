@@ -54,6 +54,9 @@
   border-radius: 8px;
   margin: 60px auto;
 }
+.editorial-cover > img {
+  border-radius: 12px;
+}
 .editorial-cover > * {
   width: 100%;
   height: 100%;

@@ -33,6 +33,7 @@ export type PostBlock =
 export type Post = {
   slug: string;
   cover: string;
+  thumbnail?: string;
   category: string;
   title: string;
   /** A line under the title, if the source has one. */
@@ -164,6 +165,7 @@ const FILES_VS_DATABASE: Post = {
  */
 const THE_OPPORTUNITY: Post = {
   cover: "/img/blog/opportunity.webp",
+  thumbnail: "/img/blog/opportunity-small.webp",
   category: "Applied AI",
   slug: "the-opportunity",
   title: "The Opportunity",

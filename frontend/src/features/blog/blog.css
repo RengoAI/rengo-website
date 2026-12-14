@@ -8,11 +8,17 @@
   width: 100%;
   aspect-ratio: 1.5;
   object-fit: cover;
-  border-radius: 8px;
-  transition: opacity 0.2s;
+  border-radius: 12px;
+  outline: 1px solid #48658b12;
+  outline-offset: -1px;
 }
-.blog a:hover img {
-  opacity: 0.9;
+@media (prefers-reduced-motion: no-preference) {
+  .blog img {
+    transition: filter 350ms;
+  }
+}
+.blog a:is(:hover, :focus-visible) img {
+  filter: saturate(1.2);
 }
 .blog time {
   display: block;
