@@ -1,14 +1,12 @@
 import { Section } from "@/components/layout/section";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
-import { photos } from "@/components/site/photos";
-import { INK_BG } from "@/components/site/site-constants";
+import { photos, type SitePhoto } from "@/components/site/photos";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const SOLUTIONS = [
+const SOLUTIONS: { title: string; photo: SitePhoto }[] = [
   { title: "Operational Value Creation", photo: photos.valueCreation },
   { title: "Portfolio Management", photo: photos.portfolioManagement },
   { title: "Investor Relations", photo: photos.investorRelations },
@@ -143,7 +141,26 @@ export const SolutionsSection = () => {
             display="flex"
             alignItems="flex-end"
           >
-            <SoftFocusPhoto photo={photo} loading="lazy" behindTitle />
+            <chakra.img
+              src={photo.src}
+              alt=""
+              loading="lazy"
+              position="absolute"
+              inset="0"
+              w="full"
+              h="full"
+              objectFit="cover"
+              objectPosition={photo.position ?? "center"}
+            />
+            <Box
+              aria-hidden
+              position="absolute"
+              inset="0"
+              top="auto"
+              h="45%"
+              bgImage="linear-gradient(180deg, transparent, rgb(44 43 49 / 70%))"
+              pointerEvents="none"
+            />
             <Text
               as="h3"
               position="relative"
@@ -151,7 +168,6 @@ export const SolutionsSection = () => {
               pt="96px"
               px="24px"
               pb="24px"
-              bgImage={`linear-gradient(transparent, ${INK_BG}85 55%, ${INK_BG}b3)`}
               {...CARD_TITLE}
               textWrap="balance"
               color="site.fg.onDark"
