@@ -1,6 +1,7 @@
-import { chakra } from "@chakra-ui/react";
-import "@/components/site/editorial.css";
+import { PageHero } from "@/components/site/editorial";
 
+/** A policy's opening: its effective date over its title, set over the
+ * reading column the text runs in. */
 export const LegalHeader = ({
   title,
   effective,
@@ -8,8 +9,9 @@ export const LegalHeader = ({
   title: string;
   effective: string;
 }) => (
-  <header className="editorial legal-header">
-    <div className="editorial-meta">Effective: {effective}</div>
-    <chakra.h1 textStyle="site.reading">{title}</chakra.h1>
-  </header>
+  <PageHero
+    title={title}
+    meta={["Legal", `Effective: ${effective}`]}
+    layout="reading"
+  />
 );

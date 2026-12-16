@@ -1,10 +1,12 @@
+import { brandColor, brandFonts, brandSemantic } from "@/brand-system";
 import { colorVar } from "@/components/site/site-styles";
 import { Box } from "@chakra-ui/react";
 import React from "react";
 
 /**
  * The blog's flowcharts, drawn as SVG so they stay sharp and scale with the
- * column, in the Business Overview's colours (`site.figure.*`) so they
+ * column, set in Geist on brand surfaces, the marks in the Business
+ * Overview's colours (`site.figure.*`) so they
  * match the document they come from.
  */
 
@@ -12,11 +14,11 @@ const C = {
   line: colorVar("site.figure.line"),
   /** Rengo's own path through a chart, drawn darker. */
   lineStrong: colorVar("site.figure.lineStrong"),
-  node: colorVar("site.bg.raised"),
+  node: brandColor.neutral.white,
   /** The steps' and questions' outline: the faintest rule, so the shapes
    * sit quietly and the connectors carry the flow. */
-  nodeStroke: colorVar("border.subtle"),
-  text: colorVar("site.fg.strong"),
+  nodeStroke: brandColor.gray[225],
+  text: brandSemantic["primary-text"],
   /** YES and NO. */
   branch: colorVar("site.figure.lineStrong"),
   /** Named marks, such as "Structured database". */
@@ -26,7 +28,7 @@ const C = {
   arriveFg: colorVar("site.figure.arriveFg"),
 };
 
-const FONT = "var(--rengo-fonts-body)";
+const FONT = brandFonts.sans;
 const NODE_H = 32;
 
 // --- Drawing primitives ------------------------------------------------------

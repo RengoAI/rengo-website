@@ -1,7 +1,7 @@
 import { colors } from "@/theme/tokens/colors";
 
 /** Height of the site nav bar, px. Heroes that run up behind it add it back. */
-export const NAV_H = 52;
+export const NAV_H = 60;
 
 /**
  * Tallest the big sections stretch to fill the screen, px. Past this a tall

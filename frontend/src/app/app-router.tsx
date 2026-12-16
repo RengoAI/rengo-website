@@ -1,8 +1,13 @@
 import { SiteShell } from "@/app/site-shell";
 import NotFoundPage from "@/components/empty/app-not-found-page";
 import { RouteErrorPage } from "@/components/error/route-error-page";
+import {
+  brandSystemColorsRoutes,
+  brandSystemRoutes,
+} from "@/features/brand-system/brand-system-routes";
 import { blogRoutes } from "@/features/blog/blog-routes";
 import { careersRoutes } from "@/features/careers/careers-routes";
+import { heroLabRoutes } from "@/features/hero-lab/hero-lab-routes";
 import {
   landingRoutes,
   legacyLandingRedirect,
@@ -26,10 +31,31 @@ const STANDALONE_ROUTES: RouteObject[] = [
       return { Component: PlatformPage };
     },
   },
+  {
+    id: "valueCreation",
+    path: "value-creation",
+    lazy: async () => {
+      const { ValueCreationPage } =
+        await import("@/features/solutions/solution-pages");
+      return { Component: ValueCreationPage };
+    },
+  },
+  {
+    id: "investorRelations",
+    path: "investor-relations",
+    lazy: async () => {
+      const { InvestorRelationsPage } =
+        await import("@/features/solutions/solution-pages");
+      return { Component: InvestorRelationsPage };
+    },
+  },
   careersRoutes,
   blogRoutes,
   legalRoutes,
   styleguideRoutes,
+  brandSystemRoutes,
+  brandSystemColorsRoutes,
+  heroLabRoutes,
   {
     id: "companyRedirect",
     path: "company",

@@ -1,3 +1,4 @@
+import { brandColor as c, brandFonts } from "@/brand-system";
 import { Section } from "@/components/layout/section";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -26,6 +27,12 @@ const QUOTES = [
   },
 ];
 
+const Img = chakra("img");
+
+/**
+ * The quotes, left-aligned beside an office photo (483 × 526 in the
+ * mockup), with the attribution and the quote picker under the quote.
+ */
 export const CustomerQuotes = () => {
   const [current, setCurrent] = useState(0);
 
@@ -34,104 +41,128 @@ export const CustomerQuotes = () => {
       aria-label="What our customers say"
       aria-roledescription="carousel"
       rhythm="none"
-      bg="white"
-      textAlign="center"
-      py={{ base: "40px", md: "48px" }}
-      minH={{ base: "500px", lg: "600px" }}
+      bg="#fafafa"
+      pt={{ base: "72px", lg: "133px" }}
+      pb={{ base: "72px", lg: "36px" }}
       display="grid"
-      alignContent="center"
-      alignItems="center"
-      gap="18px"
+      gridTemplateColumns={{
+        base: "1fr",
+        lg: "minmax(0, 880px) minmax(0, 483px)",
+      }}
+      justifyContent="space-between"
+      alignItems="start"
+      gap={{ base: "48px", lg: "32px" }}
     >
-      {/* The tallest quote sets the row height so the attribution stays put. */}
-      <Box
-        display="grid"
-        justifySelf="center"
-        maxW="880px"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {QUOTES.map((q, index) => (
-          <Box
-            as="figure"
-            key={q.role}
-            gridArea="1 / 1"
-            display="grid"
-            gridTemplateRows="1fr auto"
-            alignItems="center"
-            gap="32px"
-            aria-hidden={index !== current}
-            visibility={index === current ? "visible" : "hidden"}
-            opacity={index === current ? 1 : 0}
-            transition={
-              index === current
-                ? "opacity 280ms ease 130ms"
-                : "opacity 130ms ease, visibility 0s 130ms"
-            }
-            _motionReduce={{ transition: "none" }}
-          >
-            <Text
-              as="blockquote"
-              transform={index === current ? "none" : "translateY(6px)"}
+      <Box display="grid" gap="13px" justifyItems="start">
+        <Box
+          display="grid"
+          position="relative"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {QUOTES.map((q, index) => (
+            <Box
+              as="figure"
+              key={q.role}
+              gridArea="1 / 1"
+              // Only the shown quote takes space, so the picker sits right
+              // under its attribution; the photo sets the section's height.
+              position={index === current ? "relative" : "absolute"}
+              inset={index === current ? undefined : "0 0 auto 0"}
+              display="grid"
+              alignContent="start"
+              gap="33px"
+              aria-hidden={index !== current}
+              visibility={index === current ? "visible" : "hidden"}
+              opacity={index === current ? 1 : 0}
               transition={
                 index === current
-                  ? "transform 320ms ease-out 130ms"
-                  : "transform 0s 130ms"
+                  ? "opacity 280ms ease 130ms"
+                  : "opacity 130ms ease, visibility 0s 130ms"
               }
-              _motionReduce={{ transition: "none", transform: "none" }}
-              textStyle="site.quote"
-              textWrap="balance"
-              color="site.fg.strong"
+              _motionReduce={{ transition: "none" }}
             >
-              {q.quote}
-            </Text>
-            <Box as="figcaption" fontSize="16px" lineHeight="1.5">
-              <Text color="site.fg.strong" fontWeight={500}>
-                {q.role}
+              <Text
+                as="blockquote"
+                transform={index === current ? "none" : "translateY(6px)"}
+                transition={
+                  index === current
+                    ? "transform 320ms ease-out 130ms"
+                    : "transform 0s 130ms"
+                }
+                _motionReduce={{ transition: "none", transform: "none" }}
+                fontFamily={brandFonts.display}
+                fontWeight={400}
+                fontSize={{ base: "28px", md: "36px" }}
+                lineHeight="1.2"
+                letterSpacing="-0.88px"
+                textWrap="balance"
+                color={c.blue.ink}
+              >
+                {q.quote}
               </Text>
-              <Text color="site.fg.muted" fontSize="14px">
-                {q.size} {q.firm}
-              </Text>
+              <Box
+                as="figcaption"
+                pl={{ lg: "9px" }}
+                fontSize="14px"
+                lineHeight="20px"
+                letterSpacing="-0.15px"
+                color={c.blue.ink}
+              >
+                <Text fontWeight={500}>{q.role}</Text>
+                <Text>
+                  {q.size} {q.firm}
+                </Text>
+              </Box>
             </Box>
-          </Box>
-        ))}
+          ))}
+        </Box>
+        <Box
+          display="flex"
+          ml={{ lg: "9px" }}
+          role="group"
+          aria-label="Choose a quote"
+        >
+          {QUOTES.map((quote, index) => (
+            <chakra.button
+              key={quote.role}
+              type="button"
+              aria-label={`Quote ${index + 1} of ${QUOTES.length}`}
+              aria-current={index === current || undefined}
+              onClick={() => setCurrent(index)}
+              w="40px"
+              h="44px"
+              display="grid"
+              placeItems="center"
+              cursor="pointer"
+              color={index === current ? "#151718" : "#858f9a"}
+              _hover={{ color: "#151718" }}
+              _focusVisible={{
+                outline: "2px solid",
+                outlineColor: "site.fg.strong",
+              }}
+              transition="color 200ms"
+              _motionReduce={{ transition: "none" }}
+              _before={{
+                content: '""',
+                width: "30px",
+                height: "2px",
+                borderRadius: "4px",
+                bg: "currentColor",
+              }}
+            />
+          ))}
+        </Box>
       </Box>
-      <Box
-        display="flex"
-        justifyContent="center"
-        role="group"
-        aria-label="Choose a quote"
-      >
-        {QUOTES.map((quote, index) => (
-          <chakra.button
-            key={quote.role}
-            type="button"
-            aria-label={`Quote ${index + 1} of ${QUOTES.length}`}
-            aria-current={index === current || undefined}
-            onClick={() => setCurrent(index)}
-            w="40px"
-            h="44px"
-            display="grid"
-            placeItems="center"
-            cursor="pointer"
-            color={index === current ? "site.fg.strong" : "site.border.control"}
-            _hover={{ color: "site.fg.strong" }}
-            _focusVisible={{
-              outline: "2px solid",
-              outlineColor: "site.fg.strong",
-            }}
-            transition="color 200ms"
-            _motionReduce={{ transition: "none" }}
-            _before={{
-              content: '""',
-              width: "30px",
-              height: "2px",
-              borderRadius: "4px",
-              bg: "currentColor",
-            }}
-          />
-        ))}
-      </Box>
+      <Img
+        src="/img/rebrand/home/quote-office.webp"
+        alt=""
+        loading="lazy"
+        display="block"
+        w="full"
+        aspectRatio="483 / 526"
+        objectFit="cover"
+      />
     </Section>
   );
 };

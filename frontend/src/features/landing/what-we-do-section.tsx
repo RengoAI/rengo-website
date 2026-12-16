@@ -1,56 +1,45 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
-import { PhotoFinish } from "@/components/site/photo-finish";
-import { INK_BG } from "@/components/site/site-constants";
-import { CanvasFill } from "@/components/site/canvas/canvas-fill";
-import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { brandColor as c } from "@/brand-system";
+import { sectionTitleType } from "@/features/landing/landing-type";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
-import { SolidCta } from "@/components/site/solid-cta";
-import { useRef } from "react";
 import { Link } from "react-router";
 
-import { drawSharedFold } from "./shared-fold";
-
 const Card = chakra(Link);
+const Img = chakra("img");
 
+const ART = "/img/rebrand/home";
+
+/**
+ * Each card's art: an Ink halftone study, light dots on mid blue, set high
+ * in the card as the mockup places it (544px square at (78, -82) in a
+ * 670 × 495 card; the ellipse 548px at (62, -78)).
+ */
 const offerings = [
   {
-    title: "Data Intelligence Platform",
+    title: "Data infrastructure",
     description: "A secure foundation for your data",
-    action: "Explore the platform",
     hash: "",
-    photo: "investor-relations",
-    background: "#131e31",
-    scale: "scale(3, 1.12)",
+    art: `${ART}/ink-nodes.webp`,
+    ground: "#434d6b",
+    place: { left: "11.64%", top: "-16.57%", w: "81.19%" },
   },
   {
     title: "Applied AI",
     description: "Hands-on expertise from strategy through deployment",
-    action: "How we work",
     hash: "#how-we-work",
-    photo: "legal-compliance",
-    background: "#1c232b",
-    scale: "scale(1.08)",
+    art: `${ART}/ink-ellipse.webp`,
+    ground: "#444e6b",
+    place: { left: "9.25%", top: "-15.76%", w: "81.79%" },
   },
 ];
 
 const OfferingCard = ({
   offering,
-  index,
 }: {
   offering: (typeof offerings)[number];
-  index: number;
 }) => {
-  const { title, description, action, hash, photo, background, scale } =
-    offering;
-  const heading = useRef<HTMLHeadingElement>(null);
-  const fold = useStaticCanvas((ctx, width, height) => {
-    if (!heading.current) return;
-    // The heading can move up when the description wraps on narrower cards.
-    const available = heading.current.offsetTop - 10;
-    drawSharedFold(ctx, width, Math.min(available, height * 0.63), index);
-  });
+  const { title, description, hash, art, ground, place } = offering;
 
   return (
     <Card
@@ -58,95 +47,92 @@ const OfferingCard = ({
       position="relative"
       isolation="isolate"
       overflow="hidden"
-      borderRadius="12px"
-      bg={background}
-      color="site.fg.onDark"
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      justifyContent="flex-end"
-      textAlign="center"
-      containerType="inline-size"
-      px={{ base: "16px", lg: "24px" }}
-      pb={{ base: "32px", lg: "clamp(44px, 4vw, 64px)" }}
-      minH={{ base: "380px", lg: "clamp(440px, 42vw, 600px)" }}
-      css={{
-        "&:is(:hover, :focus-visible) canvas": {
-          opacity: 1,
-          filter: "brightness(1.24)",
-        },
-      }}
+      borderRadius="8px"
+      bg={ground}
+      color={c.neutral.white}
+      display="block"
+      aspectRatio={{ base: "670 / 560", md: "670 / 495" }}
       _focusVisible={{
         outline: "2px solid",
         outlineOffset: "4px",
         outlineColor: "site.fg.strong",
       }}
     >
+      <Img
+        src={art}
+        alt=""
+        loading="lazy"
+        position="absolute"
+        left={place.left}
+        top={place.top}
+        w={place.w}
+        aspectRatio="1"
+        maxW="none"
+      />
+      {/* A soft navy band under the text, as the mockup's blurred rectangle. */}
+      <Box
+        aria-hidden
+        position="absolute"
+        left="-1.5%"
+        right="-1.5%"
+        bottom="-6%"
+        h="29%"
+        bg="#1a345380"
+        filter="blur(50px)"
+      />
       <Box
         position="absolute"
-        inset="0"
-        zIndex="-1"
-        backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
-        backgroundSize="cover"
-        backgroundPosition="center top"
-        filter="blur(20px) saturate(0.59)"
-        opacity={0.36}
-        transform={scale}
-        css={{
-          maskImage:
-            "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
-        }}
-      />
-      <PhotoFinish />
-      <CanvasFill
-        ref={fold}
-        pointerEvents="none"
-        opacity={0.87}
-        transition="opacity 350ms, filter 350ms"
-        _motionReduce={{ transition: "none" }}
-      />
-      <Text
-        ref={heading}
-        position="relative"
-        as="h3"
-        {...CARD_TITLE}
-        fontSize={{
-          base: "min(8.5cqw, 1.5rem)",
-          lg: "min(8.5cqw, 1.75rem)",
-        }}
-        whiteSpace="nowrap"
+        left={{ base: "20px", md: "34px" }}
+        right={{ base: "20px", md: "34px" }}
+        bottom={{ base: "24px", md: "33px" }}
+        display="flex"
+        flexDirection="column"
+        gap="4px"
       >
-        {title}
-      </Text>
-      <Text
-        position="relative"
-        mt="12px"
-        minH={{ md: "2lh", lg: "auto" }}
-        fontSize="16px"
-        lineHeight="25px"
-        textWrap="balance"
-      >
-        {description}
-      </Text>
-      <SolidCta embedded tone="light" mt={{ base: "20px", lg: "28px" }}>
-        {action}
-      </SolidCta>
+        <Text
+          as="h3"
+          fontSize="24px"
+          lineHeight="33px"
+          fontWeight={450}
+          letterSpacing="-0.32px"
+        >
+          {title}
+        </Text>
+        <Text
+          fontSize="16px"
+          lineHeight="1.2"
+          letterSpacing="-0.31px"
+          color={c.neutral.paper}
+          textWrap="balance"
+        >
+          {description}
+        </Text>
+      </Box>
     </Card>
   );
 };
 
 export const WhatWeDoSection = () => (
-  <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+  <Section rhythm="compact" bg={c.neutral.paper}>
+    <Text
+      as="h2"
+      {...sectionTitleType}
+      fontSize={{ base: "32px", md: "40px" }}
+      lineHeight={{ base: "38px", md: "46px" }}
+      letterSpacing="-0.88px"
+      fontWeight={400}
+      textWrap="balance"
+      color={c.blue.ink}
+    >
       Our technology and expertise
     </Text>
     <SimpleGrid
       columns={{ base: 1, md: 2 }}
-      gap="gridGutter"
+      gap="20px"
       mt={{ base: "16px", md: "40px" }}
     >
-      {offerings.map((offering, index) => (
-        <OfferingCard key={offering.title} offering={offering} index={index} />
+      {offerings.map((offering) => (
+        <OfferingCard key={offering.title} offering={offering} />
       ))}
     </SimpleGrid>
   </Section>

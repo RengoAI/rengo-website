@@ -1,13 +1,11 @@
 import { rootRoute } from "@/app/app-routes";
+import { Button } from "@/brand-system";
 import {
-  ArticleContents,
   ArticleHeading,
   ArticleList,
   ArticleParagraph,
 } from "@/components/site/article";
-import { Editorial } from "@/components/site/editorial";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
-import { SolidCta } from "@/components/site/solid-cta";
+import { Editorial, PagePhoto } from "@/components/site/editorial";
 import {
   getOpenRoleById,
   PREVIOUS_ROLE_IDS,
@@ -15,6 +13,7 @@ import {
   type JobContentBlock,
 } from "@/features/careers/open-roles";
 import { useRequiredStringParams } from "@/shared/hooks/use-required-string-params";
+import { Box } from "@chakra-ui/react";
 import React from "react";
 import { Navigate } from "react-router";
 
@@ -47,10 +46,10 @@ export const JobListingPage: React.FC = () => {
   return (
     <Editorial
       title={role.title}
-      image={<SoftFocusPhoto photo={role.image} />}
+      image={<PagePhoto photo={role.image} priority />}
       meta={[role.location, role.employmentType]}
+      contents={role.sections.map(({ heading }) => heading)}
     >
-      <ArticleContents headings={role.sections.map(({ heading }) => heading)} />
       {role.sections.map((section) => (
         <React.Fragment key={section.heading}>
           <ArticleHeading text={section.heading} />
@@ -59,7 +58,9 @@ export const JobListingPage: React.FC = () => {
           ))}
         </React.Fragment>
       ))}
-      <SolidCta href={roleMailto(role.title)}>Apply for this job</SolidCta>
+      <Box pt="24px">
+        <Button href={roleMailto(role.title)}>Apply for this job</Button>
+      </Box>
     </Editorial>
   );
 };

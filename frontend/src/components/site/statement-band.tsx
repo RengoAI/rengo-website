@@ -247,6 +247,8 @@ export const StatementBand: React.FC<{
   fade?: boolean;
   /** The band's minimum height; the shared feature height by default. */
   minH?: string | Record<string, string>;
+  /** The line's typeface and weight, in place of the display type's. */
+  titleFont?: { fontFamily: string; fontWeight: number };
   children?: React.ReactNode;
 }> = ({
   lead,
@@ -260,6 +262,7 @@ export const StatementBand: React.FC<{
   description,
   fade,
   minH = FEATURE_BAND_MIN_H,
+  titleFont,
   children,
 }) => {
   // The line, whose place on screen drives the reveal.
@@ -354,6 +357,7 @@ export const StatementBand: React.FC<{
         id={id}
         position="relative"
         {...DISPLAY_TYPE}
+        {...titleFont}
         // A step over the section headings (32px).
         fontSize={
           tone === "dark"

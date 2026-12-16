@@ -1,93 +1,37 @@
-import { Section } from "@/components/layout/section";
-import { INTRO_MIN_H } from "@/components/site/site-constants";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
+import { ChartOutro } from "@/features/landing/chart-outro";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { LandingHero } from "@/features/landing/landing-hero";
+import { LandingIntro } from "@/features/landing/landing-intro";
 import { SolutionsSection } from "@/features/landing/solutions-section";
 import { WhatWeDoSection } from "@/features/landing/what-we-do-section";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { Box, Text } from "@chakra-ui/react";
-import React from "react";
+import { Box } from "@chakra-ui/react";
+import React, { useRef } from "react";
 
-const INTRO =
-  "We combine our platform, engineering, and strategic expertise to change the economics of how organizations operate";
-
-const LandingIntro = () => {
-  const heading = React.useRef<HTMLHeadingElement>(null);
-  const reduced = usePrefersReducedMotion();
-
-  React.useEffect(() => {
-    const element = heading.current;
-    if (!element || reduced) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      element.querySelectorAll("[data-letter]").forEach((letter, i) => {
-        // Scatter the reveal in a stable order on each visit.
-        const seed = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
-        letter.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 600,
-          delay: (seed - Math.floor(seed)) * 900,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-          fill: "backwards",
-        });
-      });
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [reduced]);
-
-  const reveal = (text: string) =>
-    reduced
-      ? text
-      : text.split(" ").map((word, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && " "}
-            <span aria-hidden style={{ whiteSpace: "nowrap" }}>
-              {[...word].map((letter, j) => (
-                <span data-letter key={j}>
-                  {letter}
-                </span>
-              ))}
-            </span>
-          </React.Fragment>
-        ));
-
+/**
+ * The landing page: the dark dot hero, with the nav's light text over it
+ * until the solutions reach the bar, then the light page's sections.
+ */
+export const LandingPage = ({
+  hero,
+}: {
+  /** Overrides for the hero's ground and particle colours. */
+  hero?: React.ComponentProps<typeof LandingHero>;
+}) => {
+  const afterHero = useRef<HTMLDivElement>(null);
   return (
-    <Section display="grid" placeItems="center" minH={INTRO_MIN_H}>
-      <Text
-        as="h2"
-        ref={heading}
-        aria-label={INTRO}
-        textStyle="site.statement"
-        color="site.fg.strong"
-        textWrap="balance"
-        textAlign="center"
-        maxW={{ md: "75%", lg: "66.667%" }}
-      >
-        {reveal(INTRO)}
-      </Text>
-    </Section>
+    <>
+      <SiteNav overlay darkHero={hero?.look !== "light"} trigger={afterHero} />
+      <Box as="main" id="main">
+        <LandingHero {...hero} />
+        <SolutionsSection ref={afterHero} />
+        <LandingIntro />
+        <WhatWeDoSection />
+        <CustomerQuotes />
+        <ChartOutro />
+      </Box>
+      <SiteFooter outro={false} tone="light" />
+    </>
   );
 };
-
-export const LandingPage: React.FC = () => (
-  <Box bg="site.bg.page">
-    <SiteNav overlay darkHero />
-
-    <Box as="main" id="main">
-      {/* --- Hero ---------------------------------------------------------- */}
-      <LandingHero />
-
-      <SolutionsSection />
-      <LandingIntro />
-      <WhatWeDoSection />
-
-      {/* --- Customer stories ------------------------------------------- */}
-      <CustomerQuotes />
-    </Box>
-
-    <SiteFooter />
-  </Box>
-);
