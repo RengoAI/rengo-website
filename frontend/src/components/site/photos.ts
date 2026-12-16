@@ -9,25 +9,20 @@ export type SitePhoto = {
 
 export const photos = {
   valueCreation: {
-    src: "/img/rebrand/use-case-value-creation.webp",
-    focus: "39% 26%",
-    position: "62% center",
+    src: "/img/rebrand/home/solution-value-creation.webp",
+    focus: "50% 50%",
   },
   portfolioManagement: {
-    src: "/img/rebrand/use-case-portfolio-management.webp",
-    focus: "32% 57%",
-    background: "#1c232b",
-    opacity: 0.56,
+    src: "/img/rebrand/home/solution-portfolio-management.webp",
+    focus: "50% 50%",
   },
   investorRelations: {
-    src: "/img/rebrand/use-case-investor-relations.webp",
-    focus: "47% 50%",
+    src: "/img/rebrand/home/solution-investor-relations.webp",
+    focus: "50% 50%",
   },
   legalCompliance: {
-    src: "/img/rebrand/use-case-legal-compliance.webp",
-    focus: "53% 42%",
-    position: "center 55%",
-    background: "#1c232b",
+    src: "/img/rebrand/home/solution-legal-compliance.webp",
+    focus: "50% 50%",
   },
   newYork: {
     src: "/img/careers/new-york.webp",

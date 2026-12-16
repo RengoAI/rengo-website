@@ -1,15 +1,13 @@
 import { Section } from "@/components/layout/section";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
-import { photos } from "@/components/site/photos";
-import { INK_BG } from "@/components/site/site-constants";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { photos, type SitePhoto } from "@/components/site/photos";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const SOLUTIONS = [
-  { title: "Operational Value Creation", photo: photos.valueCreation },
+const SOLUTIONS: { title: string; photo: SitePhoto }[] = [
+  { title: "Value Creation", photo: photos.valueCreation },
   { title: "Portfolio Management", photo: photos.portfolioManagement },
   { title: "Investor Relations", photo: photos.investorRelations },
   { title: "Legal & Compliance", photo: photos.legalCompliance },
@@ -138,22 +136,40 @@ export const SolutionsSection = () => {
             borderRadius="10px"
             flex="none"
             w="min(92%, clamp(330px, 34vw, 480px))"
+            minW="min(100%, 280px)"
             aspectRatio={1}
             scrollSnapAlign="start"
-            display="flex"
-            alignItems="flex-end"
           >
-            <SoftFocusPhoto photo={photo} loading="lazy" behindTitle />
+            <chakra.img
+              src={photo.src}
+              alt=""
+              loading="lazy"
+              position="absolute"
+              inset="0"
+              w="full"
+              h="full"
+              objectFit="cover"
+              objectPosition={photo.position ?? "center"}
+            />
+            <Box
+              aria-hidden
+              position="absolute"
+              inset="0"
+              top="auto"
+              h="45%"
+              bgImage="linear-gradient(180deg, transparent, rgb(44 43 49 / 70%))"
+              pointerEvents="none"
+            />
             <Text
               as="h3"
-              position="relative"
-              w="full"
-              pt="96px"
-              px="24px"
-              pb="24px"
-              bgImage={`linear-gradient(transparent, ${INK_BG}85 55%, ${INK_BG}b3)`}
-              {...CARD_TITLE}
-              textWrap="balance"
+              position="absolute"
+              insetInline="clamp(16px, 50% - 119px, 22px)"
+              bottom="17px"
+              whiteSpace="nowrap"
+              fontSize="24px"
+              fontWeight={400}
+              lineHeight="1.1"
+              letterSpacing="-0.44px"
               color="site.fg.onDark"
             >
               {title}
