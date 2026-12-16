@@ -31,6 +31,24 @@ const STANDALONE_ROUTES: RouteObject[] = [
       return { Component: PlatformPage };
     },
   },
+  {
+    id: "valueCreation",
+    path: "value-creation",
+    lazy: async () => {
+      const { ValueCreationPage } =
+        await import("@/features/solutions/solution-pages");
+      return { Component: ValueCreationPage };
+    },
+  },
+  {
+    id: "investorRelations",
+    path: "investor-relations",
+    lazy: async () => {
+      const { InvestorRelationsPage } =
+        await import("@/features/solutions/solution-pages");
+      return { Component: InvestorRelationsPage };
+    },
+  },
   careersRoutes,
   blogRoutes,
   legalRoutes,

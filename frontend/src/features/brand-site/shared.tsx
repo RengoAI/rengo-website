@@ -4,6 +4,7 @@ import {
   brandColor as c,
   brandFonts,
   brandSemantic,
+  brandShadow,
   brandSpace,
   BrandTone,
   brandTypeStyle,
@@ -14,7 +15,7 @@ import {
 import { CONTACT_HREF } from "@/components/site/site-constants";
 import { RevealBlock } from "@/features/brand-site/reveal-box";
 import { Box, BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 
 /**
@@ -158,6 +159,8 @@ export const HeroIntro = ({
 export const SITE = {
   home: rootRoute({}).$,
   platform: rootRoute({}).platform({}).$,
+  valueCreation: rootRoute({}).valueCreation({}).$,
+  investorRelations: rootRoute({}).investorRelations({}).$,
   blog: rootRoute({}).blog({}).$,
   careers: rootRoute({}).careers({}).$,
   privacy: rootRoute({}).legal({}).privacyPolicy({}).$,
@@ -171,6 +174,8 @@ export { CONTACT_HREF };
 export const RouterLink = chakra(Link);
 /** An outside link set like the nav's own. */
 const SiteAnchor = chakra("a", { base: { _hover: { opacity: 0.75 } } });
+const Svg = chakra("svg");
+const TriggerButton = chakra("button");
 
 type SiteLinkProps = BoxProps & {
   /** The page it opens; omit for an entry whose page does not exist yet. */
@@ -251,6 +256,176 @@ const MenuButton = ({
   </Box>
 );
 
+const SOLUTIONS: { label: string; to?: string }[] = [
+  { label: "Value Creation", to: SITE.valueCreation },
+  { label: "Investor Relations", to: SITE.investorRelations },
+];
+
+const Chevron = ({ open }: { open: boolean }) => (
+  <Svg
+    aria-hidden
+    viewBox="0 0 10 6"
+    w="10px"
+    h="6px"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.25"
+    transition="transform 200ms ease"
+    transform={open ? "rotate(180deg)" : undefined}
+  >
+    <path d="M1 1l4 4 4-4" />
+  </Svg>
+);
+
+/**
+ * The "Solutions" disclosure in the bar. Hover opens it for a mouse, a tap
+ * toggles it on touch, and the keyboard has Enter and Space on the trigger,
+ * Arrow Up and Down, Home and End to move between items, Escape to close and
+ * return to the trigger, and Tab to leave. Its panel sets its own colors, so
+ * it reads the same over a dark or a light hero.
+ */
+const SolutionsMenu = ({
+  textProps,
+}: {
+  textProps: Face & {
+    fontSize: string;
+    lineHeight: string;
+    transition?: string;
+  };
+}) => {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const hovering = useRef(false);
+  const focusOnOpen = useRef<"first" | "last" | null>(null);
+  const panelId = useId();
+
+  const items = () =>
+    Array.from(
+      root.current?.querySelectorAll<HTMLElement>("[data-menu-item]") ?? [],
+    );
+
+  useEffect(() => {
+    if (!open) return;
+    const queued = focusOnOpen.current;
+    focusOnOpen.current = null;
+    if (queued) {
+      const all = items();
+      (queued === "first" ? all[0] : all[all.length - 1])?.focus();
+    }
+    const away = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const all = items();
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setOpen(false);
+      trigger.current?.focus();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const down = e.key === "ArrowDown";
+      if (!open) {
+        focusOnOpen.current = down ? "first" : "last";
+        setOpen(true);
+      } else if (at === -1) {
+        (down ? all[0] : all[all.length - 1])?.focus();
+      } else {
+        all[(at + (down ? 1 : -1) + all.length) % all.length]?.focus();
+      }
+    } else if (open && (e.key === "Home" || e.key === "End")) {
+      e.preventDefault();
+      (e.key === "Home" ? all[0] : all[all.length - 1])?.focus();
+    }
+  };
+
+  return (
+    <Box
+      ref={root}
+      position="relative"
+      onKeyDown={onKeyDown}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering.current = true;
+        setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        hovering.current = false;
+        setOpen(false);
+      }}
+      onBlur={(e) => {
+        if (!root.current?.contains(e.relatedTarget as Node | null))
+          setOpen(false);
+      }}
+    >
+      <TriggerButton
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        display="flex"
+        alignItems="center"
+        gap="6px"
+        cursor="pointer"
+        rounded="2px"
+        _focusVisible={FOCUS_RING}
+        // A click while hovered keeps the menu open instead of toggling it shut.
+        onClick={() => setOpen((o) => hovering.current || !o)}
+        {...textProps}
+      >
+        Solutions
+        <Chevron open={open} />
+      </TriggerButton>
+      {open && (
+        <Box position="absolute" top="100%" left="-16px" pt="12px" zIndex={1}>
+          <Stack
+            as="ul"
+            id={panelId}
+            gap="0"
+            m="0"
+            p="8px"
+            minW="220px"
+            listStyleType="none"
+            bg={c.neutral.paper}
+            color={brandSemantic["primary-text"]}
+            borderWidth="1px"
+            borderColor={brandSemantic["hairline-divider"]}
+            rounded="4px"
+            boxShadow={brandShadow("0px 15px 35px -7px", 10)}
+          >
+            {SOLUTIONS.map(({ label, to }) => (
+              <li key={label}>
+                <SiteLink
+                  to={to}
+                  data-menu-item
+                  onNavigate={() => setOpen(false)}
+                  display="block"
+                  px="12px"
+                  py="8px"
+                  rounded="4px"
+                  whiteSpace="nowrap"
+                  _hover={to ? { bg: c.gray[100] } : undefined}
+                  {...geist()}
+                  fontSize="15px"
+                  lineHeight="20px"
+                >
+                  {label}
+                </SiteLink>
+              </li>
+            ))}
+          </Stack>
+        </Box>
+      )}
+    </Box>
+  );
+};
+
 /**
  * The site nav, fixed to the top of the viewport. Over a dark hero it is
  * paper text on no background; over a light hero, void text. Once
@@ -270,6 +445,7 @@ export const SiteNav = ({
 }) => {
   const reached = useReachedNav(trigger);
   const [open, setOpen] = useState(false);
+  const menuId = useId();
   const scrolled = reached || open;
   const dark = scrolled || hero === "light";
 
@@ -333,6 +509,7 @@ export const SiteNav = ({
           {...link}
         >
           <SiteLink to={SITE.platform}>Platform</SiteLink>
+          <SolutionsMenu textProps={link} />
           <SiteLink to={SITE.careers}>Careers</SiteLink>
         </Flex>
         <Flex
@@ -379,6 +556,29 @@ export const SiteNav = ({
           >
             Platform
           </SiteLink>
+          <Stack
+            role="group"
+            aria-labelledby={`${menuId}-solutions`}
+            gap="0"
+            py="14px"
+            borderTopWidth="1px"
+            borderColor={brandSemantic["hairline-divider"]}
+          >
+            <Text id={`${menuId}-solutions`}>Solutions</Text>
+            {SOLUTIONS.map(({ label, to }) => (
+              <SiteLink
+                key={label}
+                to={to}
+                onNavigate={() => setOpen(false)}
+                pl="16px"
+                pt="10px"
+                fontSize="17px"
+                lineHeight="24px"
+              >
+                {label}
+              </SiteLink>
+            ))}
+          </Stack>
           <SiteLink
             to={SITE.careers}
             onNavigate={() => setOpen(false)}
@@ -441,10 +641,23 @@ export const CapabilityRow = ({
 /** Every piece of the footer is set Light. */
 const FOOTER_WEIGHT = 300;
 
-const FOOTER_LINKS: {
+type FooterColumn = {
   heading: string;
   links: { label: string; to?: string }[];
-}[] = [
+};
+
+/** The light footer's extra column, between About us and Resources. */
+const FOOTER_SOLUTIONS: FooterColumn = {
+  heading: "Solutions",
+  links: [
+    { label: "Portfolio Management" },
+    { label: "Value Creation", to: SITE.valueCreation },
+    { label: "Investor Relations", to: SITE.investorRelations },
+    { label: "Legal & Compliance" },
+  ],
+};
+
+const FOOTER_LINKS: FooterColumn[] = [
   {
     heading: "About us",
     links: [
@@ -464,13 +677,46 @@ const FOOTER_LINKS: {
   },
 ];
 
-const Copyright = (props: BoxProps) => (
+/**
+ * The footer's two tones: `dark` (every page's, on noir) and `light` (the
+ * landing page's, on near-white with black type and a Solutions column).
+ */
+const FOOTER_TONES = {
+  dark: {
+    bg: c.neutral.noir,
+    border: "transparent",
+    logo: c.neutral.paper,
+    tagline: c.neutral.slate,
+    heading: c.gray[600],
+    link: c.neutral.paper,
+    rule: c.night[750],
+    copyright: c.neutral.graphite,
+    type: "dark" as BrandTone,
+  },
+  light: {
+    bg: "#fafafa",
+    border: "#ececec",
+    logo: "#000000",
+    tagline: c.neutral.slate,
+    heading: "#505050",
+    link: "#000000",
+    rule: "#e2e2e2",
+    copyright: c.neutral.graphite,
+    type: "light" as BrandTone,
+  },
+};
+export type FooterTone = keyof typeof FOOTER_TONES;
+
+const Copyright = ({
+  color = c.neutral.graphite,
+  ...props
+}: BoxProps & { color?: string }) => (
   <Box {...props}>
     <Text
       {...geist(FOOTER_WEIGHT, "dark")}
       fontSize="10px"
       lineHeight="1.5"
-      color={c.neutral.graphite}
+      color={color}
     >
       © 2026 Rengo AI, Inc. All rights reserved.
     </Text>
@@ -485,95 +731,114 @@ const Copyright = (props: BoxProps) => (
  * (two to a row); on phones everything spans the 4. Below `lg` the
  * copyright moves to the end.
  */
-export const SiteFooter = () => (
-  <Box
-    bg={c.neutral.noir}
-    h={{ base: "auto", lg: "400px" }}
-    px={brandSpace.margin}
-    py="40px"
-    overflow="hidden"
-  >
-    <Grid12
-      h="full"
-      rowGap={{ base: "48px", md: "32px", lg: "0" }}
-      alignItems="stretch"
+export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
+  const t = FOOTER_TONES[tone];
+  const columns =
+    tone === "light"
+      ? [FOOTER_LINKS[0], FOOTER_SOLUTIONS, ...FOOTER_LINKS.slice(1)]
+      : FOOTER_LINKS;
+  return (
+    <Box
+      bg={t.bg}
+      borderTopWidth={tone === "light" ? "1px" : "0"}
+      borderColor={t.border}
+      h={{ base: "auto", lg: "400px" }}
+      px={brandSpace.margin}
+      py="40px"
+      overflow="hidden"
     >
-      <GridCol span={{ base: "full", lg: 3 }}>
-        <Stack h={{ lg: "full" }} justify="space-between" align="flex-start">
-          <Stack gap="32px" align="flex-start">
-            <Stack gap="12px">
-              <SiteLink
-                to={SITE.home}
-                aria-label="Rengo home"
-                {...canon(300)}
-                fontSize="32px"
-                lineHeight="1"
-                letterSpacing="-0.64px"
-                color={c.neutral.paper}
-              >
-                rengo
-              </SiteLink>
-              <Text
-                {...geist(FOOTER_WEIGHT, "dark")}
-                fontSize="12px"
-                lineHeight="1.25"
-                color={c.neutral.slate}
-                w="163px"
-              >
-                Data intelligence platform and applied AI services
-              </Text>
-            </Stack>
-            <Button
-              variant="secondary"
-              size="sm"
-              fontWeight={FOOTER_WEIGHT}
-              href={CONTACT_HREF}
-            >
-              {"Book a call -->"}
-            </Button>
-          </Stack>
-          <Copyright display={{ base: "none", lg: "block" }} />
-        </Stack>
-      </GridCol>
-      {FOOTER_LINKS.map(({ heading, links }) => (
-        <GridCol key={heading} span={{ base: "full", md: 4, lg: 3 }}>
-          <Stack
-            h={{ lg: "full" }}
-            gap={{ base: "24px", lg: "0" }}
-            justify="space-between"
-            px="12px"
-            pb="8px"
-            borderLeftWidth="1px"
-            borderColor={c.night[750]}
-          >
-            <Stack
-              gap="20px"
-              {...geist(FOOTER_WEIGHT, "dark")}
-              lineHeight="1.5"
-            >
-              <Text fontSize="10px" color={c.gray[600]}>
-                {heading}
-              </Text>
-              <Stack gap="8px" fontSize="14px" color={c.neutral.paper}>
-                {links.map(({ label, to }) => (
-                  <SiteLink
-                    key={label}
-                    to={to}
-                    whiteSpace="nowrap"
-                    _hover={to ? { opacity: 0.75 } : undefined}
-                  >
-                    {label}
-                  </SiteLink>
-                ))}
+      <Grid12
+        h="full"
+        rowGap={{ base: "48px", md: "32px", lg: "0" }}
+        alignItems="stretch"
+      >
+        <GridCol span={{ base: "full", lg: 3 }}>
+          <Stack h={{ lg: "full" }} justify="space-between" align="flex-start">
+            <Stack gap="32px" align="flex-start">
+              <Stack gap="12px">
+                <SiteLink
+                  to={SITE.home}
+                  aria-label="Rengo home"
+                  {...canon(300)}
+                  fontSize="32px"
+                  lineHeight="1"
+                  letterSpacing="-0.64px"
+                  color={t.logo}
+                >
+                  rengo
+                </SiteLink>
+                <Text
+                  {...geist(FOOTER_WEIGHT, t.type)}
+                  fontSize="12px"
+                  lineHeight="1.25"
+                  color={t.tagline}
+                  w="163px"
+                >
+                  Data intelligence platform and applied AI services
+                </Text>
               </Stack>
+              <Button
+                variant="secondary"
+                size="sm"
+                fontWeight={FOOTER_WEIGHT}
+                href={CONTACT_HREF}
+                {...(tone === "light"
+                  ? {
+                      bg: "#000000",
+                      color: c.neutral.white,
+                      _hover: { bg: c.neutral.noir },
+                    }
+                  : {})}
+              >
+                {"Book a call -->"}
+              </Button>
             </Stack>
-            <Box boxSize="4px" bg={c.night[750]} />
+            <Copyright
+              color={t.copyright}
+              display={{ base: "none", lg: "block" }}
+            />
           </Stack>
         </GridCol>
-      ))}
-      <GridCol span="full" display={{ base: "block", lg: "none" }}>
-        <Copyright />
-      </GridCol>
-    </Grid12>
-  </Box>
-);
+        {columns.map(({ heading, links }) => (
+          <GridCol key={heading} span={{ base: "full", md: 4, lg: 3 }}>
+            <Stack
+              h={{ lg: "full" }}
+              gap={{ base: "24px", lg: "0" }}
+              justify="space-between"
+              px="12px"
+              pb="8px"
+              borderLeftWidth="1px"
+              borderColor={t.rule}
+            >
+              <Stack
+                gap="20px"
+                {...geist(FOOTER_WEIGHT, t.type)}
+                lineHeight="1.5"
+              >
+                <Text fontSize="10px" color={t.heading}>
+                  {heading}
+                </Text>
+                <Stack gap="8px" fontSize="14px" color={t.link}>
+                  {links.map(({ label, to }) => (
+                    <SiteLink
+                      key={label}
+                      to={to}
+                      whiteSpace="nowrap"
+                      _hover={to ? { opacity: 0.75 } : undefined}
+                    >
+                      {label}
+                    </SiteLink>
+                  ))}
+                </Stack>
+              </Stack>
+              <Box boxSize="4px" bg={t.rule} />
+            </Stack>
+          </GridCol>
+        ))}
+        <GridCol span="full" display={{ base: "block", lg: "none" }}>
+          <Copyright color={t.copyright} />
+        </GridCol>
+      </Grid12>
+    </Box>
+  );
+};

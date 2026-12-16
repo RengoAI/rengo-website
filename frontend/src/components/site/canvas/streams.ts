@@ -38,6 +38,8 @@ export type StreamsConfig = {
    * channel: past the channel its rows ease apart into a cone.
    */
   flarePx: number;
+  /** How far the stream runs at its neck's width before it starts flaring. */
+  neckPx: number;
 };
 
 export const STREAMS_DEFAULTS: StreamsConfig = {
@@ -51,6 +53,7 @@ export const STREAMS_DEFAULTS: StreamsConfig = {
   spiral: 0,
   settleSpan: 0.3,
   flarePx: 0,
+  neckPx: 0,
 };
 
 const seeded = (seed: number) => () => {
@@ -130,11 +133,12 @@ void main() {
 
   // The stream: its band and its row in it.
   float band = (cell.y - ${((c.streams - 1) / 2).toFixed(1)}) * art * ${c.spacing.toFixed(4)};
-  // From the neck, where the grid first reads as formed (dots are mostly
+  // neckPx past the neck, where the grid first reads as formed (dots are mostly
   // settled a quarter of the settle span before the channel), the rows
   // fan out like a horn's bell: level with the neck where it leaves it,
   // then bending outward and straightening, flarePx wider at the right edge.
   float neck = channel - .25 * ${c.settleSpan.toFixed(4)};
+  neck += ${c.neckPx.toFixed(1)} / size.x;
   float opening = clamp((across - neck) / (1. - neck), 0., 1.);
   opening = opening * opening * (2. - opening);
   float streamY = band + cell.z

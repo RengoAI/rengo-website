@@ -6,7 +6,6 @@ import {
   Grid12,
   GridCol,
   Section,
-  Surface,
 } from "@/brand-system";
 import { Text } from "@/features/brand-site/shared";
 import { RevealGroup, duration, ease } from "@/motion";
@@ -16,63 +15,110 @@ import { forwardRef } from "react";
 
 import { sectionTitleType } from "./landing-type";
 
-/** Each card's photo, cropped to the card as the brand drafts frame it. */
-const ART = "/img/rebrand/solutions";
+const ART = "/img/rebrand/home";
 
+/**
+ * Each card's photo, already cropped to the card as the brand mockup frames
+ * it, and the warm dark fade under its title. The investor relations photo
+ * is light at the bottom, so its fade sits lower and runs darker.
+ */
 const SOLUTIONS = [
-  { title: "Operational Value Creation", src: `${ART}/value-creation.webp` },
-  { title: "Portfolio Management", src: `${ART}/portfolio-management.webp` },
-  { title: "Investor Relations", src: `${ART}/investor-relations.webp` },
-  { title: "Legal & Compliance", src: `${ART}/legal-compliance.webp` },
+  {
+    title: "Portfolio management",
+    src: `${ART}/solution-portfolio-management.webp`,
+    fade: "card-fade.svg",
+    fadeTop: "57.2%",
+  },
+  {
+    title: "Value creation",
+    src: `${ART}/solution-value-creation.webp`,
+    fade: "card-fade.svg",
+    fadeTop: "57.2%",
+  },
+  {
+    title: "Investor relations",
+    src: `${ART}/solution-investor-relations.webp`,
+    fade: "card-fade-deep.svg",
+    fadeTop: "72.3%",
+  },
+  {
+    title: "Legal & compliance",
+    src: `${ART}/solution-legal-compliance.webp`,
+    fade: "card-fade.svg",
+    fadeTop: "57.2%",
+  },
 ];
 
 const Img = chakra("img");
 const MotionBox = chakra(motion.div);
 
 /**
- * A photo card with its title inside, in paper type along the bottom, over a
- * soft dark fade that keeps it legible on any photo.
+ * A photo card, 329 × 397 in the mockup, with its title in white at the
+ * bottom left over a blurred warm-dark ellipse that keeps it legible on any
+ * photo.
  */
-const SolutionCard = ({ title, src }: { title: string; src: string }) => (
-  <Surface
+const SolutionCard = ({
+  title,
+  src,
+  fade,
+  fadeTop,
+}: (typeof SOLUTIONS)[number]) => (
+  <Box
     as="article"
-    bg="transparent"
-    flex="1"
     position="relative"
     overflow="hidden"
+    borderRadius="8px"
+    aspectRatio="329 / 397"
+    bg={c.blue.ink}
   >
-    <Box flexShrink={0} h="339px">
-      <Img
-        src={src}
-        alt=""
-        loading="lazy"
-        w="full"
-        h="full"
-        objectFit="cover"
-        display="block"
-      />
-    </Box>
+    <Img
+      src={src}
+      alt=""
+      loading="lazy"
+      position="absolute"
+      inset="0"
+      w="full"
+      h="full"
+      objectFit="cover"
+    />
+    {/* The mockup's ellipse, 646 × 178 at (-179, top); its SVG carries the
+        blur, so it bleeds 33.71% / 9.29% past that box. */}
     <Box
       aria-hidden
       position="absolute"
-      inset="0"
-      top="auto"
-      h="45%"
-      bgImage={`linear-gradient(180deg, transparent, color-mix(in srgb, ${c.blue.void} 70%, transparent))`}
-      pointerEvents="none"
-    />
+      left="-54.4%"
+      top={fadeTop}
+      w="196.4%"
+      h="44.8%"
+    >
+      <Box position="absolute" inset="-33.71% -9.29%">
+        <Img
+          src={`${ART}/${fade}`}
+          alt=""
+          display="block"
+          w="full"
+          h="full"
+          maxW="none"
+        />
+      </Box>
+    </Box>
     <Text
       as="h3"
       position="absolute"
-      left="16px"
-      right="16px"
-      bottom="16px"
+      left="22px"
+      right="22px"
+      bottom="17px"
+      maxW="145px"
       {...brandTypeStyle("bodyLg", "dark")}
-      color={c.neutral.paper}
+      fontSize="24px"
+      fontWeight={400}
+      lineHeight="1.1"
+      letterSpacing="-0.44px"
+      color={c.neutral.white}
     >
       {title}
     </Text>
-  </Surface>
+  </Box>
 );
 
 /** A card's entrance: opacity only, slow, one after another. */
@@ -89,28 +135,20 @@ const cardFade = (i: number) => ({
 });
 
 /**
- * The solutions as a grid of photo cards. Heading 1–5 / 1–6 / 1–4; cards 3
- * each / 4 each / 4 each. Takes a ref as `SiteNav`'s trigger, being the
- * section after the hero.
+ * The solutions as four photo cards in a row on desktop (two on tablet, one
+ * on mobile). Takes a ref as `SiteNav`'s trigger, being the section after
+ * the hero.
  */
 export const SolutionsSection = forwardRef<HTMLDivElement>((_, ref) => (
-  <Section ref={ref} name="solutions" gap="60px">
-    <Grid12>
-      <GridCol span={{ base: "full", md: 6, lg: 5 }}>
-        <Text
-          as="h2"
-          {...sectionTitleType}
-          color={brandSemantic["primary-text"]}
-        >
-          Bringing AI to the heart of your business
-        </Text>
-      </GridCol>
-    </Grid12>
+  <Section ref={ref} name="solutions" gap="40px">
+    <Text as="h2" {...sectionTitleType} color={brandSemantic["primary-text"]}>
+      Bringing AI to the heart of your business
+    </Text>
     <RevealGroup>
       <Grid12 rowGap={brandSpace.gap.lg}>
         {SOLUTIONS.map((card, i) => (
           <GridCol key={card.title} span={{ base: "full", md: 4, lg: 3 }}>
-            <MotionBox variants={cardFade(i)} display="flex" h="full">
+            <MotionBox variants={cardFade(i)}>
               <SolutionCard {...card} />
             </MotionBox>
           </GridCol>

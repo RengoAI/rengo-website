@@ -30,7 +30,17 @@ export type FieldFactory = (
 ) => ConfluenceSurface | undefined;
 
 /** The hero's field: its neck three quarters of the way across. */
-const HERO_CONFIG: Partial<ConfluenceConfig> = { neckAt: 0.75 };
+/**
+ * The grid leaves the neck level and flares like a horn's bell, about 260px
+ * tall at the right edge of a 1440px screen.
+ */
+const HERO_CONFIG: Partial<ConfluenceConfig> = {
+  neckAt: 0.75,
+  outflow: "bell",
+  bellStraightPx: 0,
+  bellFlarePx: 240,
+  gridLines: true,
+};
 
 /** Where a still frame sits in the loop: the grid already formed. */
 const STILL_AT = 0.3;

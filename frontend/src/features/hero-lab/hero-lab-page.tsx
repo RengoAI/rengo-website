@@ -5,14 +5,19 @@ import {
   createConfluence,
 } from "@/components/site/canvas/confluence";
 import { createJet, JET_DEFAULTS } from "@/components/site/canvas/jet";
+import { createRanges, RANGES_DEFAULTS } from "@/components/site/canvas/ranges";
 import {
   createStreams,
   STREAMS_DEFAULTS,
 } from "@/components/site/canvas/streams";
+import { type FieldFactory } from "@/components/site/confluence-field";
 import {
-  type FieldFactory,
-  HERO_PALETTE,
-} from "@/components/site/confluence-field";
+  HERO_LIGHT_BG,
+  HERO_LIGHT_PALETTE,
+  HERO_SPIRAL,
+  HERO_SPIRAL_PALETTE,
+  spiralField,
+} from "@/features/landing/landing-hero";
 import { LandingPage } from "@/features/landing/landing-page";
 import { Box, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import { hsla, parseToHsla, toHex } from "color2k";
@@ -40,12 +45,17 @@ type LabState = {
   /** The grain over the ground, 0–100. */
   noise: number;
   /**
-   * v1 is the live confluence; v2 the jet; v3 the confluence channelled
+   * v1 is the plain confluence; v2 the jet; v3 the confluence channelled
    * into parallel grid streams; v4 the confluence leaving its neck as a
-   * dense cone; v5 the confluence spiralling into a single grid channel;
-   * v6 v3's settle into one large grid area.
+   * dense cone; v5, the live hero, the confluence spiralling into a single
+   * grid channel;
+   * v6 the confluence gathering into a tall neck that flares into a bell
+   * of grid; v7 v6 with the bell filled by more rows of the neck's grid,
+   * its cells kept square and moving on in step; v8 two mountain ranges
+   * along the bottom, each an area chart of dots under a swelling ridge;
+   * v9 v5's spiral on a light ground, with dark copy and nav.
    */
-  graphic: "v1" | "v2" | "v3" | "v4" | "v5" | "v6";
+  graphic: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
   /** The jet's neck across the hero and its cone's spread and flare, 0–100. */
   neckAt: number;
   spread: number;
@@ -67,25 +77,42 @@ type LabState = {
   spiralWidth: number;
   spiralTurns: number;
   /**
-   * v6: where the grid has formed (0–100), its height in pixels, and how
+   * v6 and v7: where the neck sits (0–100), its height in pixels, and how
    * much wider it opens by the right edge.
    */
   areaChannelAt: number;
   areaHeight: number;
   areaFlare: number;
+  /** v7: the lattice's cell, in neck grid cells. */
+  latticeStep: number;
+  /**
+   * v8: the tallest peak (% of the hero), a mountain's width, peak
+   * sharpness and craggedness (0–100), the dot grid's pitch, the fade below
+   * each ridge (% of the hero), how far the ridges swell (% of their
+   * height), the seconds a swell takes, and the seed.
+   */
+  rangeHeight: number;
+  rangeScale: number;
+  rangePeaks: number;
+  rangeRough: number;
+  rangeSpacing: number;
+  rangeFade: number;
+  rangeMotion: number;
+  rangeSpeed: number;
+  rangeSeed: number;
 };
 
 /** The live landing hero's values, which Reset returns to. */
 const DEFAULTS: LabState = {
-  far: toHsl(HERO_PALETTE.far),
-  near: toHsl(HERO_PALETTE.near),
-  glow: toHsl(HERO_PALETTE.glow),
+  far: toHsl(HERO_SPIRAL_PALETTE.far),
+  near: toHsl(HERO_SPIRAL_PALETTE.near),
+  glow: toHsl(HERO_SPIRAL_PALETTE.glow),
   top: toHsl("#12161c"),
   bottom: toHsl("#10141e"),
   angle: 180,
   stop: 82.465,
   noise: 7,
-  graphic: "v6",
+  graphic: "v5",
   neckAt: JET_DEFAULTS.neckAt * 100,
   spread: JET_DEFAULTS.spread * 100,
   flare: JET_DEFAULTS.flare * 100,
@@ -98,15 +125,35 @@ const DEFAULTS: LabState = {
   coneSpread: CONFLUENCE_DEFAULTS.coneSpread * 100,
   coneFlare: CONFLUENCE_DEFAULTS.coneFlare * 100,
   coneDots: CONFLUENCE_DEFAULTS.coneParticles / 1000,
-  spiralChannelAt: 75,
-  spiralWidth: 24,
-  spiralTurns: 0.25,
-  // The neck sits a quarter of the settle span (0.3) before full
-  // settling, so 87.5 puts it at 80% of the width.
-  areaChannelAt: 87.5,
-  areaHeight: 180,
-  // About twice the neck's height, so the bell ends three times as wide.
-  areaFlare: 360,
+  // The live hero's spiral, which v5 shows.
+  spiralChannelAt: HERO_SPIRAL.channelAt * 100,
+  spiralWidth: HERO_SPIRAL.streamPx,
+  spiralTurns: HERO_SPIRAL.spiral,
+  areaChannelAt: 50,
+  areaHeight: 140,
+  // The bell's right end is 450px tall, 310px more than the 140px neck.
+  areaFlare: 310,
+  // Every other row and column: cells about 14px at the 140px neck.
+  latticeStep: 2,
+  rangeHeight: RANGES_DEFAULTS.height * 100,
+  rangeScale: RANGES_DEFAULTS.scalePx,
+  rangePeaks: RANGES_DEFAULTS.peaks * 100,
+  rangeRough: RANGES_DEFAULTS.roughness * 100,
+  rangeSpacing: RANGES_DEFAULTS.spacingPx,
+  rangeFade: RANGES_DEFAULTS.fade * 100,
+  rangeMotion: RANGES_DEFAULTS.motion * 100,
+  rangeSpeed: RANGES_DEFAULTS.swellSeconds,
+  rangeSeed: RANGES_DEFAULTS.seed,
+};
+
+/** The colours every other version shows: the live dark hero's. */
+const DARK_COLOURS = {
+  far: DEFAULTS.far,
+  near: DEFAULTS.near,
+  glow: DEFAULTS.glow,
+  top: DEFAULTS.top,
+  bottom: DEFAULTS.bottom,
+  noise: DEFAULTS.noise,
 };
 
 const GRAPHIC_LABELS = {
@@ -116,6 +163,20 @@ const GRAPHIC_LABELS = {
   v4: "v4 Cone",
   v5: "v5 Spiral",
   v6: "v6 Grid",
+  v7: "v7 Lattice",
+  v8: "v8 Ranges",
+  v9: "v9 Spiral light",
+};
+
+/** The colours v9 switches to: the light ground and its darker dots. */
+const LIGHT_COLOURS = {
+  far: toHsl(HERO_LIGHT_PALETTE.far),
+  near: toHsl(HERO_LIGHT_PALETTE.near),
+  glow: toHsl(HERO_LIGHT_PALETTE.glow),
+  top: toHsl(HERO_LIGHT_BG),
+  bottom: toHsl(HERO_LIGHT_BG),
+  // White grain vanishes on the light grey.
+  noise: 0,
 };
 
 const gradient = (state: LabState) =>
@@ -146,33 +207,60 @@ export const HeroLabPage = () => {
   const { channelAt, streamSpacing, streamWidth } = state;
   const { coneNeck, coneSpread, coneFlare, coneDots } = state;
   const { spiralChannelAt, spiralWidth, spiralTurns } = state;
-  const { areaChannelAt, areaHeight, areaFlare } = state;
+  const { areaChannelAt, areaHeight, areaFlare, latticeStep } = state;
+  const { rangeHeight, rangeScale, rangePeaks, rangeRough } = state;
+  const { rangeSpacing, rangeFade, rangeMotion, rangeSpeed, rangeSeed } = state;
   const field = useMemo<FieldFactory | undefined>(() => {
-    if (graphic === "v1") return undefined;
-    if (graphic === "v6") {
+    // v1 is the plain confluence, without the neck.
+    if (graphic === "v1")
+      return (canvas, colours) => createConfluence(canvas, colours);
+    if (graphic === "v6" || graphic === "v7") {
+      // v1's field and motion, gathering into a neck areaHeight tall that
+      // holds for 40px, then flares into a bell of grid.
       const config = {
-        streams: 1,
-        streamPx: areaHeight,
-        // Half v3's density: a 7px pitch puts about half as many dots in
-        // each patch of grid as its 5px one.
-        gapPx: 7,
-        channelAt: areaChannelAt / 100,
-        flarePx: areaFlare,
+        // v7 keeps the neck's cells through the bell, adding rows as it opens.
+        outflow: graphic === "v7" ? ("lattice" as const) : ("bell" as const),
+        neckAt: areaChannelAt / 100,
+        throatPx: areaHeight,
+        bellStraightPx: 40,
+        bellFlarePx: areaFlare,
+        latticeStep,
+        gridRowsFor: "neck" as const,
+        // Particles line up into the grid over 200px more than v1's.
+        alignExtraPx: 200,
+        // A longer loop than v1's 58 sheets, so the field reaches the left
+        // edge with the neck as far right as 80%; particles and waves scale with it, so
+        // density and wave speed stay v1's.
+        sheets: 73,
+        particles: Math.round((CONFLUENCE_DEFAULTS.particles * 73) / 58),
+        waveCount: 5,
+        // The taper into the neck starts 100px (125 units at 1440px) further
+        // left than v1's, and runs a third longer so its slope is 25% gentler.
+        leftRadius: (CONFLUENCE_DEFAULTS.leftRadius + 125) / 0.75,
       };
-      return (canvas, colours) => createStreams(canvas, colours, config);
+      return (canvas, colours) => createConfluence(canvas, colours, config);
     }
-    if (graphic === "v5") {
+    if (graphic === "v8") {
       const config = {
-        streams: 1,
-        streamPx: spiralWidth,
-        gapPx: 4,
+        height: rangeHeight / 100,
+        scalePx: rangeScale,
+        peaks: rangePeaks / 100,
+        roughness: rangeRough / 100,
+        spacingPx: rangeSpacing,
+        fade: rangeFade / 100,
+        motion: rangeMotion / 100,
+        swellSeconds: rangeSpeed,
+        seed: rangeSeed,
+      };
+      return (canvas, colours) => createRanges(canvas, colours, config);
+    }
+    // v9 is v5's spiral, on the light ground.
+    if (graphic === "v5" || graphic === "v9")
+      return spiralField({
         channelAt: spiralChannelAt / 100,
+        streamPx: spiralWidth,
         spiral: spiralTurns,
-        // A longer run in than v3's, so the turn is spread out and gentle.
-        settleSpan: 0.42,
-      };
-      return (canvas, colours) => createStreams(canvas, colours, config);
-    }
+      });
     if (graphic === "v4") {
       const config = {
         outflow: "cone" as const,
@@ -219,14 +307,37 @@ export const HeroLabPage = () => {
     areaChannelAt,
     areaHeight,
     areaFlare,
+    latticeStep,
+    rangeHeight,
+    rangeScale,
+    rangePeaks,
+    rangeRough,
+    rangeSpacing,
+    rangeFade,
+    rangeMotion,
+    rangeSpeed,
+    rangeSeed,
   ]);
   const hero = useMemo(
-    () => ({ palette, background, field }),
-    [palette, background, field],
+    () => ({
+      palette,
+      background,
+      field,
+      look: graphic === "v9" ? ("light" as const) : ("dark" as const),
+    }),
+    [palette, background, field, graphic],
   );
 
   const set = <K extends keyof LabState>(key: K, value: LabState[K]) =>
     setState((prev) => ({ ...prev, [key]: value }));
+
+  // Into or out of v9, the colours switch between the light and dark sets.
+  const pick = (next: LabState["graphic"]) =>
+    setState((prev) => {
+      const crossing = (next === "v9") !== (prev.graphic === "v9");
+      const colours = next === "v9" ? LIGHT_COLOURS : DARK_COLOURS;
+      return { ...prev, graphic: next, ...(crossing ? colours : {}) };
+    });
 
   const copy = async () => {
     const text = [
@@ -247,10 +358,20 @@ export const HeroLabPage = () => {
         : []),
       ...(graphic === "v6"
         ? [
-            `v6: one grid ${areaHeight}px tall, formed by ${areaChannelAt}%, opening ${areaFlare}px wider`,
+            `v6: v1's field into a ${areaHeight}px neck at ${areaChannelAt}%, opening ${areaFlare}px wider`,
           ]
         : []),
-      ...(graphic === "v5"
+      ...(graphic === "v7"
+        ? [
+            `v7: v1's field into a ${areaHeight}px neck at ${areaChannelAt}%, its grid filling a bell ${areaFlare}px wider in ${latticeStep}× cells`,
+          ]
+        : []),
+      ...(graphic === "v8"
+        ? [
+            `v8: 2 ranges up to ${rangeHeight}%, ${rangeScale}px mountains, peaks ${rangePeaks}%, rough ${rangeRough}%, ${rangeSpacing}px dots, fade ${rangeFade}%, swelling ${rangeMotion}% every ${rangeSpeed}s, seed ${rangeSeed}`,
+          ]
+        : []),
+      ...(graphic === "v5" || graphic === "v9"
         ? [
             `v5: one channel ${spiralWidth}px wide, formed by ${spiralChannelAt}%, ${spiralTurns} turns`,
           ]
@@ -304,7 +425,19 @@ export const HeroLabPage = () => {
           <Stack gap="18px" p="14px">
             <Group title="Graphic">
               <Flex gap="6px" wrap="wrap">
-                {(["v1", "v2", "v3", "v4", "v5", "v6"] as const).map((v) => (
+                {(
+                  [
+                    "v1",
+                    "v2",
+                    "v3",
+                    "v4",
+                    "v5",
+                    "v6",
+                    "v7",
+                    "v8",
+                    "v9",
+                  ] as const
+                ).map((v) => (
                   <PanelButton
                     key={v}
                     flex="1"
@@ -312,7 +445,7 @@ export const HeroLabPage = () => {
                     whiteSpace="nowrap"
                     aria-pressed={graphic === v}
                     bg={graphic === v ? "rgba(255,255,255,0.22)" : undefined}
-                    onClick={() => set("graphic", v)}
+                    onClick={() => pick(v)}
                   >
                     {GRAPHIC_LABELS[v]}
                   </PanelButton>
@@ -361,10 +494,10 @@ export const HeroLabPage = () => {
                   />
                 </>
               )}
-              {graphic === "v6" && (
+              {(graphic === "v6" || graphic === "v7") && (
                 <>
                   <Slider
-                    label="Formed by"
+                    label="Neck at"
                     unit="%"
                     min={30}
                     max={95}
@@ -389,9 +522,95 @@ export const HeroLabPage = () => {
                     value={areaFlare}
                     onChange={(v) => set("areaFlare", v)}
                   />
+                  {graphic === "v7" && (
+                    <Slider
+                      label="Cell"
+                      unit="×"
+                      min={1}
+                      max={4}
+                      value={latticeStep}
+                      onChange={(v) => set("latticeStep", v)}
+                    />
+                  )}
                 </>
               )}
-              {graphic === "v5" && (
+              {graphic === "v8" && (
+                <>
+                  <Slider
+                    label="Height"
+                    unit="%"
+                    min={15}
+                    max={95}
+                    value={rangeHeight}
+                    onChange={(v) => set("rangeHeight", v)}
+                  />
+                  <Slider
+                    label="Mountain width"
+                    unit="px"
+                    min={60}
+                    max={900}
+                    step={10}
+                    value={rangeScale}
+                    onChange={(v) => set("rangeScale", v)}
+                  />
+                  <Slider
+                    label="Peaks"
+                    unit="%"
+                    min={0}
+                    max={100}
+                    value={rangePeaks}
+                    onChange={(v) => set("rangePeaks", v)}
+                  />
+                  <Slider
+                    label="Roughness"
+                    unit="%"
+                    min={0}
+                    max={80}
+                    value={rangeRough}
+                    onChange={(v) => set("rangeRough", v)}
+                  />
+                  <Slider
+                    label="Dot spacing"
+                    unit="px"
+                    min={3}
+                    max={16}
+                    value={rangeSpacing}
+                    onChange={(v) => set("rangeSpacing", v)}
+                  />
+                  <Slider
+                    label="Fade"
+                    unit="%"
+                    min={5}
+                    max={100}
+                    value={rangeFade}
+                    onChange={(v) => set("rangeFade", v)}
+                  />
+                  <Slider
+                    label="Motion"
+                    unit="%"
+                    min={0}
+                    max={80}
+                    value={rangeMotion}
+                    onChange={(v) => set("rangeMotion", v)}
+                  />
+                  <Slider
+                    label="Speed"
+                    unit="s"
+                    min={2}
+                    max={30}
+                    value={rangeSpeed}
+                    onChange={(v) => set("rangeSpeed", v)}
+                  />
+                  <Slider
+                    label="Seed"
+                    min={1}
+                    max={99}
+                    value={rangeSeed}
+                    onChange={(v) => set("rangeSeed", v)}
+                  />
+                </>
+              )}
+              {(graphic === "v5" || graphic === "v9") && (
                 <>
                   <Slider
                     label="Formed by"
