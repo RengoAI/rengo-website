@@ -1,13 +1,13 @@
 import { Section } from "@/components/layout/section";
 import { photos, type SitePhoto } from "@/components/site/photos";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { SECTION_TITLE } from "@/components/site/site-styles";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const SOLUTIONS: { title: string; photo: SitePhoto }[] = [
-  { title: "Operational Value Creation", photo: photos.valueCreation },
+  { title: "Value Creation", photo: photos.valueCreation },
   { title: "Portfolio Management", photo: photos.portfolioManagement },
   { title: "Investor Relations", photo: photos.investorRelations },
   { title: "Legal & Compliance", photo: photos.legalCompliance },
@@ -136,10 +136,9 @@ export const SolutionsSection = () => {
             borderRadius="10px"
             flex="none"
             w="min(92%, clamp(330px, 34vw, 480px))"
+            minW="min(100%, 280px)"
             aspectRatio={1}
             scrollSnapAlign="start"
-            display="flex"
-            alignItems="flex-end"
           >
             <chakra.img
               src={photo.src}
@@ -163,13 +162,14 @@ export const SolutionsSection = () => {
             />
             <Text
               as="h3"
-              position="relative"
-              w="full"
-              pt="96px"
-              px="24px"
-              pb="24px"
-              {...CARD_TITLE}
-              textWrap="balance"
+              position="absolute"
+              insetInline="clamp(16px, 50% - 119px, 22px)"
+              bottom="17px"
+              whiteSpace="nowrap"
+              fontSize="24px"
+              fontWeight={400}
+              lineHeight="1.1"
+              letterSpacing="-0.44px"
               color="site.fg.onDark"
             >
               {title}
