@@ -1,5 +1,4 @@
 import { Section } from "@/components/layout/section";
-import { INTRO_MIN_H } from "@/components/site/site-constants";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Text } from "@chakra-ui/react";
 import React from "react";
@@ -49,7 +48,12 @@ export const LandingIntro = () => {
         ));
 
   return (
-    <Section display="grid" placeItems="center" minH={INTRO_MIN_H}>
+    <Section
+      rhythm="compact"
+      display="grid"
+      placeItems="center"
+      minH={{ base: "420px", md: "500px", lg: "610px" }}
+    >
       <Text
         as="h2"
         ref={heading}

@@ -4,8 +4,6 @@ import {
   brandSemantic,
   brandSpace,
   brandTypeStyle,
-  Grid12,
-  GridCol,
   Section,
 } from "@/brand-system";
 import { CONTACT_HREF } from "@/components/site/site-constants";
@@ -19,7 +17,7 @@ import {
 import { Text } from "@/features/brand-site/shared";
 import { RevealBlock } from "@/features/brand-site/reveal-box";
 import { Magnetic, useScrollFade } from "@/motion";
-import { chakra, Flex, Stack } from "@chakra-ui/react";
+import { Box, chakra, Flex, Stack } from "@chakra-ui/react";
 import { motion } from "motion/react";
 
 import { responsiveType } from "./landing-type";
@@ -28,8 +26,11 @@ import { responsiveType } from "./landing-type";
 export const HERO_GRADIENT =
   "linear-gradient(180deg, #12161c 0%, #10141e 82.465%)";
 
-/** The hero's ground: its gradient under a 7% grain. */
+/** The particle heroes' ground: their gradient under a 7% grain. */
 export const HERO_BG = `${grainLayer(7)}, ${HERO_GRADIENT}`;
+
+/** The homepage hero's ground (Figma 493:4747): deep navy under a 7% grain. */
+export const HERO_BAND_BG = `${grainLayer(7)}, linear-gradient(#0a1320, #0a1320)`;
 
 /**
  * The hero's spiral, the Hero lab's v5: the field spiralling into one grid
@@ -79,14 +80,14 @@ export const HERO_LIGHT_PALETTE: ConfluencePalette = {
 export type HeroLook = "dark" | "light";
 
 /**
- * Geist Light at 48px with -1px tracking from desktop up, as in the Brand
- * Drafts hero (Figma 421:2660); Header 3 on phones and tablets.
+ * Geist Light at 56px with -1px tracking from desktop up, as in the v6 hero
+ * (Figma 493:4747); Header 3 on phones and tablets.
  */
 const TITLE_TYPE = {
   ...responsiveType({ base: "h3" }, "dark"),
   fontWeight: 300,
-  fontSize: { base: "36px", lg: "48px" },
-  lineHeight: { base: "38px", lg: "1.05" },
+  fontSize: { base: "36px", md: "44px", lg: "56px" },
+  lineHeight: { base: "38px", md: "1.05" },
   letterSpacing: { base: "-0.44px", lg: "-1px" },
 };
 
@@ -100,21 +101,50 @@ const HERO_MIN_H = { base: "520px", lg: "560px" };
 const MotionFlex = chakra(motion.div);
 
 /**
- * The dark hero, with the confluence particle field: the copy along the bottom, the
- * title left and the lede and button right; stacked on phones. Only the copy
- * fades: in on load, and out, lifting, as the hero scrolls off.
+ * The v6 hero's band of light: one blurred, grained ellipse, sky blue to teal
+ * fading to slate leftward, lightening the ground. From desktop up it sits as
+ * in the 1440 × 848 frame: its 2909 × 223 ellipse centred 528.5px right of
+ * the middle, 242px down (the SVG carries its blur's margin, 2989 × 303).
+ * Smaller and nearer the middle below that, so its bright end stays on screen.
+ */
+const LightBand = () => (
+  <chakra.img
+    src="/img/rebrand/home/hero-band.svg"
+    alt=""
+    aria-hidden
+    position="absolute"
+    maxW="none"
+    w={{ base: "1500px", md: "2200px", lg: "2989px" }}
+    h={{ base: "200px", md: "250px", lg: "303px" }}
+    left={{
+      base: "calc(50% + 120px)",
+      md: "calc(50% + 330px)",
+      lg: "calc(50% + 528.5px)",
+    }}
+    top={{ base: "18%", lg: "calc(28.54% - 54.4px)" }}
+    transform="translateX(-50%)"
+    mixBlendMode="lighten"
+    pointerEvents="none"
+  />
+);
+
+/**
+ * The dark hero: the v6 band of light by default, or a confluence particle
+ * field when one is given (the Hero lab's). The copy runs along the bottom,
+ * the title left and the lede and button right; stacked on phones. Only the
+ * copy fades: in on load, and out, lifting, as the hero scrolls off.
  */
 export const LandingHero = ({
-  background = HERO_BG,
+  background,
   palette = HERO_SPIRAL_PALETTE,
-  field = HERO_FIELD,
+  field,
   look = "dark",
 }: {
   /** The hero's ground, any CSS background image. */
   background?: string;
   /** The particle field's colours; the spiral's blues by default. */
   palette?: ConfluencePalette;
-  /** Another particle field in place of the spiral. */
+  /** A particle field in place of the band of light. */
   field?: FieldFactory;
   /** Light copy over a dark ground (the default), or dark over light. */
   look?: HeroLook;
@@ -135,10 +165,14 @@ export const LandingHero = ({
       minH={HERO_MIN_H}
       overflow="hidden"
       isolation="isolate"
-      bgImage={background}
+      bgImage={background ?? (field ? HERO_BG : HERO_BAND_BG)}
     >
-      {/* The confluence field: its own canvas, above the copy. */}
-      <ConfluenceField palette={palette} create={field} />
+      {field ? (
+        // The confluence field: its own canvas, above the copy.
+        <ConfluenceField palette={palette} create={field} />
+      ) : (
+        <LightBand />
+      )}
       <MotionFlex
         data-motion-part="hero-content"
         style={{ opacity: fade.opacity, y: fade.y }}
@@ -148,30 +182,35 @@ export const LandingHero = ({
         flexDirection="column"
         justifyContent="flex-end"
         pt="136px"
-        pb={{ base: "56px", lg: "94px" }}
+        pb={{ base: "56px", lg: "74px" }}
         px={brandSpace.margin}
         color={light ? brandSemantic["primary-text"] : c.neutral.paper}
       >
         {/*
-         * The Brand Drafts hero (Figma 421:2660) on the 12-column grid: the
-         * title 3–7, the lede and button 8–10 set right, both from the
-         * row's top. Stacked and set left below desktop.
+         * The v6 hero (Figma 493:4747) on its 16-column grid, 20px gutters,
+         * set 15px right of centre: a two-column spacer holding the row at
+         * 161px, the title over the next seven, the lede and button over the
+         * four after, set right. Stacked and set left below desktop.
          */}
-        <Grid12 alignItems="start" rowGap={brandSpace.gap.md}>
-          <GridCol
-            start={{ base: 1, lg: 3 }}
-            span={{ base: "full", md: 6, lg: 5 }}
-          >
+        <Box
+          display={{ base: "flex", lg: "grid" }}
+          flexDirection="column"
+          gridTemplateColumns="repeat(16, minmax(0, 1fr))"
+          columnGap="20px"
+          rowGap={brandSpace.gap.md}
+          alignItems="start"
+          minH={{ lg: "161px" }}
+          ml={{ lg: "15px" }}
+          mr={{ lg: "-15px" }}
+        >
+          <Box gridColumn={{ lg: "3 / span 7" }} maxW={{ md: "640px" }}>
             <RevealBlock immediate>
               <Text as="h1" {...TITLE_TYPE}>
-                Accelerating enterprise transformation through AI
+                Accelerating enterprise transformation with AI
               </Text>
             </RevealBlock>
-          </GridCol>
-          <GridCol
-            start={{ base: 1, lg: 8 }}
-            span={{ base: "full", md: 6, lg: 3 }}
-          >
+          </Box>
+          <Box gridColumn={{ lg: "10 / span 4" }}>
             <RevealBlock immediate delay={0.4}>
               <Stack
                 gap="20px"
@@ -181,14 +220,14 @@ export const LandingHero = ({
                 <Text
                   {...brandTypeStyle("bodyMd", light ? "light" : "dark")}
                   fontWeight={300}
-                  fontSize="16px"
+                  fontSize={{ base: "16px", lg: "18px" }}
                   lineHeight="1.25"
                   letterSpacing="0"
                   color={
                     light ? brandSemantic["secondary-text"] : c.neutral.slate
                   }
                   textAlign={{ base: "left", lg: "right" }}
-                  maxW="232px"
+                  maxW="255px"
                 >
                   Rengo helps organizations realize the full potential of AI
                 </Text>
@@ -205,8 +244,8 @@ export const LandingHero = ({
                 </Flex>
               </Stack>
             </RevealBlock>
-          </GridCol>
-        </Grid12>
+          </Box>
+        </Box>
       </MotionFlex>
     </Section>
   );
