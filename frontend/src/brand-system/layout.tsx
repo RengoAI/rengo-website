@@ -297,7 +297,7 @@ export const brandSurfaceTone = {
   white: brandColor.neutral.white,
   subtle: brandColor.neutral.paper,
   muted: brandColor.gray[100],
-  panel: brandColor.gray[375],
+  panel: brandColor.gray[300],
   dark: brandColor.night[750],
   night: brandColor.gray[900],
 } as const;

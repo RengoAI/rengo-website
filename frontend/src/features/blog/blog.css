@@ -40,8 +40,10 @@
 .blog-filter [data-part="root"] {
   width: min(280px, 100%);
   font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Body SM. */
   font-size: 14px;
   line-height: 18px;
+  font-weight: 350;
   color: var(--brand-primary-text);
 }
 .blog-filter :is(button, [data-part="item"]) {
@@ -55,7 +57,7 @@
 }
 .blog-filter :is(button, [data-part="content"]) {
   background: var(--brand-neutral-white);
-  border: 1px solid var(--brand-gray-225);
+  border: 1px solid var(--brand-gray-100);
   border-radius: 4px;
 }
 .blog-filter button:is(:hover, [data-state="open"]) {

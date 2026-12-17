@@ -6,6 +6,7 @@ import {
   brandTypeStyle,
   Grid12,
   GridCol,
+  responsiveType,
   Section,
 } from "@/brand-system";
 import { PageHero, PagePhoto } from "@/components/site/editorial";
@@ -22,7 +23,7 @@ import "./careers.css";
 
 /** The hairline between rows: the hairline-divider token is too faint to
  * see on paper. */
-const RULE = c.gray[225];
+const RULE = c.gray[100];
 
 /** Each word lightens in as the statement scrolls through (careers.css). */
 const revealWords = (line: string, start: number) =>
@@ -69,7 +70,7 @@ const RoleRow = ({ role }: { role: OpenRole }) => (
             <chakra.h3
               className="careers-role-title"
               {...brandTypeStyle("h4")}
-              color={brandSemantic["primary-text"]}
+              color={c.blue.ink}
             >
               {role.team}
             </chakra.h3>
@@ -126,12 +127,8 @@ export const CareersPage = () => (
         <Grid12>
           <GridCol start={{ base: 1, lg: 5 }} span={{ base: "full", lg: 8 }}>
             <chakra.h2
-              fontFamily={brandTypeStyle("d1").fontFamily}
-              fontWeight={400}
-              fontSize={{ base: "28px", md: "36px", lg: "44px" }}
-              lineHeight={{ base: "32px", md: "40px", lg: "48px" }}
-              letterSpacing={{ base: "-0.4px", lg: "-0.88px" }}
-              color={brandSemantic["primary-text"]}
+              {...responsiveType({ base: "d4", md: "d3", lg: "d2" })}
+              color={c.blue.ink}
             >
               <span>{revealWords("We’re a team of builders", 0)}</span>
               <chakra.span color={c.blue.signal}>
@@ -152,10 +149,8 @@ export const CareersPage = () => (
         <RevealGroup>
           <RevealBox>
             <chakra.h2
-              {...brandTypeStyle("h3")}
-              fontSize={{ base: "28px", md: "36px" }}
-              lineHeight={{ base: "32px", md: "38px" }}
-              color={brandSemantic["primary-text"]}
+              {...responsiveType({ base: "h4", md: "h3" })}
+              color={c.blue.ink}
             >
               Open roles
             </chakra.h2>
@@ -174,10 +169,7 @@ export const CareersPage = () => (
           <RevealBox>
             <Grid12 rowGap="16px">
               <GridCol start={1} span={{ base: "full", lg: 4 }}>
-                <chakra.h2
-                  {...brandTypeStyle("h4")}
-                  color={brandSemantic["primary-text"]}
-                >
+                <chakra.h2 {...brandTypeStyle("h4")} color={c.blue.ink}>
                   Join us
                 </chakra.h2>
               </GridCol>

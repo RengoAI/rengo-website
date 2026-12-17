@@ -62,9 +62,7 @@ export const VarianceThumbnail = () => (
 const RINGS = [150, 118, 88, 60, 34];
 
 export const AlertThumbnail = () => (
-  <Ground
-    bg={`linear-gradient(to left, ${c.earth.oxblood}, ${c.gray[900]} 70%)`}
-  >
+  <Ground bg={`linear-gradient(to left, ${c.blue.ink}, ${c.gray[900]} 70%)`}>
     {RINGS.map((size, i) => (
       <Layer
         key={size}
@@ -75,7 +73,7 @@ export const AlertThumbnail = () => (
         rounded="full"
         transform="translate(50%, -50%)"
         opacity={0.55 + i * 0.1}
-        bgImage={`linear-gradient(to left, ${c.blue.frost}, ${c.blue.dusk} 35%, ${c.plum[800]} 75%, ${c.earth.oxblood})`}
+        bgImage={`linear-gradient(to left, ${c.blue.frost}, ${c.blue.dusk} 35%, ${c.blue.ink} 75%, ${c.blue.ink})`}
       />
     ))}
   </Ground>
@@ -93,7 +91,7 @@ const PANES = [
 ];
 
 export const PlanThumbnail = () => (
-  <Ground bg={`linear-gradient(to bottom, ${c.night[650]}, ${c.earth.lagoon})`}>
+  <Ground bg={`linear-gradient(to bottom, ${c.night[650]}, ${c.blue.harbor})`}>
     {PANES.map(({ left, top }) => (
       <Layer
         key={left}
@@ -102,7 +100,7 @@ export const PlanThumbnail = () => (
         w="70%"
         h="62%"
         rounded="4px"
-        bgImage={`linear-gradient(to top right, ${c.earth.lagoon}, ${c.blue.dusk} 50%, ${c.blue.ice})`}
+        bgImage={`linear-gradient(to top right, ${c.blue.harbor}, ${c.blue.dusk} 50%, ${c.blue.ice})`}
       />
     ))}
   </Ground>
@@ -110,13 +108,13 @@ export const PlanThumbnail = () => (
 
 /**
  * Board packs and LP updates: sheets fanning down from a point above the
- * stage, like pages spread on a table, ice through grey into plum.
+ * stage, like pages spread on a table, ice through grey into ink.
  */
 const SHEETS = [-36, -18, 0, 18, 36];
 
 export const BoardThumbnail = () => (
   <Ground
-    bg={`linear-gradient(to top, ${c.plum[900]}, ${c.night[600]} 70%, ${c.blue.harbor})`}
+    bg={`linear-gradient(to top, ${c.blue.ink}, ${c.night[600]} 70%, ${c.blue.harbor})`}
   >
     {SHEETS.map((deg) => (
       <Layer
@@ -129,7 +127,7 @@ export const BoardThumbnail = () => (
         transformOrigin="50% 0"
         transform={`rotate(${deg}deg)`}
         opacity={0.85}
-        bgImage={`linear-gradient(to bottom, ${c.plum[850]}, ${c.gray[400]} 55%, ${c.blue.ice})`}
+        bgImage={`linear-gradient(to bottom, ${c.blue.void}, ${c.gray[300]} 55%, ${c.blue.ice})`}
       />
     ))}
   </Ground>

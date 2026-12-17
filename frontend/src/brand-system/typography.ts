@@ -26,7 +26,7 @@ export const displayWeight: Record<BrandTone, number> = {
 /**
  * Geist on dark backgrounds is set at 350 at most: light text on a dark
  * ground reads heavier than the same weight on light. Steps already lighter
- * (`lead`, 300) keep their own weight; `h4` drops to 300 (`darkWeight`).
+ * keep their own weight; `h4` drops to 300 (`darkWeight`).
  */
 export const sansWeightOnDark = 350;
 
@@ -55,23 +55,23 @@ export const brandTypeScale = {
 
   h1: {
     family: "sans",
-    fontSize: 52,
-    lineHeight: 52,
-    letterSpacing: -1.56,
+    fontSize: 56,
+    lineHeight: 56,
+    letterSpacing: -1.46,
     fontWeight: 350,
   },
   h2: {
     family: "sans",
     fontSize: 44,
     lineHeight: 44,
-    letterSpacing: -0.9,
+    letterSpacing: -0.96,
     fontWeight: 350,
   },
   h3: {
     family: "sans",
     fontSize: 36,
     lineHeight: 38,
-    letterSpacing: -0.44,
+    letterSpacing: -0.76,
     fontWeight: 400,
   },
   h4: {
@@ -86,25 +86,16 @@ export const brandTypeScale = {
     family: "sans",
     fontSize: 24,
     lineHeight: 28,
-    letterSpacing: -0.11,
+    letterSpacing: -0.12,
     fontWeight: 450,
-  },
-
-  /** Geist Light, between Body LG and MD: the hero's description. */
-  lead: {
-    family: "sans",
-    fontSize: 18,
-    lineHeight: 22,
-    letterSpacing: 0,
-    fontWeight: 300,
   },
 
   bodyLg: {
     family: "sans",
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 30,
     letterSpacing: -0.04,
-    fontWeight: 400,
+    fontWeight: 350,
   },
   bodyMd: {
     family: "sans",
@@ -134,6 +125,14 @@ export const brandTypeScale = {
     lineHeight: 16,
     letterSpacing: 0.06,
     fontWeight: 400,
+  },
+  /** The smallest print: the footer's copyright. */
+  captionXs: {
+    family: "sans",
+    fontSize: 10,
+    lineHeight: 15,
+    letterSpacing: 0,
+    fontWeight: 300,
   },
 
   /** Body SM at the label weight: row labels and small emphasis. */
@@ -165,5 +164,32 @@ export const brandTypeStyle = (
         : tone === "dark" && step.darkWeight !== undefined
           ? step.darkWeight
           : sansWeight(step.fontWeight, tone),
+  };
+};
+
+/**
+ * Type that steps through the scale by breakpoint, e.g. `{ base: "d3", lg:
+ * "d2" }`: each step's size, leading, tracking and weight at its
+ * breakpoint, in the face of its largest step (steps share a face).
+ */
+export const responsiveType = (
+  steps: Partial<Record<"base" | "md" | "lg", BrandTypeVariant>>,
+  tone?: BrandTone,
+) => {
+  const styles = Object.entries(steps).map(
+    ([bp, v]) => [bp, brandTypeStyle(v, tone)] as const,
+  );
+  const largest = styles[styles.length - 1][1];
+  const at = <
+    K extends "fontSize" | "lineHeight" | "letterSpacing" | "fontWeight",
+  >(
+    k: K,
+  ) => Object.fromEntries(styles.map(([bp, style]) => [bp, style[k]]));
+  return {
+    fontFamily: largest.fontFamily,
+    fontWeight: at("fontWeight"),
+    fontSize: at("fontSize"),
+    lineHeight: at("lineHeight"),
+    letterSpacing: at("letterSpacing"),
   };
 };

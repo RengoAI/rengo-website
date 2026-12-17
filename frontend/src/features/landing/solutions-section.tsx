@@ -1,6 +1,5 @@
 import {
   brandColor as c,
-  brandSemantic,
   brandSpace,
   brandTypeStyle,
   Grid12,
@@ -67,7 +66,7 @@ const SolutionCard = ({
     as="article"
     position="relative"
     overflow="hidden"
-    borderRadius="8px"
+    borderRadius="4px"
     aspectRatio="329 / 397"
     bg={c.blue.ink}
   >
@@ -109,11 +108,7 @@ const SolutionCard = ({
       right="22px"
       bottom="17px"
       maxW="145px"
-      {...brandTypeStyle("bodyLg", "dark")}
-      fontSize="24px"
-      fontWeight={400}
-      lineHeight="1.1"
-      letterSpacing="-0.44px"
+      {...brandTypeStyle("h5", "dark")}
       color={c.neutral.white}
     >
       {title}
@@ -141,7 +136,7 @@ const cardFade = (i: number) => ({
  */
 export const SolutionsSection = forwardRef<HTMLDivElement>((_, ref) => (
   <Section ref={ref} name="solutions" gap="40px">
-    <Text as="h2" {...sectionTitleType} color={brandSemantic["primary-text"]}>
+    <Text as="h2" {...sectionTitleType} color={c.blue.ink}>
       Bringing AI to the heart of your business
     </Text>
     <RevealGroup>

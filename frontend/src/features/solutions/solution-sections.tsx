@@ -1,7 +1,6 @@
 import {
   BrandPage,
   BrandText,
-  Button,
   brandColor as c,
   brandSemantic,
   brandShadow,
@@ -9,26 +8,19 @@ import {
   brandTypeStyle,
   Grid12,
   GridCol,
+  responsiveType,
   Section,
 } from "@/brand-system";
 import { RevealBox } from "@/features/brand-site/reveal-box";
+import { SiteFooter } from "@/components/site/site-footer";
 import {
-  canon,
-  geist,
   HeroIntro,
   Icon,
   IMG,
-  SiteFooter,
   SiteNav,
   Text,
 } from "@/features/brand-site/shared";
-import {
-  duration,
-  ease,
-  Magnetic,
-  RevealGroup,
-  useMotionEnabled,
-} from "@/motion";
+import { duration, ease, RevealGroup, useMotionEnabled } from "@/motion";
 import { Box, type BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
 import { motion } from "motion/react";
 import {
@@ -172,7 +164,7 @@ export const UseCases = ({
           fontSize={{ base: "36px", md: "44px", lg: "52px" }}
           lineHeight={{ base: "38px", md: "44px", lg: "52px" }}
           {...(display2 ? display2Title : {})}
-          color={brandSemantic["primary-text"]}
+          color={c.blue.ink}
           textAlign="center"
           css={{ textWrap: "balance" }}
         >
@@ -194,7 +186,7 @@ export const UseCases = ({
               borderTopWidth={{ base: "0", lg: i ? "1px" : "0" }}
               // gray.225, as the Problem cards' rules: the hairline-divider
               // token is too faint to see on this page's paper.
-              borderColor={c.gray[225]}
+              borderColor={c.gray[100]}
               pt={{ base: i ? "72px" : "0", lg: "0" }}
             >
               <Stage
@@ -211,11 +203,8 @@ export const UseCases = ({
                 transition={tr("opacity")}
               >
                 <Text
-                  {...brandTypeStyle("h4")}
-                  fontWeight={400}
-                  fontSize={{ base: "24px", lg: "28px" }}
-                  lineHeight={{ base: "28px", lg: "32px" }}
-                  color={brandSemantic["primary-text"]}
+                  {...responsiveType({ base: "h5", lg: "h4" })}
+                  color={c.blue.ink}
                   css={{ textWrap: "balance" }}
                 >
                   {title}
@@ -323,9 +312,8 @@ export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
             onKeyDown={(e) => onKeyDown(e, i)}
-            {...geist(i === active ? 500 : 400)}
-            fontSize="14px"
-            lineHeight="18px"
+            // The open tab in Label, the others in Body SM.
+            {...brandTypeStyle(i === active ? "label" : "bodySm")}
             whiteSpace="nowrap"
             px={{ base: "14px", md: "18px" }}
             py="10px"
@@ -364,7 +352,7 @@ export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
       >
         <BrandText
           variant="h4"
-          color={brandSemantic["primary-text"]}
+          color={c.blue.ink}
           css={{ textWrap: "balance" }}
         >
           {team.title}
@@ -377,14 +365,12 @@ export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
               py="16px"
               align="flex-start"
               borderTopWidth={i ? "1px" : "0"}
-              borderColor={c.gray[115]}
+              borderColor={c.gray[100]}
             >
               <Icon src={`${IMG}/icon-check.svg`} />
               <Stack gap="2px" flex="1">
                 <BrandText
-                  variant="bodyMd"
-                  fontWeight={500}
-                  lineHeight="18px"
+                  variant="label"
                   color={brandSemantic["primary-text"]}
                 >
                   {head}
@@ -404,14 +390,12 @@ export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
   );
 
   return (
-    <Section name="teams" rule={c.gray[225]} gap={{ base: "40px", lg: "60px" }}>
+    <Section name="teams" rule={c.gray[100]} gap={{ base: "40px", lg: "60px" }}>
       <RevealGroup>
         <RevealBox>
           <Text
-            {...brandTypeStyle("d2")}
-            fontSize={{ base: "32px", md: "44px" }}
-            lineHeight={{ base: "36px", md: "48px" }}
-            color={brandSemantic["primary-text"]}
+            {...responsiveType({ base: "d4", md: "d2" })}
+            color={c.blue.ink}
             maxW="720px"
             css={{ textWrap: "balance" }}
           >
@@ -450,80 +434,6 @@ export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
   );
 };
 
-/**
- * The Outro's blue haze, breathing: it scales gently between 0.92 and 1.08
- * about its centre on a 9s loop. The mask sits on the still wrapper, so the
- * fade in from the section's top edge (90px into the art) never moves and
- * the haze never meets the grey band above with a hard line. Still under
- * reduced motion.
- */
-const OutroHaze = () => {
-  const motionOn = useMotionEnabled();
-  return (
-    <Box
-      position="absolute"
-      pointerEvents="none"
-      left="calc(50% - 692px)"
-      top="-90px"
-      maskImage="linear-gradient(to bottom, transparent 90px, black 300px)"
-    >
-      <motion.img
-        src={`${IMG}/cta-haze.svg`}
-        alt=""
-        style={{ display: "block", maxWidth: "none" }}
-        animate={motionOn ? { scale: [0.92, 1.08, 0.92] } : undefined}
-        transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
-      />
-    </Box>
-  );
-};
-
-/** The landing page's closing call to action, shared with other pages. */
-export const Outro = () => (
-  <Section
-    name="outro"
-    pad="none"
-    position="relative"
-    h={{ lg: "667px" }}
-    gap={brandSpace.gap.lg}
-    align="center"
-    justify="center"
-    py={{ base: "96px", lg: "200px" }}
-    overflow="hidden"
-    bgImage={`linear-gradient(to bottom, ${c.gray[100]}, ${c.gray[100]} 8%, ${c.gray[200]} 30%, ${c.night[600]})`}
-  >
-    <OutroHaze />
-    {/* Headline 3–10 / 1–8 / 1–4, centred; the button on the grid's centre. */}
-    <RevealGroup>
-      <Grid12 position="relative" rowGap="0">
-        <GridCol start={{ base: 1, lg: 3 }} span={{ base: "full", lg: 8 }}>
-          <RevealBox>
-            <Text
-              {...canon(300)}
-              fontSize={{ base: "40px", md: "52px", lg: "60px" }}
-              lineHeight="1.02"
-              letterSpacing="-1.5px"
-              color={c.blue.void}
-              textAlign="center"
-            >
-              Ready to make your data
-              <br />
-              your alpha?
-            </Text>
-          </RevealBox>
-        </GridCol>
-      </Grid12>
-      <RevealBox position="relative" pt="8px">
-        <Magnetic>
-          <Button variant="primary" size="lg">
-            Book a call
-          </Button>
-        </Magnetic>
-      </RevealBox>
-    </RevealGroup>
-  </Section>
-);
-
 const SolutionHero = ({
   title,
   lede,
@@ -537,13 +447,7 @@ const SolutionHero = ({
     pb="24px"
     bgImage={gradient}
   >
-    <HeroIntro
-      title={title}
-      titleSpacing="-0.72px"
-      lede={lede}
-      ledeW="420px"
-      display1
-    />
+    <HeroIntro title={title} lede={lede} ledeW="420px" display1 />
   </Section>
 );
 
@@ -562,7 +466,6 @@ export const SolutionPage = ({ solution }: { solution: Solution }) => {
         />
       </Box>
       <Teams title={solution.teamsTitle} teams={solution.teams} />
-      <Outro />
       <SiteFooter />
     </BrandPage>
   );

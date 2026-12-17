@@ -96,8 +96,6 @@ const Comparison: React.FC<{
   const COLUMN_LABEL = {
     ...brandTypeStyle("captionSm"),
     color: INK,
-    fontWeight: 450,
-    letterSpacing: "0.08em",
     textTransform: "uppercase",
   } as const;
   return (
@@ -267,6 +265,7 @@ export const BlogPostPage: React.FC = () => {
   return (
     <Editorial
       size="lg"
+      readingStart={4}
       outro
       title={post.title}
       description={post.dek}

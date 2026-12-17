@@ -92,7 +92,7 @@ const VALUE_CREATION: Solution = {
 const INVESTOR_RELATIONS: Solution = {
   title: "Investor relations",
   lede: "LP reporting from figures you can stand behind. Rengo drafts quarterly letters, capital account statements and due diligence answers from reconciled portfolio data, each figure cited to its source.",
-  gradient: heroGradient(tint(c.earth.oxblood, 20), tint(c.earth.oxblood, 9)),
+  gradient: heroGradient(tint(c.blue.ink, 20), tint(c.blue.ink, 9)),
   workTitle: "The work behind investor relations",
   work: [
     {

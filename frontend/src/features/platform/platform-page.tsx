@@ -1,7 +1,6 @@
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
 import { ApproachSection } from "@/features/landing/approach-section";
-import { ChartOutro } from "@/features/landing/chart-outro";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box } from "@chakra-ui/react";
 import { useRef } from "react";
@@ -20,9 +19,8 @@ export const PlatformPage = () => {
         </Box>
         <ApproachSection />
         <SecuritySection />
-        <ChartOutro tone="ink" />
       </Box>
-      <SiteFooter outro={false} tone="light" />
+      <SiteFooter />
     </>
   );
 };

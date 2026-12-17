@@ -121,8 +121,8 @@ export const Quote = ({ quote, name, role, avatar, ...props }: QuoteProps) => (
 );
 
 const DELTA_TONE = {
-  positive: c.earth.lagoon,
-  negative: c.earth.oxblood,
+  positive: c.blue.harbor,
+  negative: c.blue.ink,
   neutral: c.neutral.graphite,
 } as const;
 

@@ -1,22 +1,20 @@
-import { BookingBand, type OutroVariant } from "@/components/site/booking-band";
 import {
   SiteFooter as BrandSiteFooter,
   type FooterTone,
 } from "@/features/brand-site/shared";
+import { ChartOutro } from "@/features/landing/chart-outro";
 
-/** Every page's close: the dark call to action, then the footer. */
+/** Every page's close: the landing page's pale call to action, then the
+ * light footer. */
 export const SiteFooter = ({
   outro = true,
-  variant,
-  tone,
+  tone = "light",
 }: {
   outro?: boolean;
-  variant?: OutroVariant;
-  /** The footer's tone; dark unless a page asks for light. */
   tone?: FooterTone;
 }) => (
   <>
-    {outro && <BookingBand variant={variant} />}
+    {outro && <ChartOutro />}
     <BrandSiteFooter tone={tone} />
   </>
 );

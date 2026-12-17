@@ -16,8 +16,8 @@ import {
 } from "@/components/site/confluence-field";
 import { Text } from "@/features/brand-site/shared";
 import { RevealBlock } from "@/features/brand-site/reveal-box";
-import { Magnetic, useScrollFade } from "@/motion";
-import { Box, chakra, Flex, Stack } from "@chakra-ui/react";
+import { useScrollFade } from "@/motion";
+import { Box, chakra } from "@chakra-ui/react";
 import { motion } from "motion/react";
 
 import { responsiveType } from "./landing-type";
@@ -29,7 +29,7 @@ export const HERO_GRADIENT =
 /** The particle heroes' ground: their gradient under a 7% grain. */
 export const HERO_BG = `${grainLayer(7)}, ${HERO_GRADIENT}`;
 
-/** The homepage hero's ground (Figma 493:4747): deep navy under a 7% grain. */
+/** The homepage hero's ground: the v6 frame's #0a1320, darker than ink, under a 7% grain. */
 export const HERO_BAND_BG = `${grainLayer(7)}, linear-gradient(#0a1320, #0a1320)`;
 
 /**
@@ -80,16 +80,20 @@ export const HERO_LIGHT_PALETTE: ConfluencePalette = {
 export type HeroLook = "dark" | "light";
 
 /**
- * Geist Light at 56px with -1px tracking from desktop up, as in the v6 hero
- * (Figma 493:4747); Header 3 on phones and tablets.
+ * GT Canon Light, stepping from Display 3 on phones to Display 1, then up to
+ * 60px on desktop, a step past the display scale, at the scale's -2%
+ * tracking.
  */
+const TITLE_SCALE = responsiveType({ base: "d3", md: "d2", lg: "d1" }, "dark");
 const TITLE_TYPE = {
-  ...responsiveType({ base: "h3" }, "dark"),
-  fontWeight: 300,
-  fontSize: { base: "36px", md: "44px", lg: "56px" },
-  lineHeight: { base: "38px", md: "1.05" },
-  letterSpacing: { base: "-0.44px", lg: "-1px" },
+  ...TITLE_SCALE,
+  fontSize: { ...TITLE_SCALE.fontSize, lg: "60px" },
+  lineHeight: { ...TITLE_SCALE.lineHeight, lg: "1" },
+  letterSpacing: { ...TITLE_SCALE.letterSpacing, lg: "-0.02em" },
 };
+
+/** The lede's leading, tighter than Body LG's. */
+const LEDE_LINE_H = 22;
 
 /**
  * The hero fills the viewport (100svh, 100vh where svh is unsupported); the
@@ -103,9 +107,10 @@ const MotionFlex = chakra(motion.div);
 /**
  * The v6 hero's band of light: one blurred, grained ellipse, sky blue to teal
  * fading to slate leftward, lightening the ground. From desktop up it sits as
- * in the 1440 × 848 frame: its 2909 × 223 ellipse centred 528.5px right of
- * the middle, 242px down (the SVG carries its blur's margin, 2989 × 303).
- * Smaller and nearer the middle below that, so its bright end stays on screen.
+ * in the 1446 × 849 frame (Figma 521:7326): its 2909 × 196 ellipse centred
+ * 522.5px right of the middle and 352px down, 41.5% of the frame (the SVG
+ * carries its blur's margin, 2989 × 276). Smaller and nearer the middle
+ * below that, so its bright end stays on screen.
  */
 const LightBand = () => (
   <chakra.img
@@ -115,13 +120,13 @@ const LightBand = () => (
     position="absolute"
     maxW="none"
     w={{ base: "1500px", md: "2200px", lg: "2989px" }}
-    h={{ base: "200px", md: "250px", lg: "303px" }}
+    h={{ base: "182px", md: "228px", lg: "276px" }}
     left={{
       base: "calc(50% + 120px)",
       md: "calc(50% + 330px)",
-      lg: "calc(50% + 528.5px)",
+      lg: "calc(50% + 522.5px)",
     }}
-    top={{ base: "18%", lg: "calc(28.54% - 54.4px)" }}
+    top={{ base: "18%", lg: "calc(41.46% - 138px)" }}
     transform="translateX(-50%)"
     mixBlendMode="lighten"
     pointerEvents="none"
@@ -182,15 +187,19 @@ export const LandingHero = ({
         flexDirection="column"
         justifyContent="flex-end"
         pt="136px"
-        pb={{ base: "56px", lg: "74px" }}
+        pb={{ base: "56px", lg: "111px" }}
         px={brandSpace.margin}
         color={light ? brandSemantic["primary-text"] : c.neutral.paper}
       >
         {/*
-         * The v6 hero (Figma 493:4747) on its 16-column grid, 20px gutters,
-         * set 15px right of centre: a two-column spacer holding the row at
-         * 161px, the title over the next seven, the lede and button over the
-         * four after, set right. Stacked and set left below desktop.
+         * The v6 hero (Figma 521:7326) on its 16-column grid, 20px gutters:
+         * the title set right across the first ten columns, so it ends at
+         * the tenth's edge, and the lede and button set left 53px past it
+         * (a 33px inset into the eleventh). The lede aligns on the
+         * title's first baseline, then rises one of its lines, so its
+         * second line sits on the title's first at any title size; the
+         * button stands on the title's last. Stacked and set left below
+         * desktop.
          */}
         <Box
           display={{ base: "flex", lg: "grid" }}
@@ -198,51 +207,70 @@ export const LandingHero = ({
           gridTemplateColumns="repeat(16, minmax(0, 1fr))"
           columnGap="20px"
           rowGap={brandSpace.gap.md}
-          alignItems="start"
-          minH={{ lg: "161px" }}
-          ml={{ lg: "15px" }}
-          mr={{ lg: "-15px" }}
+          alignItems={{ base: "start", lg: "baseline" }}
         >
-          <Box gridColumn={{ lg: "3 / span 7" }} maxW={{ md: "640px" }}>
+          <Box
+            gridColumn={{ lg: "1 / span 10" }}
+            maxW={{ md: "640px", lg: "none" }}
+          >
             <RevealBlock immediate>
-              <Text as="h1" {...TITLE_TYPE}>
+              <Text
+                as="h1"
+                {...TITLE_TYPE}
+                textAlign={{ lg: "right" }}
+                css={{
+                  textBoxTrim: "trim-end",
+                  textBoxEdge: "text alphabetic",
+                }}
+              >
                 Accelerating enterprise transformation with AI
               </Text>
             </RevealBlock>
           </Box>
-          <Box gridColumn={{ lg: "10 / span 4" }}>
+          <Box
+            gridColumn={{ lg: "11 / span 4" }}
+            gridRow={{ lg: "1" }}
+            pl={{ lg: "33px" }}
+            position="relative"
+            top={{ lg: `-${LEDE_LINE_H}px` }}
+          >
             <RevealBlock immediate delay={0.4}>
-              <Stack
-                gap="20px"
-                py={{ lg: "6px" }}
-                align={{ base: "flex-start", lg: "flex-end" }}
+              <Text
+                {...brandTypeStyle("bodyLg", light ? "light" : "dark")}
+                lineHeight={`${LEDE_LINE_H}px`}
+                color={
+                  light ? brandSemantic["secondary-text"] : c.neutral.slate
+                }
+                maxW="257px"
               >
-                <Text
-                  {...brandTypeStyle("bodyMd", light ? "light" : "dark")}
-                  fontWeight={300}
-                  fontSize={{ base: "16px", lg: "18px" }}
-                  lineHeight="1.25"
-                  letterSpacing="0"
-                  color={
-                    light ? brandSemantic["secondary-text"] : c.neutral.slate
-                  }
-                  textAlign={{ base: "left", lg: "right" }}
-                  maxW="255px"
-                >
-                  Rengo helps organizations realize the full potential of AI
-                </Text>
-                <Flex gap="12px" wrap="wrap">
-                  <Magnetic>
-                    <Button
-                      variant={light ? "primary" : "secondary"}
-                      size="sm"
-                      href={CONTACT_HREF}
-                    >
-                      Book a call
-                    </Button>
-                  </Magnetic>
-                </Flex>
-              </Stack>
+                Rengo helps organizations realize the full potential of AI
+              </Text>
+            </RevealBlock>
+          </Box>
+          {/*
+           * The button's foot on the title's last baseline: the title's box
+           * ends at that baseline (text-box trim), and the button sits at
+           * the row's end.
+           */}
+          <Box
+            gridColumn={{ lg: "11 / span 4" }}
+            gridRow={{ lg: "1" }}
+            alignSelf={{ lg: "end" }}
+            pl={{ lg: "33px" }}
+          >
+            <RevealBlock immediate delay={0.4}>
+              {/* Figma 515:7178's size: 170 × 40 with a 6px radius, between
+                  the DS's md and lg heights. */}
+              <Button
+                variant={light ? "primary" : "secondary"}
+                size="md"
+                h="40px"
+                w="170px"
+                rounded="6px"
+                href={CONTACT_HREF}
+              >
+                Book a call
+              </Button>
             </RevealBlock>
           </Box>
         </Box>

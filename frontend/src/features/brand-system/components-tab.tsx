@@ -51,7 +51,7 @@ const ButtonMatrix = () => (
             gap={brandSpace.gap.md}
             alignItems="center"
           >
-            {(["lg", "sm"] as const).map((size) => (
+            {(["lg", "md", "sm"] as const).map((size) => (
               <Box key={size} display="contents">
                 <Button variant={variant} size={size}>
                   Book a call
@@ -77,9 +77,9 @@ const ButtonMatrix = () => (
       </Stack>
     ))}
     <DemoLabel>
-      Rows: size=&quot;lg&quot; (32px), then size=&quot;sm&quot; (24px). Tab to
-      a button to see its focus ring; hover darkens primary and lightens
-      secondary.
+      Rows: size=&quot;lg&quot; (48px), size=&quot;md&quot; (32px), then
+      size=&quot;sm&quot; (24px). Tab to a button to see its focus ring; hover
+      turns primary harbor and secondary frost, and never moves the button.
     </DemoLabel>
   </Stack>
 );

@@ -2,27 +2,31 @@ import { duration, ease } from "@/motion";
 import { chakra, HTMLChakraProps } from "@chakra-ui/react";
 import React, { forwardRef } from "react";
 import { brandColor as c, brandSemantic } from "./colors";
-import { brandFonts } from "./typography";
+import { brandTypeStyle } from "./typography";
 
+/** Each size's label sets in a step of the type scale. */
 const SIZES = {
-  /** 24px tall. */
-  sm: { h: "24px", px: "10px", fontSize: "14px", lineHeight: "16px" },
-  /** 32px tall. */
-  lg: { h: "32px", px: "16px", fontSize: "15px", lineHeight: "20px" },
+  /** 24px tall, in Caption MD. */
+  sm: { h: "24px", px: "10px", rounded: "4px", ...brandTypeStyle("captionMd") },
+  /** 32px tall, in Body MD. */
+  md: { h: "32px", px: "16px", rounded: "4px", ...brandTypeStyle("bodyMd") },
+  /** 48px tall, in Body LG, with a 6px radius. */
+  lg: { h: "48px", px: "24px", rounded: "6px", ...brandTypeStyle("bodyLg") },
 } as const;
 
+/** Hover changes the fill only; a button never moves. */
 const VARIANTS = {
-  /** Solid void, for light grounds. */
+  /** Solid ink, for light grounds; harbor on hover. */
   primary: {
-    bg: c.blue.void,
-    color: c.neutral.paper,
-    hoverBg: c.neutral.noir,
+    bg: c.blue.ink,
+    color: c.neutral.white,
+    hoverBg: c.blue.harbor,
   },
-  /** Paper white, for dark grounds. */
+  /** White, for dark grounds; frost on hover. */
   secondary: {
-    bg: c.neutral.paper,
-    color: c.blue.void,
-    hoverBg: c.neutral.white,
+    bg: c.neutral.white,
+    color: c.blue.ink,
+    hoverBg: c.blue.frost,
   },
 } as const;
 
@@ -61,7 +65,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
       variant = "primary",
-      size = "lg",
+      size = "md",
       disabled = false,
       href,
       as,
@@ -93,9 +97,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         justifyContent="center"
         flexShrink={0}
         whiteSpace="nowrap"
-        rounded="4px"
-        fontFamily={brandFonts.sans}
-        fontWeight={400}
         textDecoration="none"
         cursor="pointer"
         bg={v.bg}

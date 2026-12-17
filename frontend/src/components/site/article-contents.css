@@ -23,7 +23,7 @@
 /* Below desktop: a disclosure above the text, between hairlines. */
 .article-contents {
   margin-bottom: 32px;
-  border-block: 1px solid var(--brand-gray-225);
+  border-block: 1px solid var(--brand-gray-100);
   color: var(--brand-primary-text);
 }
 .article-contents summary,
@@ -59,7 +59,7 @@
   color: var(--brand-primary-text);
   padding-bottom: 12px;
   margin-bottom: 4px;
-  border-bottom: 1px solid var(--brand-gray-225);
+  border-bottom: 1px solid var(--brand-gray-100);
 }
 .article-rail a {
   display: block;

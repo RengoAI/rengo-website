@@ -3,6 +3,7 @@ import {
   brandSemantic,
   brandSpace,
   brandTypeStyle,
+  responsiveType,
   Grid12,
   GridCol,
 } from "@/brand-system";
@@ -17,20 +18,14 @@ import type { ReactNode } from "react";
 /**
  * The opening of the site's text pages (careers, the blog, roles, legal,
  * errors), after the draft site's subpage heroes: a caption line, then a
- * GT Canon title (Display 1 from tablets up, Display 3 on phones) and its
- * lede, fading in on load.
+ * Geist title (Header 1 from tablets up, Header 3 on phones) and its lede,
+ * fading in on load.
  */
 
-const D1 = brandTypeStyle("d1");
-const D3 = brandTypeStyle("d3");
-/** Display 1 from tablets up, Display 3 on phones. */
+/** A page's title: Header 1 from tablets up, Header 3 on phones. */
 export const pageTitleStyle = {
-  fontFamily: D1.fontFamily,
-  fontWeight: D1.fontWeight,
-  fontSize: { base: D3.fontSize, md: D1.fontSize },
-  lineHeight: { base: D3.lineHeight, md: D1.lineHeight },
-  letterSpacing: { base: D3.letterSpacing, md: D1.letterSpacing },
-  color: c.blue.void,
+  ...responsiveType({ base: "h3", md: "h1" }),
+  color: c.blue.ink,
   css: { textWrap: "balance" },
 } as const;
 
@@ -66,6 +61,8 @@ type PageHeroProps = {
    * the reading column, as the text below it runs.
    */
   layout?: "page" | "reading";
+  /** In `reading` layout, the desktop column the title starts at. */
+  readingStart?: number;
 };
 
 export const PageHero = ({
@@ -74,6 +71,7 @@ export const PageHero = ({
   lede,
   as = "h1",
   layout = "page",
+  readingStart = 5,
 }: PageHeroProps) => {
   const reading = layout === "reading";
   return (
@@ -95,7 +93,7 @@ export const PageHero = ({
           </GridCol>
         )}
         <GridCol
-          start={{ base: 1, lg: reading ? 5 : 1 }}
+          start={{ base: 1, lg: reading ? readingStart : 1 }}
           span={{ base: "full", lg: reading ? 8 : 9 }}
         >
           <RevealBlock immediate delay={0.1}>
@@ -106,8 +104,7 @@ export const PageHero = ({
           {lede && (
             <RevealBlock immediate delay={0.3} mt={brandSpace.gap.md}>
               <chakra.p
-                {...brandTypeStyle("lead")}
-                lineHeight="26px"
+                {...brandTypeStyle("bodyLg")}
                 color={c.blue.void}
                 maxW="560px"
               >
@@ -179,6 +176,8 @@ type EditorialProps = {
   /** The sections to list in the contents rail. */
   contents?: string[];
   size?: ArticleSize;
+  /** The desktop column the title and text start at. */
+  readingStart?: number;
   /** Whether the footer opens with the site's call to action. */
   outro?: boolean;
   children: ReactNode;
@@ -192,6 +191,7 @@ export const Editorial = ({
   image,
   contents,
   size,
+  readingStart,
   outro = false,
   children,
 }: EditorialProps) => (
@@ -204,9 +204,10 @@ export const Editorial = ({
           meta={meta}
           lede={description}
           layout="reading"
+          readingStart={readingStart}
         />
         {image && <Cover>{image}</Cover>}
-        <ArticleBody contents={contents} size={size}>
+        <ArticleBody contents={contents} size={size} start={readingStart}>
           {children}
         </ArticleBody>
       </chakra.article>

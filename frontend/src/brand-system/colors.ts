@@ -4,7 +4,7 @@
  * Primitives (`brandPalette`, `brandColor.<hue>.<step>`) are raw values named
  * by hue, with no role attached. `neutral` is the Rengo Brand System Figma's
  * "2.5 Color — Neutrals" frame (node 7:190) step for step, plus `noir`, the
- * Ink of "2.2 Color — Primary". `blue.signal|mist|void`, `earth.*` are the
+ * Ink of "2.2 Color — Primary". `blue.signal|mist|void` are the
  * Figma's other named swatches as the site build uses them; the remaining
  * steps are fills the site mockups use without a variable, the numbered
  * scales running light (low) to dark (high).
@@ -15,12 +15,13 @@
  * Every value is a CSS custom property that `BrandPage` sets on the page
  * root, so `brandColor.*` and `brandSemantic.*` only resolve inside one.
  */
+/** The lightest gray, which is also the page's paper. */
+const GRAY_25 = "#fafafa";
+
 export const brandPalette = {
   neutral: {
     white: "#ffffff",
-    paper: "#f5f5f5",
-    fog: "#dfe0dc",
-    plane: "#d0d6de",
+    paper: GRAY_25,
     slate: "#8a93a0",
     graphite: "#4e5561",
     noir: "#1a1b22",
@@ -38,32 +39,24 @@ export const brandPalette = {
     /** The solid dark: primary buttons, dark bands, shadows. */
     void: "#2c2b31",
   },
-  earth: {
-    lagoon: "#2f5a6b",
-    oxblood: "#4e2538",
-  },
+  /** Even steps of lightness (CIELAB L*) from 25 to 900, with 50 and 75
+   * splitting the gap between 25 and 100 into thirds. */
   gray: {
-    75: "#efefef",
-    100: "#ececec",
-    115: "#e5e5e5",
-    200: "#dbdada",
-    225: "#d6d6d6",
-    250: "#c8c8c8",
-    300: "#b5b5b5",
-    375: "#8c939a",
-    400: "#878c91",
-    600: "#505050",
+    25: GRAY_25,
+    50: "#eeeeee",
+    75: "#e2e2e2",
+    100: "#d6d6d6",
+    200: "#b3b3b3",
+    300: "#919191",
+    400: "#717171",
+    500: "#525252",
+    700: "#363636",
     900: "#1b1b1b",
   },
   night: {
     600: "#3c3c4b",
     650: "#363545",
     750: "#2a2934",
-  },
-  plum: {
-    800: "#2b1b39",
-    850: "#231a1d",
-    900: "#200d1b",
   },
 } as const;
 
@@ -100,7 +93,7 @@ export const brandSemanticTokens = {
   "secondary-text": brandColor.neutral.graphite,
   "tertiary-text": brandColor.neutral.slate,
   "link-button": brandColor.blue.signal,
-  "hairline-divider": brandColor.gray[100],
+  "hairline-divider": brandColor.gray[50],
 } as const;
 
 type SemanticName = keyof typeof brandSemanticTokens;

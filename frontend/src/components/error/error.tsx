@@ -64,7 +64,7 @@ export const ErrorComponent: React.FC<ErrorBoundaryFallbackProps> = ({
           width: "100%",
           padding: 16,
           borderRadius: 4,
-          border: `1px solid ${p.gray[225]}`,
+          border: `1px solid ${p.gray[100]}`,
           background: p.neutral.white,
           textAlign: "left",
         }}
@@ -103,11 +103,13 @@ export const ErrorComponent: React.FC<ErrorBoundaryFallbackProps> = ({
           padding: "0 16px",
           border: 0,
           borderRadius: 4,
-          background: p.blue.void,
-          color: p.neutral.paper,
+          // The Button's primary at size md, in raw palette values.
+          background: p.blue.ink,
+          color: p.neutral.white,
           fontFamily: brandFonts.sans,
-          fontSize: 15,
-          lineHeight: "20px",
+          fontSize: body.fontSize,
+          lineHeight: `${body.lineHeight}px`,
+          fontWeight: body.fontWeight,
           cursor: "pointer",
         }}
       >

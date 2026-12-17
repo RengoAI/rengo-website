@@ -1,5 +1,7 @@
-import { brandColor as c, brandFonts, Button } from "@/brand-system";
+import { brandColor as c, brandSpace, Button } from "@/brand-system";
+import { responsiveType } from "@/features/landing/landing-type";
 import { CONTACT_HREF } from "@/components/site/site-constants";
+import { FOOTER_LIGHT_BG } from "@/features/brand-site/shared";
 import { Box, Text } from "@chakra-ui/react";
 
 /** The landing page's pale close, and the platform page's mid-blue one. */
@@ -7,7 +9,7 @@ export type OutroTone = "pale" | "ink";
 
 const TONES = {
   pale: {
-    ground: "linear-gradient(#d3ddf1, #fafafa)",
+    ground: `linear-gradient(${c.blue.frost}, ${FOOTER_LIGHT_BG})`,
     heading: c.blue.ink,
   },
   ink: {
@@ -71,11 +73,10 @@ export const ChartOutro = ({ tone = "pale" }: { tone?: OutroTone }) => {
         position="relative"
         maxW="864px"
         textAlign="center"
-        fontFamily={brandFonts.display}
-        fontWeight={300}
-        fontSize={{ base: "40px", md: "52px", lg: "60px" }}
-        lineHeight="1.02"
-        letterSpacing="-1.5px"
+        {...responsiveType(
+          { base: "d3", md: "d1" },
+          tone === "pale" ? "light" : "dark",
+        )}
         textWrap="balance"
         color={t.heading}
       >
@@ -83,15 +84,10 @@ export const ChartOutro = ({ tone = "pale" }: { tone?: OutroTone }) => {
       </Text>
       <Button
         variant="primary"
-        size="lg"
+        size="md"
         href={CONTACT_HREF}
         position="relative"
-        mt={{ base: "28px", lg: "40px" }}
-        {...(tone === "pale"
-          ? { h: "32px", px: "16px", fontSize: "15px", borderRadius: "4px" }
-          : { h: "40px", px: "20px" })}
-        bg={c.blue.ink}
-        color={c.neutral.white}
+        mt={brandSpace.gap.lg}
       >
         Book a call
       </Button>

@@ -1,4 +1,5 @@
-import { Section } from "@/components/layout/section";
+import { brandColor as c, brandSpace, Section } from "@/brand-system";
+import { responsiveType } from "@/features/landing/landing-type";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Text } from "@chakra-ui/react";
 import React from "react";
@@ -49,20 +50,20 @@ export const LandingIntro = () => {
 
   return (
     <Section
-      rhythm="compact"
-      display="grid"
-      placeItems="center"
-      minH={{ base: "420px", md: "500px", lg: "610px" }}
+      name="statement"
+      pad="none"
+      py={`calc(${brandSpace.sectionY} + ${brandSpace.gap.lg} + 60px)`}
+      align="center"
     >
       <Text
         as="h2"
         ref={heading}
         aria-label={INTRO}
-        textStyle="site.statement"
-        color="site.fg.strong"
+        {...responsiveType({ base: "h3", md: "h2" })}
+        color={c.blue.ink}
         textWrap="balance"
         textAlign="center"
-        maxW={{ md: "75%", lg: "66.667%" }}
+        maxW={{ md: "75%", lg: "906px" }}
       >
         {reveal(INTRO)}
       </Text>

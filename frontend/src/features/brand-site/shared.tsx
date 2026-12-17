@@ -7,7 +7,9 @@ import {
   brandShadow,
   brandSpace,
   BrandTone,
+  brandTypeScale,
   brandTypeStyle,
+  responsiveType,
   Grid12,
   GridCol,
   sansWeight,
@@ -85,29 +87,21 @@ const useReachedNav = (ref?: React.RefObject<HTMLElement | null>) => {
 
 /**
  * A subpage hero's opening: space for the fixed nav, then the title and its
- * lede, which fade in on load. `titleSpacing` is the title's letter spacing;
- * `ledeW` the lede's width.
+ * lede, which fade in on load. `ledeW` is the lede's width.
  */
 /** Display 1 from tablets up, Display 3 on phones. */
-const D1 = brandTypeStyle("d1");
+const D2 = brandTypeStyle("d2");
 const D3 = brandTypeStyle("d3");
-const display1Title = {
-  fontFamily: D1.fontFamily,
-  fontWeight: D1.fontWeight,
-  fontSize: { base: D3.fontSize, md: D1.fontSize },
-  lineHeight: { base: D3.lineHeight, md: D1.lineHeight },
-  letterSpacing: { base: D3.letterSpacing, md: D1.letterSpacing },
-};
+/** A page's title: Header 1 from tablets up, Header 3 on phones. */
+const display1Title = responsiveType({ base: "h3", md: "h1" });
 
 export const HeroIntro = ({
   title,
-  titleSpacing,
   lede,
   ledeW,
   display1,
 }: {
   title: string;
-  titleSpacing: string;
   lede: string;
   ledeW: string;
   /** Sets the title in Display 1, as the page's `<h1>`. */
@@ -124,17 +118,18 @@ export const HeroIntro = ({
     >
       <RevealBlock immediate>
         {display1 ? (
-          <Text as="h1" {...display1Title} color={c.blue.void}>
+          <Text as="h1" {...display1Title} color={c.blue.ink}>
             {title}
           </Text>
         ) : (
           <Text
-            {...canon(500)}
-            // Display 2's size, one step up from Display 3; Display 3 on
-            // phones, so a long title holds to two lines.
-            fontSize={{ base: "36px", md: "44px" }}
-            lineHeight={{ base: "40px", md: "48px" }}
-            letterSpacing={titleSpacing}
+            // Display 2, one step under Display 1; Display 3 on phones, so a
+            // long title holds to two lines.
+            fontFamily={D2.fontFamily}
+            fontWeight={D2.fontWeight}
+            fontSize={{ base: D3.fontSize, md: D2.fontSize }}
+            lineHeight={{ base: D3.lineHeight, md: D2.lineHeight }}
+            letterSpacing={{ base: D3.letterSpacing, md: D2.letterSpacing }}
             color={c.blue.void}
           >
             {title}
@@ -142,12 +137,7 @@ export const HeroIntro = ({
         )}
       </RevealBlock>
       <RevealBlock immediate delay={0.3} w={ledeW} maxW="full">
-        <Text
-          {...geist(300)}
-          fontSize="16px"
-          lineHeight="24px"
-          color={c.blue.void}
-        >
+        <Text {...brandTypeStyle("bodyMd")} color={c.blue.void}>
           {lede}
         </Text>
       </RevealBlock>
@@ -411,9 +401,7 @@ const SolutionsMenu = ({
                   rounded="4px"
                   whiteSpace="nowrap"
                   _hover={to ? { bg: c.gray[100] } : undefined}
-                  {...geist()}
-                  fontSize="15px"
-                  lineHeight="20px"
+                  {...brandTypeStyle("captionMd")}
                 >
                   {label}
                 </SiteLink>
@@ -464,9 +452,7 @@ export const SiteNav = ({
   // Paper links over a dark hero are Geist 350, void ones 400.
   const tone: BrandTone = dark ? "light" : "dark";
   const link = {
-    ...geist(400, tone),
-    fontSize: "15px",
-    lineHeight: "20px",
+    ...brandTypeStyle("captionMd", tone),
     transition: "font-weight 200ms ease",
   };
   return (
@@ -477,13 +463,24 @@ export const SiteNav = ({
       w="full"
       zIndex={10}
       color={dark ? c.blue.void : c.neutral.paper}
-      bg={scrolled ? c.neutral.paper : "transparent"}
-      borderBottomWidth="1px"
-      borderColor={scrolled ? brandSemantic["hairline-divider"] : "transparent"}
-      transition="color 200ms ease, background-color 200ms ease, border-color 200ms ease"
+      transition="color 200ms ease"
+      // Once scrolled, the page shows through a frosted pane of its own
+      // paper (84%, blurred), with no rule under it.
+      _before={{
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        zIndex: -1,
+        pointerEvents: "none",
+        backdropFilter: "blur(10px)",
+        bg: `color-mix(in srgb, ${c.neutral.paper} 84%, transparent)`,
+        opacity: scrolled ? 1 : 0,
+        transition: "opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+        _motionReduce: { transition: "none" },
+      }}
     >
       <Flex
-        h={`${NAV_HEIGHT - 1}px`}
+        h={`${NAV_HEIGHT}px`}
         align="center"
         justify="space-between"
         gap="16px"
@@ -543,9 +540,7 @@ export const SiteNav = ({
           gap="0"
           px={brandSpace.margin}
           pb="24px"
-          {...geist()}
-          fontSize="20px"
-          lineHeight="26px"
+          {...brandTypeStyle("bodyLg")}
         >
           <SiteLink
             to={SITE.platform}
@@ -572,8 +567,7 @@ export const SiteNav = ({
                 onNavigate={() => setOpen(false)}
                 pl="16px"
                 pt="10px"
-                fontSize="17px"
-                lineHeight="24px"
+                {...brandTypeStyle("bodyMd")}
               >
                 {label}
               </SiteLink>
@@ -608,28 +602,19 @@ export const CapabilityRow = ({
   body,
   rule,
   py = "12px",
-  titleWeight = 400,
 }: {
   title: string;
   body?: string;
   rule: string;
   py?: string;
-  titleWeight?: number;
 }) => (
   <Stack gap="6px" py={py} borderTopWidth="1px" borderColor={rule} w="full">
-    <Text
-      {...geist(titleWeight)}
-      fontSize="16px"
-      lineHeight="22px"
-      color={brandSemantic["primary-text"]}
-    >
+    <Text {...brandTypeStyle("bodyMd")} color={brandSemantic["primary-text"]}>
       {title}
     </Text>
     {body && (
       <Text
-        {...geist()}
-        fontSize="14px"
-        lineHeight="21px"
+        {...brandTypeStyle("bodySm")}
         color={brandSemantic["secondary-text"]}
       >
         {body}
@@ -638,26 +623,43 @@ export const CapabilityRow = ({
   </Stack>
 );
 
-/** Every piece of the footer is set Light. */
-const FOOTER_WEIGHT = 300;
-
 type FooterColumn = {
   heading: string;
   links: { label: string; to?: string }[];
 };
 
-/** The light footer's extra column, between About us and Resources. */
-const FOOTER_SOLUTIONS: FooterColumn = {
-  heading: "Solutions",
-  links: [
-    { label: "Portfolio Management" },
-    { label: "Value Creation", to: SITE.valueCreation },
-    { label: "Investor Relations", to: SITE.investorRelations },
-    { label: "Legal & Compliance" },
-  ],
-};
+/** The light footer's columns (Figma 505:6551). */
+const FOOTER_LIGHT_COLUMNS: FooterColumn[] = [
+  {
+    heading: "About us",
+    links: [
+      { label: "Data intelligence platform", to: SITE.platform },
+      { label: "Applied AI services" },
+    ],
+  },
+  {
+    heading: "Solutions",
+    links: [
+      { label: "Portfolio Management" },
+      { label: "Value Creation", to: SITE.valueCreation },
+      { label: "Investor Relations", to: SITE.investorRelations },
+      { label: "Legal & Compliance" },
+    ],
+  },
+  {
+    heading: "Resources",
+    links: [
+      { label: "Careers", to: SITE.careers },
+      { label: "Blog", to: SITE.blog },
+      { label: "Trust Center" },
+      { label: "Privacy Policy", to: SITE.privacy },
+      { label: "Terms & Conditions", to: SITE.terms },
+    ],
+  },
+];
 
-const FOOTER_LINKS: FooterColumn[] = [
+/** The dark footer's columns. */
+const FOOTER_DARK_COLUMNS: FooterColumn[] = [
   {
     heading: "About us",
     links: [
@@ -677,9 +679,13 @@ const FOOTER_LINKS: FooterColumn[] = [
   },
 ];
 
+/** The light footer's ground, which the closing band above it fades into. */
+export const FOOTER_LIGHT_BG = c.gray[25];
+
 /**
- * The footer's two tones: `dark` (every page's, on noir) and `light` (the
- * landing page's, on near-white with black type and a Solutions column).
+ * The footer's two tones: `light` (every page's, on gray 25) and `dark`
+ * (the brand-system and styleguide previews', on noir). Colors are tokens
+ * only.
  */
 const FOOTER_TONES = {
   dark: {
@@ -687,79 +693,86 @@ const FOOTER_TONES = {
     border: "transparent",
     logo: c.neutral.paper,
     tagline: c.neutral.slate,
-    heading: c.gray[600],
+    heading: c.gray[400],
     link: c.neutral.paper,
     rule: c.night[750],
-    copyright: c.neutral.graphite,
+    copyright: c.neutral.slate,
+    button: "secondary" as const,
+    columns: FOOTER_DARK_COLUMNS,
     type: "dark" as BrandTone,
   },
   light: {
-    bg: "#fafafa",
-    border: "#ececec",
-    logo: "#000000",
-    tagline: c.neutral.slate,
-    heading: "#505050",
-    link: "#000000",
-    rule: "#e2e2e2",
-    copyright: c.neutral.graphite,
+    bg: FOOTER_LIGHT_BG,
+    border: brandSemantic["hairline-divider"],
+    logo: brandSemantic["primary-text"],
+    tagline: brandSemantic["secondary-text"],
+    heading: c.gray[300],
+    link: brandSemantic["primary-text"],
+    rule: brandSemantic["hairline-divider"],
+    copyright: brandSemantic["tertiary-text"],
+    button: "primary" as const,
+    columns: FOOTER_LIGHT_COLUMNS,
     type: "light" as BrandTone,
   },
 };
 export type FooterTone = keyof typeof FOOTER_TONES;
 
 const Copyright = ({
-  color = c.neutral.graphite,
+  color = brandSemantic["tertiary-text"],
   ...props
 }: BoxProps & { color?: string }) => (
   <Box {...props}>
-    <Text
-      {...geist(FOOTER_WEIGHT, "dark")}
-      fontSize="10px"
-      lineHeight="1.5"
-      color={color}
-    >
+    <Text {...brandTypeStyle("captionXs")} color={color}>
       © 2026 Rengo AI, Inc. All rights reserved.
     </Text>
   </Box>
 );
 
+/** Link columns start on these desktop columns, three columns each. */
+const COLUMN_STARTS = [4, 7, 10];
+
 /**
- * The site footer, on the brand grid. From `lg` up it is the mockup's 400px
- * band: the brand block on columns 1–3 and the three link columns on 4–6,
- * 7–9 and 10–12, each with its divider on its first column's edge. On
- * tablets the brand block spans all 8 columns and the link columns 4 each
- * (two to a row); on phones everything spans the 4. Below `lg` the
- * copyright moves to the end.
+ * The site footer (Figma 505:6551), on the brand grid. From `lg` up: the
+ * brand block on columns 1–3 with the copyright at its foot, and the link
+ * columns on 4–6, 7–9 and 10–12, each with a hairline on its left edge
+ * and stopping a copyright line short of the block. On tablets the four
+ * sit in one row, two columns each. On phones the brand block takes a row
+ * with its button beside it, the link columns two to a row, and the
+ * copyright the slot beside the last.
  */
 export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
   const t = FOOTER_TONES[tone];
-  const columns =
-    tone === "light"
-      ? [FOOTER_LINKS[0], FOOTER_SOLUTIONS, ...FOOTER_LINKS.slice(1)]
-      : FOOTER_LINKS;
+  const copyrightH = `${brandTypeScale.captionXs.lineHeight}px`;
   return (
     <Box
       bg={t.bg}
       borderTopWidth={tone === "light" ? "1px" : "0"}
       borderColor={t.border}
-      h={{ base: "auto", lg: "400px" }}
       px={brandSpace.margin}
-      py="40px"
-      overflow="hidden"
+      pt={{ base: "32px", lg: "40px" }}
+      pb={{ base: "32px", lg: "20px" }}
     >
       <Grid12
-        h="full"
-        rowGap={{ base: "48px", md: "32px", lg: "0" }}
+        h={{ lg: "239px" }}
+        rowGap={{ base: "24px", md: "0" }}
         alignItems="stretch"
       >
-        <GridCol span={{ base: "full", lg: 3 }}>
-          <Stack h={{ lg: "full" }} justify="space-between" align="flex-start">
-            <Stack gap="32px" align="flex-start">
-              <Stack gap="12px">
+        <GridCol span={{ base: "full", md: 2, lg: 3 }}>
+          <Stack h={{ md: "full" }} justify="space-between" align="flex-start">
+            <Stack
+              direction={{ base: "row", md: "column" }}
+              gap="16px"
+              justify={{ base: "space-between", md: "flex-start" }}
+              align="flex-start"
+              w={{ base: "full", md: "auto" }}
+            >
+              <Stack gap="16px">
                 <SiteLink
                   to={SITE.home}
                   aria-label="Rengo home"
-                  {...canon(300)}
+                  // The nav's wordmark face, a size up.
+                  fontFamily={brandFonts.logo}
+                  fontWeight="400"
                   fontSize="32px"
                   lineHeight="1"
                   letterSpacing="-0.64px"
@@ -768,62 +781,58 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
                   rengo
                 </SiteLink>
                 <Text
-                  {...geist(FOOTER_WEIGHT, t.type)}
-                  fontSize="12px"
-                  lineHeight="1.25"
+                  {...brandTypeStyle("captionSm", t.type)}
                   color={t.tagline}
-                  w="163px"
+                  maxW="163px"
                 >
                   Data intelligence platform and applied AI services
                 </Text>
               </Stack>
-              <Button
-                variant="secondary"
-                size="sm"
-                fontWeight={FOOTER_WEIGHT}
-                href={CONTACT_HREF}
-                {...(tone === "light"
-                  ? {
-                      bg: "#000000",
-                      color: c.neutral.white,
-                      _hover: { bg: c.neutral.noir },
-                    }
-                  : {})}
-              >
+              <Button variant={t.button} size="sm" href={CONTACT_HREF}>
                 {"Book a call -->"}
               </Button>
             </Stack>
             <Copyright
               color={t.copyright}
-              display={{ base: "none", lg: "block" }}
+              display={{ base: "none", md: "block" }}
             />
           </Stack>
         </GridCol>
-        {columns.map(({ heading, links }) => (
-          <GridCol key={heading} span={{ base: "full", md: 4, lg: 3 }}>
+        {t.columns.map(({ heading, links }, i) => (
+          <GridCol
+            key={heading}
+            start={{ lg: COLUMN_STARTS[i] }}
+            span={{ base: 2, lg: 3 }}
+            mb={{ lg: copyrightH }}
+          >
             <Stack
-              h={{ lg: "full" }}
-              gap={{ base: "24px", lg: "0" }}
+              h="full"
+              gap={{ base: "16px", md: "12px", lg: "0" }}
               justify="space-between"
               px="12px"
               pb="8px"
               borderLeftWidth="1px"
               borderColor={t.rule}
             >
-              <Stack
-                gap="20px"
-                {...geist(FOOTER_WEIGHT, t.type)}
-                lineHeight="1.5"
-              >
-                <Text fontSize="10px" color={t.heading}>
+              <Stack gap={{ base: "12px", lg: "20px" }}>
+                <Text
+                  {...brandTypeStyle("captionSm", t.type)}
+                  // Caption SM in Light, as the design's column heads.
+                  fontWeight={sansWeight(300, t.type)}
+                  color={t.heading}
+                >
                   {heading}
                 </Text>
-                <Stack gap="8px" fontSize="14px" color={t.link}>
+                <Stack
+                  gap="8px"
+                  {...brandTypeStyle("bodySm", t.type)}
+                  color={t.link}
+                >
                   {links.map(({ label, to }) => (
                     <SiteLink
                       key={label}
                       to={to}
-                      whiteSpace="nowrap"
+                      whiteSpace={{ lg: "nowrap" }}
                       _hover={to ? { opacity: 0.75 } : undefined}
                     >
                       {label}
@@ -835,7 +844,11 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
             </Stack>
           </GridCol>
         ))}
-        <GridCol span="full" display={{ base: "block", lg: "none" }}>
+        <GridCol
+          span={2}
+          display={{ base: "flex", md: "none" }}
+          alignItems="flex-end"
+        >
           <Copyright color={t.copyright} />
         </GridCol>
       </Grid12>

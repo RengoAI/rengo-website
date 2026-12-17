@@ -1,5 +1,10 @@
+import { brandColor } from "@/brand-system";
 import { Section } from "@/components/layout/section";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import {
+  BODY_COPY,
+  CARD_TITLE,
+  SECTION_TITLE,
+} from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
 import { EyeOff, LockKeyhole, ScanSearch, ShieldCheck } from "lucide-react";
 import { SecurityIllustration } from "./security-illustration";
@@ -32,7 +37,7 @@ const safeguards = [
 export const SecuritySection = () => (
   <Box as="section" bg="white" pt="gutterY" pb="gutterYCompact">
     <Section as="div" rhythm="none" mb={{ base: "24px", lg: "48px" }}>
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+      <Text as="h2" {...SECTION_TITLE} maxW="full" color={brandColor.blue.ink}>
         Security built for your most sensitive data
       </Text>
     </Section>
@@ -50,13 +55,13 @@ export const SecuritySection = () => (
         _motionReduce={{ transition: "none" }}
         _hover={{ bg: "site.bg.footer" }}
       >
-        <Text as="h3" {...CARD_TITLE} color="site.fg.strong">
+        <Text as="h3" {...CARD_TITLE} color={brandColor.blue.ink}>
           {title}
         </Text>
         <Text
           gridColumn={{ md: 3 }}
           mt={{ base: "12px", md: 0 }}
-          textStyle="body.md"
+          {...BODY_COPY}
           color="site.fg"
           textWrap="pretty"
         >

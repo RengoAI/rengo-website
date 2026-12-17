@@ -3,6 +3,7 @@ import {
   brandSemantic,
   brandSpace,
   brandTypeStyle,
+  responsiveType,
   Grid12,
   GridCol,
   Section,
@@ -33,7 +34,7 @@ import "./blog.css";
 
 /** The hairline between bands: the hairline-divider token is too faint to
  * see on paper. */
-const RULE = c.gray[225];
+const RULE = c.gray[100];
 
 const categories = createListCollection({
   items: [
@@ -81,9 +82,7 @@ const Feature = ({ post }: { post: Post }) => (
               <chakra.h1
                 className="blog-card-title"
                 {...pageTitleStyle}
-                fontSize={{ base: "30px", md: "36px" }}
-                lineHeight={{ base: "34px", md: "38px" }}
-                letterSpacing="-0.88px"
+                {...responsiveType({ base: "d4", md: "d3" })}
               >
                 {post.title}
               </chakra.h1>
@@ -131,10 +130,8 @@ export const BlogIndexPage = () => {
             gap="20px"
           >
             <Heading
-              {...brandTypeStyle("h3")}
-              fontSize={{ base: "28px", md: "36px" }}
-              lineHeight={{ base: "32px", md: "38px" }}
-              color={brandSemantic["primary-text"]}
+              {...responsiveType({ base: "h4", md: "h3" })}
+              color={c.blue.ink}
             >
               All Posts
             </Heading>
@@ -207,7 +204,7 @@ export const BlogIndexPage = () => {
                         <CardHeading
                           className="blog-card-title"
                           {...brandTypeStyle("h5")}
-                          color={brandSemantic["primary-text"]}
+                          color={c.blue.ink}
                           css={{ textWrap: "balance" }}
                         >
                           {post.title}

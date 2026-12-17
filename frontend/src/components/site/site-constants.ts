@@ -18,12 +18,6 @@ export const FEATURE_BAND_CAP = 900;
  */
 export const FEATURE_BAND_MIN_H = `min(calc(100svh - ${NAV_H}px), ${FEATURE_BAND_CAP}px)`;
 
-/** The footer has a 100px link group and 64px padding on either side from md. */
-export const CLOSE_BAND_MIN_H = {
-  base: "440px",
-  md: `max(440px, calc(${FEATURE_BAND_MIN_H} - 228px))`,
-};
-
 /** Where every "Book a call" CTA leads. */
 export const CONTACT_HREF = "mailto:sales@rengoai.com";
 

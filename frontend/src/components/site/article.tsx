@@ -16,8 +16,7 @@ import "./article-contents.css";
 /**
  * Long-form reading on the brand system: a contents rail in the grid's
  * first columns and the text in a reading column beside it. Body copy is a
- * step of the brand type scale with a looser leading than the scale's,
- * which is set for short copy, not running paragraphs.
+ * step of the brand type scale, as set.
  */
 
 /** Text and headings. */
@@ -26,28 +25,21 @@ export const ARTICLE_INK = brandSemantic["primary-text"];
 export const ARTICLE_MUTED = brandSemantic["tertiary-text"];
 /** The reading pages' hairline: the hairline-divider token is too faint to
  * see on paper. */
-export const ARTICLE_RULE = c.gray[225];
+export const ARTICLE_RULE = c.gray[100];
 
 /** Which body size a page reads at: `md` (Body MD) for legal text and
  * roles, `lg` (Body LG) for essays. */
 export type ArticleSize = "md" | "lg";
 const ArticleSizeContext = React.createContext<ArticleSize>("md");
 
+/** Legal text and roles read in secondary ink; essays in the darkest grey. */
 const PROSE: Record<ArticleSize, object> = {
-  md: { ...brandTypeStyle("bodyMd"), lineHeight: "26px" },
-  lg: {
-    ...brandTypeStyle("bodyLg"),
-    fontWeight: 350,
-    fontSize: { base: "18px", md: "20px" },
-    lineHeight: { base: "28px", md: "31px" },
-  },
+  md: { ...brandTypeStyle("bodyMd"), color: brandSemantic["secondary-text"] },
+  lg: { ...brandTypeStyle("bodyLg"), color: c.gray[900] },
 };
 
-/** Body copy at the page's size, in secondary ink. */
-export const useProseStyle = () => ({
-  ...PROSE[React.useContext(ArticleSizeContext)],
-  color: brandSemantic["secondary-text"],
-});
+/** Body copy at the page's size and ink. */
+export const useProseStyle = () => PROSE[React.useContext(ArticleSizeContext)];
 
 /** Captions and other small print. */
 export const SMALL = {
@@ -170,14 +162,16 @@ const ArticleContents = ({
 
 /**
  * The reading area. On desktop the contents rail takes columns 1–3 and the
- * text columns 5–10 (about 680px at 1440); below desktop the text runs the
+ * text six columns from `start` (5–10 by default, about 680px at 1440); below desktop the text runs the
  * grid's width up to the same measure, with the contents above it.
  */
 export const ArticleBody: React.FC<{
   children: React.ReactNode;
   contents?: string[];
   size?: ArticleSize;
-}> = ({ children, contents = [], size = "md" }) => {
+  /** The desktop column the text starts at. */
+  start?: number;
+}> = ({ children, contents = [], size = "md", start = 5 }) => {
   const listed = contents.length >= CONTENTS_MIN;
   return (
     <ArticleSizeContext.Provider value={size}>
@@ -194,7 +188,7 @@ export const ArticleBody: React.FC<{
             </GridCol>
           )}
           <GridCol
-            start={{ base: 1, lg: 5 }}
+            start={{ base: 1, lg: start }}
             span={{ base: "full", lg: 6 }}
             maxW={{ base: "680px", lg: "none" }}
           >
@@ -231,7 +225,7 @@ export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
     <chakra.h2
       id={id}
       {...brandTypeStyle("h5")}
-      color={ARTICLE_INK}
+      color={c.blue.ink}
       mt="32px"
       position="relative"
       scrollMarginTop={ANCHOR_OFFSET}
@@ -261,12 +255,7 @@ export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
 
 /** A heading within a section, a step under ArticleHeading. */
 export const ArticleSubheading: React.FC<{ text: string }> = ({ text }) => (
-  <chakra.h3
-    {...brandTypeStyle("bodyMd")}
-    fontWeight={450}
-    color={ARTICLE_INK}
-    mt="8px"
-  >
+  <chakra.h3 {...brandTypeStyle("bodyLg")} color={c.blue.ink} mt="8px">
     {text}
   </chakra.h3>
 );

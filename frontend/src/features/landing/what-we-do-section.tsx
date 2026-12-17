@@ -1,197 +1,245 @@
 import { rootRoute } from "@/app/app-routes";
-import { Section } from "@/components/layout/section";
-import { brandColor as c } from "@/brand-system";
-import { sectionTitleType } from "@/features/landing/landing-type";
-import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
-import React from "react";
+import { NAV_H } from "@/components/site/site-constants";
+import {
+  BrandText,
+  brandColor as c,
+  brandSemantic,
+  brandSpace,
+  Grid12,
+  GridCol,
+  Section,
+} from "@/brand-system";
+import { responsiveType } from "@/features/landing/landing-type";
+import { duration, ease, Reveal, useMotionEnabled } from "@/motion";
+import { Box, chakra, Flex, Stack, Text } from "@chakra-ui/react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
-const Card = chakra(Link);
 const Img = chakra("img");
 
-const ART = "/img/rebrand/home";
+/** The second entry's opacity while the first is still on screen. */
+const WAITING_OPACITY = 0.15;
 
-/** The band behind the two cards. */
-const BAND_BG = "#1d2837";
-
-/**
- * The cards' art is placed in `cqw`, against the card's own width (672px in
- * the mockup), so it keeps its crop at every size. The card is its own
- * container, so `cqw` never resolves against the grid around it.
- */
-const cq = (px: number) => `${((px / 672) * 100).toFixed(3)}cqw`;
-
-/** The muted collage of blue blocks, 908 × 553 at (-89, 0). */
-const DataInfrastructureArt = () => (
-  <Img
-    src={`${ART}/tech-data-infrastructure.webp`}
-    alt=""
-    loading="lazy"
-    position="absolute"
-    left={cq(-89)}
-    top="0"
-    w={cq(908)}
-    h={cq(553)}
-    maxW="none"
-    objectFit="cover"
-  />
-);
+/** Where the pinned title sits: 72px under the nav. */
+const STICKY_TOP = NAV_H + 72;
 
 /**
- * One of the Applied AI ellipses, drawn rotated 54.34° about its centre.
- * `centre` is in the card's px; `inset` is how far the SVG's filter bleeds
- * past the ellipse's box.
+ * True once `amount` of `ref`'s element (0–1) has scrolled up past a line
+ * `top` px from the viewport's top, and false again when it comes back.
+ * Before the element first arrives it is below the viewport, which does not
+ * count as past.
  */
-const Ellipse = ({
-  src,
-  centre,
-  size,
-  inset,
-  blend,
-}: {
-  src: string;
-  centre: [number, number];
-  size: [number, number];
-  inset: string;
-  blend?: React.CSSProperties["mixBlendMode"];
-}) => (
+const useScrolledPast = (
+  ref: React.RefObject<HTMLElement | null>,
+  { top, amount }: { top: number; amount: number },
+) => {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setPast(
+          entry.boundingClientRect.top < (entry.rootBounds?.top ?? top) &&
+            entry.intersectionRatio <= 1 - amount,
+        ),
+      {
+        rootMargin: `-${top}px 0px 0px 0px`,
+        threshold: [0, 1 - amount, 1],
+      },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, top, amount]);
+  return past;
+};
+
+/** Keeps the focus ring on an entry's link clear of its picture. */
+const FocusRing = ({ children }: { children: ReactNode }) => (
   <Box
-    aria-hidden
-    position="absolute"
-    left={cq(centre[0] - size[0] / 2)}
-    top={cq(centre[1] - size[1] / 2)}
-    w={cq(size[0])}
-    h={cq(size[1])}
-    transform="rotate(54.34deg)"
-    mixBlendMode={blend}
+    css={{
+      "& a:focus-visible": {
+        outline: `2px solid ${brandSemantic["link-button"]}`,
+        outlineOffset: "4px",
+      },
+    }}
   >
-    <Box position="absolute" inset={inset}>
-      <Img src={src} alt="" display="block" w="full" h="full" maxW="none" />
-    </Box>
+    {children}
   </Box>
-);
-
-/** A pale ring with a soft cyan glow hard-lit over it, on light grey. */
-const AppliedAiArt = () => (
-  <>
-    <Ellipse
-      src={`${ART}/tech-applied-ai-ring.svg`}
-      centre={[417.2, 0.9]}
-      size={[684.426, 695.921]}
-      inset="-1.44% -1.75% -2.01% -1.75%"
-    />
-    <Ellipse
-      src={`${ART}/tech-applied-ai-glow.svg`}
-      centre={[347, 28.31]}
-      size={[653.029, 641.616]}
-      inset="-15.59% -15.31%"
-      blend="hard-light"
-    />
-  </>
 );
 
 const offerings = [
   {
-    title: "Data infrastructure",
-    description: "Hands-on expertise from strategy through deployment",
+    title: "Data intelligence platform",
+    description:
+      "A secure foundation that brings every source of data together.",
     hash: "",
-    ground: "#e9edf6",
-    Art: DataInfrastructureArt,
-    // 28px over 16px, 34px in and 33px up.
-    type: {
-      inset: { base: "20px", md: "34px" },
-      bottom: { base: "22px", md: "33px" },
-      gap: "4px",
-      title: { fontSize: { base: "24px", md: "28px" }, fontWeight: 400 },
-      body: { fontSize: "16px", lineHeight: "1.2" },
-    },
+    image: "/img/rebrand/home/tech-platform.webp",
   },
   {
-    title: "Applied AI",
-    description: "Hands-on expertise from strategy through deployment",
+    title: "Applied AI services",
+    description: "Hands-on expertise from strategy through deployment.",
     hash: "#how-we-work",
-    ground: "#f1f1f1",
-    Art: AppliedAiArt,
-    // 32px over 20px, 29px in and 32px up.
-    type: {
-      inset: { base: "20px", md: "29px" },
-      bottom: { base: "22px", md: "32px" },
-      gap: { base: "6px", md: "13px" },
-      title: { fontSize: { base: "26px", md: "32px" }, fontWeight: 450 },
-      body: { fontSize: { base: "16px", md: "20px" }, lineHeight: "25px" },
-    },
+    image: "/img/rebrand/home/tech-applied-ai.webp",
   },
-] as const;
+];
 
-const OfferingCard = ({
-  offering,
+/**
+ * An entry: its picture at 662 × 414, then the title over a caption line,
+ * with an arrow at the right. The whole entry is the link.
+ */
+const Offering = ({
+  offering: { title, description, hash, image },
 }: {
   offering: (typeof offerings)[number];
-}) => {
-  const { title, description, hash, ground, Art, type } = offering;
+}) => (
+  <Link
+    to={{ pathname: rootRoute({}).platform({}).$, hash }}
+    style={{ display: "block", borderRadius: "4px" }}
+  >
+    <Stack gap={brandSpace.gap.lg} role="group">
+      <Img
+        src={image}
+        alt=""
+        loading="lazy"
+        w="full"
+        aspectRatio="662 / 414"
+        objectFit="cover"
+        borderRadius="4px"
+      />
+      <Flex align="flex-start" justify="space-between" gap="20px">
+        <Stack gap="10px">
+          <BrandText as="h3" variant="h4" tone="dark" color={c.neutral.paper}>
+            {title}
+          </BrandText>
+          <BrandText variant="bodySm" tone="dark" color={c.blue.mist}>
+            {description}
+          </BrandText>
+        </Stack>
+        {/* Geist sets "-->" as a long arrow, as in the footer. */}
+        <BrandText
+          aria-hidden
+          variant="h4"
+          tone="dark"
+          color={c.neutral.paper}
+          // Tracking turns ligatures off; the arrow needs them.
+          letterSpacing="0"
+          flexShrink={0}
+          transition="transform 0.2s ease"
+          _groupHover={{ transform: "translateX(4px)" }}
+        >
+          {"-->"}
+        </BrandText>
+      </Flex>
+    </Stack>
+  </Link>
+);
 
+/**
+ * The platform and the services: the title on the left, the two entries
+ * stacked on the right, on ink. On desktop the title holds under the nav while the entries
+ * scroll past, and fades out once it reaches the section's last 30%. The
+ * first entry rises in as it arrives; the second waits, dimmed, until the
+ * first is half gone under the nav, then fades out in the section's last 10%.
+ */
+export const WhatWeDoSection = () => {
+  const motionOn = useMotionEnabled();
+  const firstRef = useRef<HTMLDivElement>(null);
+  const endZoneRef = useRef<HTMLDivElement>(null);
+  const lastZoneRef = useRef<HTMLDivElement>(null);
+  const firstHalfGone = useScrolledPast(firstRef, {
+    top: NAV_H,
+    amount: 0.5,
+  });
+  // The title has reached the section's last 30% once that line passes it.
+  const titleInEndZone = useScrolledPast(endZoneRef, {
+    top: STICKY_TOP,
+    amount: 1,
+  });
+  // The second entry leaves once the section's last 10% reaches that line.
+  const inLastZone = useScrolledPast(lastZoneRef, {
+    top: STICKY_TOP,
+    amount: 1,
+  });
+  const secondShown = firstHalfGone && !inLastZone;
+  const fade = motionOn
+    ? { duration: duration.base, ease: ease.out }
+    : { duration: 0 };
+  const [first, second] = offerings;
   return (
-    <Card
-      to={{ pathname: rootRoute({}).platform({}).$, hash }}
-      position="relative"
-      isolation="isolate"
-      overflow="hidden"
-      borderRadius="8px"
-      bg={ground}
-      color={c.blue.ink}
-      display="block"
-      aspectRatio="672 / 495"
-      containerType="inline-size"
-      _focusVisible={{
-        outline: "2px solid",
-        outlineOffset: "4px",
-        outlineColor: c.neutral.white,
-      }}
-    >
-      <Art />
+    <Section name="offerings" bg={c.blue.ink} position="relative">
       <Box
+        ref={endZoneRef}
+        aria-hidden
         position="absolute"
-        left={type.inset}
-        right={type.inset}
-        bottom={type.bottom}
-        display="flex"
-        flexDirection="column"
-        gap={type.gap}
-      >
-        <Text as="h3" {...type.title} lineHeight="33px" letterSpacing="-0.32px">
-          {title}
-        </Text>
-        <Text {...type.body} letterSpacing="-0.31px" textWrap="balance">
-          {description}
-        </Text>
-      </Box>
-    </Card>
+        top="70%"
+        left="0"
+        h="1px"
+        w="1px"
+        pointerEvents="none"
+      />
+      <Box
+        ref={lastZoneRef}
+        aria-hidden
+        position="absolute"
+        top="90%"
+        left="0"
+        h="1px"
+        w="1px"
+        pointerEvents="none"
+      />
+      <Grid12 rowGap={brandSpace.gap.lg}>
+        <GridCol span={{ base: "full", lg: 5 }}>
+          <Box
+            // The column stretches to the row, so the title has the section's
+            // height to stick through.
+            position={{ lg: "sticky" }}
+            top={{ lg: `${STICKY_TOP}px` }}
+          >
+            <motion.div
+              initial={false}
+              animate={{
+                opacity: titleInEndZone ? 0 : 1,
+                y: titleInEndZone && motionOn ? -24 : 0,
+              }}
+              transition={fade}
+            >
+              <Text
+                as="h2"
+                {...responsiveType({ base: "h3", md: "h2" }, "dark")}
+                color={c.neutral.paper}
+                maxW="7.5em"
+              >
+                Our technology and expertise
+              </Text>
+            </motion.div>
+          </Box>
+        </GridCol>
+        <GridCol start={{ base: 1, lg: 7 }} span={{ base: "full", lg: 6 }}>
+          <Stack gap={{ base: "48px", md: "64px" }}>
+            <Reveal distance={64}>
+              <FocusRing>
+                <div ref={firstRef}>
+                  <Offering offering={first} />
+                </div>
+              </FocusRing>
+            </Reveal>
+            <motion.div
+              initial={false}
+              animate={{
+                opacity: secondShown ? 1 : inLastZone ? 0 : WAITING_OPACITY,
+                y: !motionOn || secondShown ? 0 : inLastZone ? -24 : 32,
+              }}
+              transition={fade}
+            >
+              <FocusRing>
+                <Offering offering={second} />
+              </FocusRing>
+            </motion.div>
+          </Stack>
+        </GridCol>
+      </Grid12>
+    </Section>
   );
 };
-
-/** The two things Rengo brings, as two art cards on a navy band. */
-export const WhatWeDoSection = () => (
-  <Section rhythm="compact" bg={BAND_BG}>
-    <Text
-      as="h2"
-      {...sectionTitleType}
-      fontSize={{ base: "32px", md: "40px" }}
-      lineHeight={{ base: "38px", md: "46px" }}
-      letterSpacing="-0.88px"
-      fontWeight={400}
-      textWrap="balance"
-      color={c.neutral.white}
-    >
-      Our technology and expertise
-    </Text>
-    <SimpleGrid
-      columns={{ base: 1, md: 2 }}
-      gap="16px"
-      mt={{ base: "24px", md: "40px" }}
-    >
-      {offerings.map((offering) => (
-        <OfferingCard key={offering.title} offering={offering} />
-      ))}
-    </SimpleGrid>
-  </Section>
-);

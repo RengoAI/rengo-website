@@ -47,8 +47,7 @@ export const ErrorNotice: React.FC<{
           </RevealBlock>
           <RevealBlock immediate delay={0.2} maxW="460px">
             <chakra.p
-              {...brandTypeStyle("lead")}
-              lineHeight="26px"
+              {...brandTypeStyle("bodyLg")}
               color={brandSemantic["secondary-text"]}
             >
               {body}

@@ -2,9 +2,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..400&display=swap");
 
 /*
-  GT Canon (M Standard), the brand system's display face. Only the trial
-  Light (300) and Regular (400) cuts ship: Regular sets display type on light
-  backgrounds, Light on dark ones.
+  GT Canon, the brand system's display face, in two static M Standard trial
+  files: Light (300) sets display type on dark backgrounds, Regular (400) on
+  light ones.
 */
 @font-face {
   font-family: "GT Canon";

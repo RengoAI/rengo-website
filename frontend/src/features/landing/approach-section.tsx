@@ -1,7 +1,7 @@
-import { brandColor as c } from "@/brand-system";
+import { brandColor as c, brandTypeStyle } from "@/brand-system";
 import { Section } from "@/components/layout/section";
 import { SECTION_TITLE } from "@/components/site/site-styles";
-import { Box, Image, Text } from "@chakra-ui/react";
+import { Box, Text } from "@chakra-ui/react";
 import { useState } from "react";
 
 const HOW_WE_WORK = [
@@ -19,18 +19,20 @@ const HOW_WE_WORK = [
   },
 ] as const;
 
-/** The open card's paper, which the halftone artwork is painted on. */
-const OPEN_BG = "#f3f2ee";
-const CLOSED_BG = "#444c61";
-/** The open card's share of the row: 783px beside two 272.5px cards. */
-const OPEN_GROW = 783 / 272.5;
+/** The cards (Figma 555:7471): the open one mist with ink type, the closed
+ * ones ink with white. */
+const OPEN_BG = c.blue.mist;
+const CLOSED_BG = c.blue.ink;
+/** The open card's share of the row: 783px beside two 280.5px cards. */
+const OPEN_GROW = 783 / 280.5;
 
-const STEP_TYPE = {
-  fontSize: { base: "24px", md: "clamp(20px, 2vw, 28px)" },
-  lineHeight: "1.18",
-  letterSpacing: "-0.32px",
-  textWrap: "balance",
-} as const;
+/** A step's number in Caption MD and title in Header 4, each in its tone. */
+const numberType = (open: boolean) =>
+  brandTypeStyle("captionMd", open ? "light" : "dark");
+const titleType = (open: boolean) => ({
+  ...brandTypeStyle("h4", open ? "light" : "dark"),
+  textWrap: "balance" as const,
+});
 
 export const ApproachSection = () => {
   const [active, setActive] = useState(0);
@@ -45,7 +47,7 @@ export const ApproachSection = () => {
         containerType="inline-size"
         display="flex"
         flexDirection={{ base: "column", md: "row" }}
-        gap="16px"
+        gap="8px"
         mt={{ base: "28px", md: "40px" }}
         listStyleType="none"
       >
@@ -57,85 +59,63 @@ export const ApproachSection = () => {
               key={title}
               position="relative"
               overflow="hidden"
-              borderRadius="12px"
+              borderRadius="4px"
               flexBasis={{ md: 0 }}
               flexGrow={{ md: open ? OPEN_GROW : 1 }}
               minW="0"
               minH={{ base: "350px", md: "clamp(400px, 35vw, 504px)" }}
               bg={open ? OPEN_BG : CLOSED_BG}
-              boxShadow={open ? "inset 0 1px 6px 0 #0000001a" : "none"}
+              boxShadow={
+                open
+                  ? `inset 0 1px 12px 0 color-mix(in srgb, ${c.blue.void} 4%, transparent)`
+                  : "none"
+              }
               color={open ? c.blue.ink : c.neutral.white}
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease"
               _motionReduce={{ transition: "none" }}
+              display="flex"
             >
-              {/* An 800px square at (35, -21) in the mockup's 783px card. */}
-              <Image
-                src="/img/rebrand/platform/halftone-ellipse.webp"
-                alt=""
-                aria-hidden
-                position="absolute"
-                maxW="none"
-                w={{ base: "max(100%, 420px)", md: "max(102.2%, 560px)" }}
-                aspectRatio={1}
-                left={{ base: "50%", md: "4.47%" }}
-                top={{ base: "auto", md: "-4.24%" }}
-                bottom={{ base: "-230px", md: "auto" }}
-                transform={{ base: "translateX(-50%)", md: "none" }}
-                opacity={open ? 1 : 0}
-                transition="opacity 300ms ease"
-                _motionReduce={{ transition: "none" }}
-                pointerEvents="none"
-                // Feather the artwork's graded ground into the card's paper.
-                css={{
-                  maskImage:
-                    "linear-gradient(to right, transparent, black 6%, black 94%, transparent), linear-gradient(to bottom, transparent, black 12%)",
-                  maskComposite: "intersect",
-                }}
-              />
+              {/* The number at the top, the title and body at the foot. */}
               <Box
                 position="relative"
-                px="20px"
-                pt={open ? "20px" : "32px"}
-                pb="20px"
-                transition="padding 300ms ease"
-                _motionReduce={{ transition: "none" }}
+                flex="1"
+                display="flex"
+                flexDirection="column"
+                justifyContent="space-between"
+                gap="20px"
+                p="20px"
               >
-                <Text aria-hidden {...STEP_TYPE} fontWeight={open ? 450 : 400}>
+                <Text aria-hidden {...numberType(open)}>
                   {String(index + 1).padStart(2, "0")}
                 </Text>
-                <Text
-                  as="h3"
-                  {...STEP_TYPE}
-                  mt={open ? "8px" : 0}
-                  fontWeight={open ? 450 : 350}
-                >
-                  {title}
-                </Text>
-                <Box
-                  display="grid"
-                  gridTemplateRows={{ md: open ? "1fr" : "0fr" }}
-                  opacity={{ md: open ? 1 : 0 }}
-                  transition={
-                    open
-                      ? "grid-template-rows 400ms ease, opacity 250ms ease 150ms"
-                      : "grid-template-rows 400ms ease, opacity 120ms ease"
-                  }
-                  _motionReduce={{ transition: "none" }}
-                >
-                  <Box overflow="hidden">
-                    <Text
-                      id={`deployment-step-${index}`}
-                      pt="8px"
-                      fontSize="16px"
-                      lineHeight="1.25"
-                      letterSpacing="-0.31px"
-                      // Keep line breaks stable while the panel expands.
-                      w={{ base: "min(100%, 325px)", md: "325px" }}
-                      maxW="full"
-                      textWrap="pretty"
-                    >
-                      {body}
-                    </Text>
+                <Box>
+                  <Text as="h3" {...titleType(open)}>
+                    {title}
+                  </Text>
+                  <Box
+                    display="grid"
+                    gridTemplateRows={{ md: open ? "1fr" : "0fr" }}
+                    opacity={{ md: open ? 1 : 0 }}
+                    transition={
+                      open
+                        ? "grid-template-rows 400ms ease, opacity 250ms ease 150ms"
+                        : "grid-template-rows 400ms ease, opacity 120ms ease"
+                    }
+                    _motionReduce={{ transition: "none" }}
+                  >
+                    <Box overflow="hidden">
+                      <Text
+                        id={`deployment-step-${index}`}
+                        pt="8px"
+                        {...brandTypeStyle("bodyMd")}
+                        // Keep line breaks stable while the panel expands.
+                        w={{ base: "min(100%, 515px)", md: "515px" }}
+                        maxW="full"
+                        textWrap="pretty"
+                      >
+                        {body}
+                      </Text>
+                    </Box>
                   </Box>
                 </Box>
               </Box>
@@ -154,7 +134,7 @@ export const ApproachSection = () => {
                 _focusVisible={{
                   outline: `2px solid ${open ? c.blue.ink : "white"}`,
                   outlineOffset: "-5px",
-                  borderRadius: "12px",
+                  borderRadius: "4px",
                 }}
               />
             </Box>

@@ -57,7 +57,7 @@ export const RouteErrorPage: React.FC = () => {
             px="16px"
             rounded="4px"
             borderWidth="1px"
-            borderColor={c.gray[250]}
+            borderColor={c.gray[100]}
             fontFamily={brandFonts.sans}
             fontSize="15px"
             lineHeight="20px"
