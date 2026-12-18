@@ -473,14 +473,9 @@ export const LandingHero = ({
             pl={{ lg: "33px" }}
           >
             <RevealBlock immediate delay={0.4}>
-              {/* Figma 515:7178's 40px height and 6px radius, between the
-                  DS's md and lg heights; 20px narrower than its 170px. */}
               <Button
                 variant={light ? "primary" : "secondary"}
                 size="md"
-                h="40px"
-                w="150px"
-                rounded="6px"
                 arrow
                 href={CONTACT_HREF}
               >
