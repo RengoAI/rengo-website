@@ -1,15 +1,21 @@
-import "@fontsource-variable/eb-garamond";
 import { rootRoute } from "@/app/app-routes";
+import {
+  brandColor as c,
+  brandFonts,
+  brandTypeStyle,
+  Surface,
+} from "@/brand-system";
 import {
   ARTICLE_INK as INK,
   ARTICLE_MUTED as MUTED,
+  ARTICLE_RULE,
   ArticleHeading,
   ArticleList,
   ArticleParagraph,
   SMALL,
+  useProseStyle,
 } from "@/components/site/article";
 import { Editorial } from "@/components/site/editorial";
-import { colorVar } from "@/components/site/site-styles";
 
 import { FIGURES } from "@/features/blog/blog-figures";
 import { FIGURE_WELL } from "@/features/blog/blog-styles";
@@ -28,10 +34,7 @@ import { Navigate } from "react-router";
 const FigureTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Text
     as="figcaption"
-    fontFamily="body"
-    fontSize="0.9375rem"
-    fontWeight={400}
-    lineHeight="1.4"
+    {...brandTypeStyle("label")}
     color={INK}
     textAlign="center"
     mb="16px"
@@ -52,7 +55,7 @@ const Figure: React.FC<{
         {...FIGURE_WELL}
         // The same faint rule as the shapes inside it.
         border="1px solid"
-        borderColor="border.subtle"
+        borderColor={ARTICLE_RULE}
         borderRadius="4px"
         px={{ base: "16px", md: "40px" }}
         py="40px"
@@ -69,13 +72,12 @@ const Figure: React.FC<{
 };
 
 /*
- * The app's table chrome (@rengo/ui widget card and data table): a 1px
- * outline, 8px corners and its near-white surface, with solid hairline
- * dividers. The rules are border.subtle, the figures' faint rule.
+ * A table card in brand surfaces: a white card with a hairline outline and
+ * hairline dividers, its header row on the muted fill.
  */
-const TABLE_BORDER = colorVar("border.subtle");
-const TABLE_SURFACE = "#FCFCFC"; // app bg.surface (gray.25)
-const TABLE_HEADER = "canvas.300";
+const TABLE_BORDER = ARTICLE_RULE;
+const TABLE_SURFACE = c.neutral.white;
+const TABLE_HEADER = c.gray[100];
 /** The database column's shading, as in the Business Overview. */
 const DATABASE_TINT = "site.figure.highlight";
 
@@ -92,11 +94,8 @@ const Comparison: React.FC<{
   const tint = (i: number) => (i === 1 ? DATABASE_TINT : undefined);
   const rule = `1px solid ${TABLE_BORDER}`;
   const COLUMN_LABEL = {
-    ...SMALL,
+    ...brandTypeStyle("captionSm"),
     color: INK,
-    fontWeight: 500,
-    fontSize: "0.75rem",
-    letterSpacing: "0.08em",
     textTransform: "uppercase",
   } as const;
   return (
@@ -106,7 +105,7 @@ const Comparison: React.FC<{
         role="table"
         aria-label={block.title ?? "Comparison"}
         border={rule}
-        borderRadius="8px"
+        borderRadius="4px"
         bg={TABLE_SURFACE}
         overflow="hidden"
       >
@@ -158,7 +157,7 @@ const Comparison: React.FC<{
                 px={{ base: i === 1 ? "12px" : 0, md: "16px" }}
                 py={{ base: i === 1 ? "10px" : 0, md: "14px" }}
                 bg={tint(i)}
-                borderRadius={{ base: i === 1 ? "6px" : 0, md: 0 }}
+                borderRadius={{ base: i === 1 ? "4px" : 0, md: 0 }}
               >
                 <Text
                   display={{ md: "none" }}
@@ -219,15 +218,17 @@ const Block: React.FC<{ block: PostBlock }> = ({ block }) => {
       return (
         <Box
           as="blockquote"
-          borderLeft="2px solid"
-          borderColor="site.border"
-          pl="20px"
-          my="8px"
+          borderLeft="1px solid"
+          borderColor={ARTICLE_RULE}
+          pl="24px"
+          my="16px"
         >
           <Text
-            fontFamily="body"
-            fontSize={{ base: "1.125rem", md: "1.25rem" }}
-            lineHeight="1.45"
+            fontFamily={brandFonts.display}
+            fontWeight={400}
+            fontSize={{ base: "22px", md: "26px" }}
+            lineHeight={{ base: "28px", md: "32px" }}
+            letterSpacing="-0.36px"
             color={INK}
           >
             {block.text}
@@ -241,6 +242,18 @@ const Block: React.FC<{ block: PostBlock }> = ({ block }) => {
   }
 };
 
+/** The post in brief, on a white card ahead of the text. */
+const ShortVersion: React.FC<{ text: string }> = ({ text }) => (
+  <Surface tone="white" gap="12px" p={{ base: "20px", md: "28px" }} mb="16px">
+    <chakra.h2 {...brandTypeStyle("captionMd")} color={MUTED}>
+      The short version
+    </chakra.h2>
+    <chakra.p {...useProseStyle()} color={INK}>
+      {text}
+    </chakra.p>
+  </Surface>
+);
+
 export const BlogPostPage: React.FC = () => {
   const { slug } = useRequiredStringParams();
   const post = getPostBySlug(slug);
@@ -251,10 +264,12 @@ export const BlogPostPage: React.FC = () => {
 
   return (
     <Editorial
-      articleProse
+      size="lg"
+      readingStart={4}
+      outro
       title={post.title}
       description={post.dek}
-      image={<img src={post.cover} alt="" />}
+      image={<img src={post.cover} alt="" fetchPriority="high" />}
       meta={[
         post.author.name,
         <time key="date" dateTime={post.date}>
@@ -262,12 +277,7 @@ export const BlogPostPage: React.FC = () => {
         </time>,
       ]}
     >
-      {post.shortVersion && (
-        <>
-          <chakra.h2 textStyle="site.subheading">The short version</chakra.h2>
-          <p>{post.shortVersion}</p>
-        </>
-      )}
+      {post.shortVersion && <ShortVersion text={post.shortVersion} />}
       {post.body.map((block, i) => (
         <Block key={i} block={block} />
       ))}

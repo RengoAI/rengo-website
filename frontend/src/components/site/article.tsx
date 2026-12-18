@@ -1,38 +1,54 @@
-import { Section } from "@/components/layout/section";
+import {
+  brandColor as c,
+  brandSemantic,
+  brandSpace,
+  brandTypeStyle,
+  Grid12,
+  GridCol,
+} from "@/brand-system";
 import { NAV_H } from "@/components/site/site-constants";
-import { colorVar } from "@/components/site/site-styles";
 import { prefersReducedMotion } from "@/shared/utils/motion";
-import { Box, chakra, Text } from "@chakra-ui/react";
+import { Box, chakra } from "@chakra-ui/react";
 import { ChevronDown } from "lucide-react";
 import React from "react";
 import "./article-contents.css";
 
+/**
+ * Long-form reading on the brand system: a contents rail in the grid's
+ * first columns and the text in a reading column beside it. Body copy is a
+ * step of the brand type scale, as set.
+ */
+
 /** Text and headings. */
-export const ARTICLE_INK = "site.fg.strong";
-/** Secondary details: a darker, neutral grey, as in the app. */
-export const ARTICLE_MUTED = "site.fg.muted";
+export const ARTICLE_INK = brandSemantic["primary-text"];
+/** Secondary details. */
+export const ARTICLE_MUTED = brandSemantic["tertiary-text"];
+/** The reading pages' hairline: the hairline-divider token is too faint to
+ * see on paper. */
+export const ARTICLE_RULE = c.gray[100];
 
-/** The reading measure, px. */
-export const ARTICLE_MEASURE = 680;
+/** Which body size a page reads at: `md` (Body MD) for legal text and
+ * roles, `lg` (Body LG) for essays. */
+export type ArticleSize = "md" | "lg";
+const ArticleSizeContext = React.createContext<ArticleSize>("md");
 
-/** Body copy. */
-export const PROSE = {
-  fontFamily: "body",
-  fontSize: "1rem",
-  lineHeight: "1.6",
-  color: "site.fg",
-} as const;
+/** Legal text and roles read in secondary ink; essays in the darkest grey. */
+const PROSE: Record<ArticleSize, object> = {
+  md: { ...brandTypeStyle("bodyMd"), color: brandSemantic["secondary-text"] },
+  lg: { ...brandTypeStyle("bodyLg"), color: c.gray[900] },
+};
 
-/** Captions, the contents and other small print. */
+/** Body copy at the page's size and ink. */
+export const useProseStyle = () => PROSE[React.useContext(ArticleSizeContext)];
+
+/** Captions and other small print. */
 export const SMALL = {
-  fontFamily: "body",
-  fontSize: "0.875rem",
-  lineHeight: "1.5",
+  ...brandTypeStyle("captionMd"),
   color: ARTICLE_MUTED,
 } as const;
 
-/** Headings land under the sticky nav, with room above. */
-const ANCHOR_OFFSET = `${NAV_H + 24}px`;
+/** Headings land under the fixed nav, with room above. */
+const ANCHOR_OFFSET = `${NAV_H + 32}px`;
 
 /** A heading's anchor: "What changes with…" → "what-changes-with". */
 export const headingId = (text: string) =>
@@ -44,8 +60,7 @@ export const headingId = (text: string) =>
 
 /**
  * Scrolls to a section and puts its anchor in the address. The router takes
- * over in-page links, so the browser's own jump never happens; the site
- * outro's button does the same.
+ * over in-page links, so the browser's own jump never happens.
  */
 const goToSection = (event: React.MouseEvent, id: string) => {
   const target = document.getElementById(id);
@@ -101,7 +116,17 @@ const useActiveHeading = (ids: string[]) => {
   return active;
 };
 
-export const ArticleContents = ({ headings }: { headings: string[] }) => {
+/**
+ * The page's sections: on desktop a sticky list in the rail, below it a
+ * disclosure above the text.
+ */
+const ArticleContents = ({
+  headings,
+  rail,
+}: {
+  headings: string[];
+  rail: boolean;
+}) => {
   const ids = React.useMemo(() => headings.map(headingId), [headings]);
   const active = useActiveHeading(ids);
   const links = (
@@ -113,47 +138,70 @@ export const ArticleContents = ({ headings }: { headings: string[] }) => {
             aria-current={ids[index] === active ? "location" : undefined}
             onClick={(event) => goToSection(event, ids[index])}
           >
-            <span>{text}</span>
+            {text}
           </a>
         </li>
       ))}
     </ol>
   );
-  return (
-    <>
-      <div className="article-rail">
-        <nav aria-label="On this page">{links}</nav>
-      </div>
-      <details className="article-contents">
-        <summary>
-          On this page
-          <ChevronDown size={16} aria-hidden />
-        </summary>
-        {links}
-      </details>
-    </>
+  return rail ? (
+    <nav className="article-rail" aria-label="On this page">
+      <p>On this page</p>
+      {links}
+    </nav>
+  ) : (
+    <details className="article-contents">
+      <summary>
+        On this page
+        <ChevronDown size={16} aria-hidden />
+      </summary>
+      {links}
+    </details>
   );
 };
 
+/**
+ * The reading area. On desktop the contents rail takes columns 1–3 and the
+ * text six columns from `start` (5–10 by default, about 680px at 1440); below desktop the text runs the
+ * grid's width up to the same measure, with the contents above it.
+ */
 export const ArticleBody: React.FC<{
   children: React.ReactNode;
   contents?: string[];
-}> = ({ children, contents = [] }) => {
+  size?: ArticleSize;
+  /** The desktop column the text starts at. */
+  start?: number;
+}> = ({ children, contents = [], size = "md", start = 5 }) => {
   const listed = contents.length >= CONTENTS_MIN;
   return (
-    <Section
-      rhythm="none"
-      pt={{ base: "40px", md: "56px" }}
-      pb={{ base: "76px", md: "100px" }}
-      bg="white"
-    >
-      <Box position="relative">
-        <Box maxW={`${ARTICLE_MEASURE}px`} mx="auto">
-          {listed && <ArticleContents headings={contents} />}
-          {children}
-        </Box>
+    <ArticleSizeContext.Provider value={size}>
+      <Box
+        px={brandSpace.margin}
+        pb={brandSpace.sectionY}
+        // Long URLs break rather than widening the page on phones.
+        css={{ "& a": { overflowWrap: "anywhere" } }}
+      >
+        <Grid12 rowGap="0">
+          {listed && (
+            <GridCol start={1} span={3} display={{ base: "none", lg: "block" }}>
+              <ArticleContents headings={contents} rail />
+            </GridCol>
+          )}
+          <GridCol
+            start={{ base: 1, lg: start }}
+            span={{ base: "full", lg: 6 }}
+            maxW={{ base: "680px", lg: "none" }}
+          >
+            {listed && (
+              <Box display={{ base: "block", lg: "none" }}>
+                <ArticleContents headings={contents} rail={false} />
+              </Box>
+            )}
+            <ArticleFlow>{children}</ArticleFlow>
+          </GridCol>
+        </Grid12>
       </Box>
-    </Section>
+    </ArticleSizeContext.Provider>
   );
 };
 
@@ -161,24 +209,27 @@ export const ArticleBody: React.FC<{
 export const ArticleFlow: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <Box display="flex" flexDirection="column" gap="20px">
+  <Box
+    display="flex"
+    flexDirection="column"
+    gap={React.useContext(ArticleSizeContext) === "lg" ? "24px" : "18px"}
+  >
     {children}
   </Box>
 );
 
-/** A section heading, with a # to link to it on hover. */
+/** A section heading (Header 5), with a # to link to it on hover. */
 export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
   const id = headingId(text);
   return (
-    <Text
-      as="h2"
+    <chakra.h2
       id={id}
-      textStyle="site.subheading"
-      color={ARTICLE_INK}
-      mt="28px"
+      {...brandTypeStyle("h5")}
+      color={c.blue.ink}
+      mt="32px"
       position="relative"
       scrollMarginTop={ANCHOR_OFFSET}
-      css={{ "&:hover > a": { opacity: 1 } }}
+      css={{ textWrap: "balance", "&:hover > a": { opacity: 1 } }}
     >
       <chakra.a
         href={`#${id}`}
@@ -186,8 +237,8 @@ export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
         aria-label={`Link to ${text}`}
         position="absolute"
         right="100%"
-        pr="10px"
-        fontWeight={400}
+        pr="12px"
+        fontWeight={350}
         color={ARTICLE_MUTED}
         textDecoration="none"
         opacity={0}
@@ -198,29 +249,21 @@ export const ArticleHeading: React.FC<{ text: string }> = ({ text }) => {
         #
       </chakra.a>
       {text}
-    </Text>
+    </chakra.h2>
   );
 };
 
 /** A heading within a section, a step under ArticleHeading. */
 export const ArticleSubheading: React.FC<{ text: string }> = ({ text }) => (
-  <Text
-    as="h3"
-    fontFamily="body"
-    fontSize="1.0625rem"
-    fontWeight={400}
-    lineHeight="1.4"
-    color={ARTICLE_INK}
-    mt="8px"
-  >
+  <chakra.h3 {...brandTypeStyle("bodyLg")} color={c.blue.ink} mt="8px">
     {text}
-  </Text>
+  </chakra.h3>
 );
 
 /** A paragraph of body copy. */
 export const ArticleParagraph: React.FC<{ children: React.ReactNode }> = ({
   children,
-}) => <chakra.p {...PROSE}>{children}</chakra.p>;
+}) => <chakra.p {...useProseStyle()}>{children}</chakra.p>;
 
 /** A bulleted or numbered list, in body copy with muted markers. */
 export const ArticleList: React.FC<{ items: string[]; ordered?: boolean }> = ({
@@ -229,16 +272,16 @@ export const ArticleList: React.FC<{ items: string[]; ordered?: boolean }> = ({
 }) => (
   <Box
     as={ordered ? "ol" : "ul"}
-    pl="1.5em"
+    pl="1.25em"
     listStyleType={ordered ? "decimal" : "disc"}
     display="flex"
     flexDirection="column"
-    gap="6px"
-    {...PROSE}
-    css={{ "& li::marker": { color: colorVar(ARTICLE_MUTED) } }}
+    gap="8px"
+    {...useProseStyle()}
+    css={{ "& li::marker": { color: ARTICLE_MUTED } }}
   >
     {items.map((item) => (
-      <Box as="li" key={item} pl="4px">
+      <Box as="li" key={item} pl="6px">
         {item}
       </Box>
     ))}

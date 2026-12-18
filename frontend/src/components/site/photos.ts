@@ -8,22 +8,6 @@ export type SitePhoto = {
 };
 
 export const photos = {
-  valueCreation: {
-    src: "/img/rebrand/home/solution-value-creation.webp",
-    focus: "50% 50%",
-  },
-  portfolioManagement: {
-    src: "/img/rebrand/home/solution-portfolio-management.webp",
-    focus: "50% 50%",
-  },
-  investorRelations: {
-    src: "/img/rebrand/home/solution-investor-relations.webp",
-    focus: "50% 50%",
-  },
-  legalCompliance: {
-    src: "/img/rebrand/home/solution-legal-compliance.webp",
-    focus: "50% 50%",
-  },
   newYork: {
     src: "/img/careers/new-york.webp",
     focus: "55% 49%",

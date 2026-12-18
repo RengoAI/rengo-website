@@ -1,13 +1,17 @@
 import { rootRoute } from "@/app/app-routes";
+import {
+  brandColor as c,
+  brandFonts,
+  brandSemantic,
+  Button,
+} from "@/brand-system";
 import { NotFound } from "@/components/empty/not-found";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteNav } from "@/components/site/site-nav";
-import { SolidCta } from "@/components/site/solid-cta";
+import { ErrorNotice, ErrorPageFrame } from "@/components/error/error-notice";
+import { RouterLink } from "@/features/brand-site/shared";
 import {
   isChunkLoadError,
   reloadOnceForStaleChunk,
 } from "@/shared/utils/stale-chunks";
-import { Box, Center, Text, VStack } from "@chakra-ui/react";
 import React from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 
@@ -28,39 +32,47 @@ export const RouteErrorPage: React.FC = () => {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
 
   return (
-    <Box minH="100vh" display="flex" flexDirection="column" bg="site.bg.page">
-      <SiteNav />
-      <Box as="main" id="main" flex="1" display="flex">
-        {notFound ? (
-          <NotFound />
-        ) : (
-          <Center w="100%" flex="1" px="gutter" py="96px">
-            <VStack alignItems="flex-start" gap={6} w="100%" maxW="450px">
-              <Text as="h1" textStyle="site.reading" color="site.fg.strong">
-                Something went wrong
-              </Text>
-              <Text textStyle="body.md" color="site.fg">
-                This page didn&rsquo;t load properly, and reloading usually
-                fixes it.
-              </Text>
-              {/* The site's buttons: reload first, the way out second. */}
-              <Box display="flex" flexWrap="wrap" gap="12px" mt="16px">
-                <SolidCta
-                  onClick={() => window.location.reload()}
-                  // No arrow: reloading doesn't go anywhere.
-                  arrow={false}
-                >
-                  Reload the page
-                </SolidCta>
-                <SolidCta tone="secondary" href={rootRoute({}).$}>
-                  Go to the homepage
-                </SolidCta>
-              </Box>
-            </VStack>
-          </Center>
-        )}
-      </Box>
-      <SiteFooter />
-    </Box>
+    <ErrorPageFrame>
+      {notFound ? (
+        <NotFound />
+      ) : (
+        <ErrorNotice
+          title="Something went wrong"
+          body={
+            <>
+              This page didn&rsquo;t load properly, and reloading usually fixes
+              it.
+            </>
+          }
+        >
+          {/* Reload first, the way out second. */}
+          <Button onClick={() => window.location.reload()}>
+            Reload the page
+          </Button>
+          <RouterLink
+            to={rootRoute({}).$}
+            display="inline-flex"
+            alignItems="center"
+            h="32px"
+            px="16px"
+            rounded="4px"
+            borderWidth="1px"
+            borderColor={c.gray[100]}
+            fontFamily={brandFonts.sans}
+            fontSize="15px"
+            lineHeight="20px"
+            color={c.blue.void}
+            textDecoration="none"
+            _hover={{ borderColor: c.blue.void }}
+            _focusVisible={{
+              outline: `2px solid ${brandSemantic["link-button"]}`,
+              outlineOffset: "2px",
+            }}
+          >
+            Go to the homepage
+          </RouterLink>
+        </ErrorNotice>
+      )}
+    </ErrorPageFrame>
   );
 };

@@ -1,0 +1,461 @@
+import {
+  BrandPage,
+  BrandText,
+  brandColor as c,
+  brandSemantic,
+  brandShadow,
+  brandSpace,
+  brandTypeStyle,
+  Grid12,
+  GridCol,
+  responsiveType,
+  Section,
+} from "@/brand-system";
+import { RevealBox } from "@/features/brand-site/reveal-box";
+import { SiteFooter } from "@/components/site/site-footer";
+import {
+  HeroIntro,
+  Icon,
+  IMG,
+  SiteNav,
+  Text,
+} from "@/features/brand-site/shared";
+import {
+  cssEaseOut,
+  duration,
+  ease,
+  RevealGroup,
+  useMotionEnabled,
+} from "@/motion";
+import { Box, type BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
+import { motion } from "motion/react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+
+/**
+ * The Solutions pages, carried over from the website-draft-1 branch: a
+ * Display 1 hero on a tinted gradient, the sticky-scroll work, what Rengo
+ * does for each team behind a segmented control, and the closing call to
+ * action. Each page differs only in its copy and its hero's gradient.
+ */
+
+const MotionBox = chakra(motion.div);
+
+/** A brand color mixed into white: the heroes' tints. */
+export const tint = (color: string, pct: number) =>
+  `color-mix(in srgb, ${color} ${pct}%, ${c.neutral.white})`;
+
+/** A hero's ground, white at the top to paper at the foot. */
+export const heroGradient = (mid: string, low: string) =>
+  `linear-gradient(180deg, ${c.neutral.white} 0%, ${mid} 42.592%, ${low} 80%, ${c.neutral.paper} 100%)`;
+
+export type Solution = {
+  title: string;
+  lede: string;
+  gradient: string;
+  workTitle: string;
+  work: WorkItem[];
+  teamsTitle: string;
+  teams: Team[];
+};
+
+/** One team's tab: its title and checklist. */
+export type Team = {
+  tab: string;
+  title: string;
+  items: { head: string; body: string }[];
+};
+
+/**
+ * Four units of work in a portfolio team's month and quarter, in the order
+ * the month runs: the close, the warnings it raises, the plan it measures,
+ * and the reporting it feeds.
+ */
+export type WorkItem = {
+  title: string;
+  body: string;
+  /** Its gradient thumbnail, filling the stage. */
+  Visual: () => ReactNode;
+};
+
+/**
+ * The stage a use case's gradient thumbnail fills, at 8:7 at every width.
+ * Grey only until the thumbnail paints.
+ */
+const Stage = ({ children, ...props }: BoxProps & { children: ReactNode }) => (
+  <Box
+    position="relative"
+    aspectRatio="8 / 7"
+    rounded="4px"
+    overflow="hidden"
+    bg={c.gray[100]}
+    {...props}
+  >
+    {children}
+  </Box>
+);
+
+/** Display 2 from tablets up, Display 3 on phones: the use cases' title. */
+const D2 = brandTypeStyle("d2");
+const D3 = brandTypeStyle("d3");
+const DISPLAY2_TITLE = {
+  fontSize: { base: D3.fontSize, md: D2.fontSize },
+  lineHeight: { base: D3.lineHeight, md: D2.lineHeight },
+  letterSpacing: { base: D3.letterSpacing, md: D2.letterSpacing },
+};
+
+/**
+ * As on rogo.com's "The future of financial work": a centred title, then on
+ * desktop a tall column of the four units of work on the left (columns
+ * 1–5), a hairline apart, beside a sticky stage on the right (7–12). The one crossing the
+ * viewport's middle is at full ink and its visual shows on the stage; the
+ * others are dimmed. Below desktop each unit stacks its own stage over its
+ * text, nothing sticks and nothing dims. Under reduced motion the visuals
+ * and the dimming switch without easing. Each unit is 560px tall on desktop.
+ */
+const UseCases = ({
+  title: sectionTitle,
+  work,
+}: {
+  title: string;
+  work: WorkItem[];
+}) => {
+  const motionOn = useMotionEnabled();
+  const [active, setActive] = useState(0);
+  const items = useRef<(HTMLDivElement | null)[]>([]);
+
+  useEffect(() => {
+    // A line across the viewport's middle: the item it crosses is active.
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting)
+            setActive(items.current.indexOf(e.target as HTMLDivElement));
+        }),
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    items.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const tr = (prop: string) =>
+    motionOn ? `${prop} ${duration.slow}s ${cssEaseOut}` : "none";
+
+  return (
+    <Section
+      name="use-cases"
+      pad="none"
+      rule
+      py={{ base: "96px", lg: "160px" }}
+    >
+      <RevealBox pb={{ base: "56px", lg: "120px" }}>
+        <Text
+          {...brandTypeStyle("d1")}
+          {...DISPLAY2_TITLE}
+          color={c.blue.ink}
+          textAlign="center"
+          css={{ textWrap: "balance" }}
+        >
+          {sectionTitle}
+        </Text>
+      </RevealBox>
+      <Grid12 rowGap="0">
+        <GridCol start={1} span={{ base: "full", lg: 5 }} gridRow={{ lg: 1 }}>
+          {work.map(({ title, body, Visual }, i) => (
+            <Box
+              key={title}
+              ref={(el: HTMLDivElement | null) => {
+                items.current[i] = el;
+              }}
+              display="flex"
+              flexDirection="column"
+              justifyContent={{ lg: "center" }}
+              minH={{ lg: "560px" }}
+              borderTopWidth={{ base: "0", lg: i ? "1px" : "0" }}
+              // gray.100: the hairline-divider token is too faint to see on
+              // this page's paper.
+              borderColor={c.gray[100]}
+              pt={{ base: i ? "72px" : "0", lg: "0" }}
+            >
+              <Stage
+                display={{ base: "block", lg: "none" }}
+                mb="28px"
+                aria-hidden
+              >
+                <Visual />
+              </Stage>
+              <Stack
+                gap="12px"
+                maxW={{ md: "560px", lg: "none" }}
+                opacity={{ base: 1, lg: i === active ? 1 : 0.3 }}
+                transition={tr("opacity")}
+              >
+                <Text
+                  {...responsiveType({ base: "h5", lg: "h4" })}
+                  color={c.blue.ink}
+                  css={{ textWrap: "balance" }}
+                >
+                  {title}
+                </Text>
+                <BrandText
+                  variant="bodyMd"
+                  color={brandSemantic["secondary-text"]}
+                >
+                  {body}
+                </BrandText>
+              </Stack>
+            </Box>
+          ))}
+        </GridCol>
+        {/* The sticky stage, desktop only: every visual, one shown. */}
+        <GridCol
+          start={7}
+          span={6}
+          // Row 1 beside the text column, which comes first in the source.
+          gridRow={1}
+          display={{ base: "none", lg: "block" }}
+        >
+          <Stage
+            position="sticky"
+            top="max(96px, calc(50vh - 290px))"
+            aria-hidden
+          >
+            {work.map(({ title, Visual }, i) => (
+              // A crossfade, the incoming thumbnail settling from 103%.
+              <Box
+                key={title}
+                position="absolute"
+                inset="0"
+                opacity={i === active ? 1 : 0}
+                transform={i === active || !motionOn ? "none" : "scale(1.03)"}
+                transition={`${tr("opacity")}, ${tr("transform")}`}
+              >
+                <Visual />
+              </Box>
+            ))}
+          </Stage>
+        </GridCol>
+      </Grid12>
+    </Section>
+  );
+};
+
+/** Arrow keys, Home and End move between tabs, as the ARIA pattern has it. */
+const useTabKeys = (count: number, set: (i: number) => void) => {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKeyDown = (e: KeyboardEvent, i: number) => {
+    const to =
+      e.key === "ArrowRight"
+        ? (i + 1) % count
+        : e.key === "ArrowLeft"
+          ? (i - 1 + count) % count
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? count - 1
+              : null;
+    if (to === null) return;
+    e.preventDefault();
+    set(to);
+    refs.current[to]?.focus();
+  };
+  return { refs, onKeyDown };
+};
+
+/**
+ * A segmented control over each team's title and checklist, beside a dark
+ * frame.
+ */
+export const Teams = ({ title, teams }: { title: string; teams: Team[] }) => {
+  const [active, setActive] = useState(0);
+  const motionOn = useMotionEnabled();
+  const id = useId();
+  const { refs, onKeyDown } = useTabKeys(teams.length, setActive);
+  const team = teams[active];
+
+  // The tab strip, then the selected team's title and checklist: the right
+  // column on desktop (9–12), beside the dark frame (1–8); first on phones.
+  const panel = (
+    <Stack gap={brandSpace.gap.lg} px={{ lg: brandSpace.gap.sm }}>
+      <Flex
+        role="tablist"
+        aria-label="Teams"
+        gap="4px"
+        p="4px"
+        w="max-content"
+        maxW="full"
+        rounded="4px"
+        bg={c.gray[100]}
+      >
+        {teams.map(({ tab }, i) => (
+          <chakra.button
+            key={tab}
+            ref={(el: HTMLButtonElement | null) => {
+              refs.current[i] = el;
+            }}
+            role="tab"
+            id={`${id}-tab-${i}`}
+            aria-selected={i === active}
+            aria-controls={`${id}-panel`}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+            // The open tab in Label, the others in Body SM.
+            {...brandTypeStyle(i === active ? "label" : "bodySm")}
+            whiteSpace="nowrap"
+            px={{ base: "14px", md: "18px" }}
+            py="10px"
+            rounded="4px"
+            cursor="pointer"
+            bg={i === active ? c.neutral.white : "transparent"}
+            color={
+              i === active
+                ? brandSemantic["primary-text"]
+                : brandSemantic["secondary-text"]
+            }
+            boxShadow={i === active ? brandShadow("0 1px 1px", 12) : "none"}
+            transition={motionOn ? "background 0.2s, color 0.2s" : "none"}
+            _focusVisible={{
+              outline: `2px solid ${c.blue.signal}`,
+              outlineOffset: "2px",
+            }}
+          >
+            For {tab}
+          </chakra.button>
+        ))}
+      </Flex>
+      <MotionBox
+        key={active}
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-tab-${active}`}
+        display="flex"
+        flexDirection="column"
+        gap={brandSpace.gap.lg}
+        initial={motionOn ? { opacity: 0 } : false}
+        animate={{
+          opacity: 1,
+          transition: { duration: duration.base, ease: ease.out },
+        }}
+      >
+        <BrandText
+          variant="h4"
+          color={c.blue.ink}
+          css={{ textWrap: "balance" }}
+        >
+          {team.title}
+        </BrandText>
+        <Stack gap="0" pt="8px">
+          {team.items.map(({ head, body }, i) => (
+            <Flex
+              key={head}
+              gap="12px"
+              py="16px"
+              align="flex-start"
+              borderTopWidth={i ? "1px" : "0"}
+              borderColor={c.gray[100]}
+            >
+              <Icon src={`${IMG}/icon-check.svg`} />
+              <Stack gap="2px" flex="1">
+                <BrandText
+                  variant="label"
+                  color={brandSemantic["primary-text"]}
+                >
+                  {head}
+                </BrandText>
+                <BrandText
+                  variant="bodySm"
+                  color={brandSemantic["secondary-text"]}
+                >
+                  {body}
+                </BrandText>
+              </Stack>
+            </Flex>
+          ))}
+        </Stack>
+      </MotionBox>
+    </Stack>
+  );
+
+  return (
+    <Section name="teams" rule={c.gray[100]} gap={{ base: "40px", lg: "60px" }}>
+      <RevealGroup>
+        <RevealBox>
+          <Text
+            {...responsiveType({ base: "d4", md: "d2" })}
+            color={c.blue.ink}
+            maxW="720px"
+            css={{ textWrap: "balance" }}
+          >
+            {title}
+          </Text>
+        </RevealBox>
+        <RevealBox>
+          <Grid12 rowGap={{ base: "40px", lg: "20px" }}>
+            {/* The dark frame a UI graphic sits in, left empty. */}
+            <GridCol
+              span={{ base: "full", lg: 8 }}
+              gridRow={{ lg: 1 }}
+              order={{ base: 2, lg: 0 }}
+              aria-hidden
+            >
+              <Box
+                h={{ lg: "540px" }}
+                // 20px short of its columns' right edge on desktop.
+                mr={{ lg: "20px" }}
+                aspectRatio={{ base: "16 / 10", lg: "auto" }}
+                rounded="4px"
+                bg={c.blue.ink}
+              />
+            </GridCol>
+            <GridCol
+              start={{ lg: 9 }}
+              span={{ base: "full", md: 6, lg: 4 }}
+              gridRow={{ lg: 1 }}
+            >
+              {panel}
+            </GridCol>
+          </Grid12>
+        </RevealBox>
+      </RevealGroup>
+    </Section>
+  );
+};
+
+const SolutionHero = ({
+  title,
+  lede,
+  gradient,
+}: Pick<Solution, "title" | "lede" | "gradient">) => (
+  <Section
+    name="hero"
+    pad="none"
+    gutter="none"
+    align="center"
+    pb="24px"
+    bgImage={gradient}
+  >
+    <HeroIntro title={title} lede={lede} ledeW="420px" />
+  </Section>
+);
+
+export const SolutionPage = ({ solution }: { solution: Solution }) => {
+  const secondSection = useRef<HTMLDivElement>(null);
+  return (
+    <BrandPage>
+      <SiteNav hero="light" trigger={secondSection} />
+      <SolutionHero {...solution} />
+      <Box ref={secondSection}>
+        <UseCases title={solution.workTitle} work={solution.work} />
+      </Box>
+      <Teams title={solution.teamsTitle} teams={solution.teams} />
+      <SiteFooter />
+    </BrandPage>
+  );
+};

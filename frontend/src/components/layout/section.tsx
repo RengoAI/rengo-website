@@ -3,7 +3,7 @@ import { Box, type BoxProps } from "@chakra-ui/react";
 import React from "react";
 
 /**
- * A full-bleed horizontal band carrying the global gutters: 40px left/right,
+ * A full-bleed horizontal band carrying the global gutters: 48px left/right,
  * 120px top/bottom on desktop, stepping down to 32px left/right on tablet and
  * 16px on mobile (see `layoutVars`).
  *

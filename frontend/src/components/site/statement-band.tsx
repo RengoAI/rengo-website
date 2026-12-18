@@ -15,6 +15,7 @@ import { INK_BG, FEATURE_BAND_MIN_H } from "@/components/site/site-constants";
 import { TESTIMONIAL_WASHES } from "@/components/site/split-card";
 import { useScrollFrame } from "@/shared/hooks/use-scroll-frame";
 import { usePrefersReducedMotion } from "@/shared/utils/motion";
+import { responsiveType } from "@/brand-system";
 import { Box, Text } from "@chakra-ui/react";
 import React from "react";
 
@@ -247,6 +248,8 @@ export const StatementBand: React.FC<{
   fade?: boolean;
   /** The band's minimum height; the shared feature height by default. */
   minH?: string | Record<string, string>;
+  /** The line's typeface and weight, in place of the display type's. */
+  titleFont?: { fontFamily: string; fontWeight: number };
   children?: React.ReactNode;
 }> = ({
   lead,
@@ -260,6 +263,7 @@ export const StatementBand: React.FC<{
   description,
   fade,
   minH = FEATURE_BAND_MIN_H,
+  titleFont,
   children,
 }) => {
   // The line, whose place on screen drives the reveal.
@@ -354,13 +358,15 @@ export const StatementBand: React.FC<{
         id={id}
         position="relative"
         {...DISPLAY_TYPE}
-        // A step over the section headings (32px).
-        fontSize={
+        // A step over the section headings: Display 4 to Display 1 on
+        // dark, Display 4 to Display 2 on light.
+        {...responsiveType(
           tone === "dark"
-            ? { base: "2rem", md: "2.75rem", lg: "3.5rem" }
-            : { base: "1.75rem", md: "2.25rem", lg: "2.75rem" }
-        }
-        lineHeight="1.18"
+            ? { base: "d4", md: "d2", lg: "d1" }
+            : { base: "d4", md: "d3", lg: "d2" },
+          tone === "dark" ? "dark" : "light",
+        )}
+        {...titleFont}
         color={tone === "dark" ? "white" : "site.fg.heading"}
         textAlign="center"
         textWrap="balance"

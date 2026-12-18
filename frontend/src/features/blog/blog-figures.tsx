@@ -1,10 +1,17 @@
+import {
+  brandColor,
+  brandFonts,
+  brandSemantic,
+  brandTypeScale,
+} from "@/brand-system";
 import { colorVar } from "@/components/site/site-styles";
 import { Box } from "@chakra-ui/react";
 import React from "react";
 
 /**
  * The blog's flowcharts, drawn as SVG so they stay sharp and scale with the
- * column, in the Business Overview's colours (`site.figure.*`) so they
+ * column, set in Geist on brand surfaces, the marks in the Business
+ * Overview's colours (`site.figure.*`) so they
  * match the document they come from.
  */
 
@@ -12,11 +19,11 @@ const C = {
   line: colorVar("site.figure.line"),
   /** Rengo's own path through a chart, drawn darker. */
   lineStrong: colorVar("site.figure.lineStrong"),
-  node: colorVar("site.bg.raised"),
+  node: brandColor.neutral.white,
   /** The steps' and questions' outline: the faintest rule, so the shapes
    * sit quietly and the connectors carry the flow. */
-  nodeStroke: colorVar("border.subtle"),
-  text: colorVar("site.fg.strong"),
+  nodeStroke: brandColor.gray[100],
+  text: brandSemantic["primary-text"],
   /** YES and NO. */
   branch: colorVar("site.figure.lineStrong"),
   /** Named marks, such as "Structured database". */
@@ -26,7 +33,11 @@ const C = {
   arriveFg: colorVar("site.figure.arriveFg"),
 };
 
-const FONT = "var(--rengo-fonts-body)";
+const FONT = brandFonts.sans;
+/** The figures' labels set in Label; the branch tags in Caption SM. The
+ * figure scales them on phones with the rest of the drawing (see Svg). */
+const LABEL = brandTypeScale.label;
+const CAPTION = brandTypeScale.captionSm;
 const NODE_H = 32;
 
 // --- Drawing primitives ------------------------------------------------------
@@ -45,10 +56,10 @@ const Label: React.FC<{
   y,
   children,
   fill = C.text,
-  size = 13,
-  weight = 450,
+  size = LABEL.fontSize,
+  weight = LABEL.fontWeight,
   anchor = "middle",
-  spacing = "-0.005em",
+  spacing = `${LABEL.letterSpacing}px`,
 }) => (
   <text
     x={x}
@@ -74,7 +85,13 @@ const Label: React.FC<{
 const Branch: React.FC<{ x: number; y: number; children: string }> = (
   props,
 ) => (
-  <Label {...props} size={11} weight={500} fill={C.branch} spacing="0.14em" />
+  <Label
+    {...props}
+    size={CAPTION.fontSize}
+    weight={CAPTION.fontWeight}
+    fill={C.branch}
+    spacing={`${CAPTION.letterSpacing}px`}
+  />
 );
 
 /** Line height of a label's lines, in chart units. */
@@ -509,7 +526,7 @@ export const DatabaseFlow: React.FC = () => {
         label="Verify and save the information"
       />
       <DatabaseStack cx={db} cy={saveY} />
-      <Label x={db} y={dbBottom + 18} weight={500} fill={C.label}>
+      <Label x={db} y={dbBottom + 18} fill={C.label}>
         Structured database
       </Label>
       <Node

@@ -1,3 +1,4 @@
+import { brandSemantic } from "@/brand-system";
 import {
   ArticleBody,
   ArticleFlow,
@@ -133,7 +134,7 @@ export const PrivacyPolicyPage: React.FC = () => (
             href="https://support.google.com/analytics/answer/6004245?hl=en"
             target="_blank"
             rel="noopener noreferrer"
-            color="site.highlight"
+            color={brandSemantic["link-button"]}
             textDecoration="underline"
           >
             https://support.google.com/analytics/answer/6004245?hl=en
@@ -143,7 +144,7 @@ export const PrivacyPolicyPage: React.FC = () => (
             href="https://tools.google.com/dlpage/gaoptout"
             target="_blank"
             rel="noopener noreferrer"
-            color="site.highlight"
+            color={brandSemantic["link-button"]}
             textDecoration="underline"
           >
             https://tools.google.com/dlpage/gaoptout
@@ -163,7 +164,7 @@ export const PrivacyPolicyPage: React.FC = () => (
             href="https://app.retention.com/optout"
             target="_blank"
             rel="noopener noreferrer"
-            color="site.highlight"
+            color={brandSemantic["link-button"]}
             textDecoration="underline"
           >
             https://app.retention.com/optout

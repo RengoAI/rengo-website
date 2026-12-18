@@ -1,74 +1,74 @@
-.blog {
-  padding: 48px max(60px, (100% - 1680px)/2) 120px;
+/* Blog covers and the category filter, in brand tokens (set by BrandPage). */
+.blog-cover {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--brand-gray-100);
 }
-.blog a {
-  display: block;
-}
-.blog img {
+.blog-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 1.5;
+  height: 100%;
   object-fit: cover;
-  border-radius: 12px;
-  outline: 1px solid #48658b12;
-  outline-offset: -1px;
+  transform: scale(1.02);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .blog img {
-    transition: filter 350ms;
+@media (hover: hover) {
+  .blog-card:is(:hover, :focus-visible) .blog-cover img {
+    transform: none;
+  }
+  .blog-card:is(:hover, :focus-visible) .blog-card-title {
+    color: var(--brand-link-button);
   }
 }
-.blog a:is(:hover, :focus-visible) img {
-  filter: saturate(1.2);
+@media (prefers-reduced-motion: no-preference) {
+  .blog-cover img {
+    transition: transform 400ms ease;
+  }
+  .blog-card-title {
+    transition: color 200ms ease;
+  }
 }
-.blog time {
-  display: block;
-  font-size: 14px;
-  color: var(--rengo-colors-site-fg-muted);
+.blog-card:focus-visible {
+  outline: 2px solid var(--brand-link-button);
+  outline-offset: 4px;
 }
-.blog .blog-feature {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  align-items: center;
-  gap: 40px;
-  margin: 0 3.4% 60px 0;
-}
-.blog-feature img {
-  aspect-ratio: 16/9;
-}
-.blog-feature-copy {
-  text-wrap: balance;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+
 .blog-filter {
   scroll-margin-block: 140px;
-  margin: 24px 0 60px;
-  padding-top: 24px;
-  border-top: 1px solid var(--rengo-colors-border-subtle);
 }
 .blog-filter [data-part="root"] {
-  width: min(320px, 100%);
+  width: min(280px, 100%);
+  font-family: Geist, "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Body SM. */
   font-size: 14px;
+  line-height: 18px;
+  font-weight: 350;
+  color: var(--brand-primary-text);
 }
 .blog-filter :is(button, [data-part="item"]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  padding: 0 14px;
-  min-height: 44px;
+  padding: 0 12px;
+  min-height: 40px;
   width: 100%;
 }
 .blog-filter :is(button, [data-part="content"]) {
-  background: white;
-  border: 1px solid var(--rengo-colors-site-border-control);
-  border-radius: 10px;
+  background: var(--brand-neutral-white);
+  border: 1px solid var(--brand-gray-100);
+  border-radius: 4px;
 }
 .blog-filter button:is(:hover, [data-state="open"]) {
-  border-color: var(--rengo-colors-site-fg-strong);
+  border-color: var(--brand-neutral-slate);
+}
+.blog-filter button:focus-visible {
+  outline: 2px solid var(--brand-link-button);
+  outline-offset: 2px;
 }
 .blog-filter button svg {
+  color: var(--brand-tertiary-text);
   transition: transform 0.18s;
 }
 .blog-filter button[data-state="open"] svg {
@@ -79,52 +79,13 @@
 }
 .blog-filter [data-part="content"] {
   padding: 4px;
-  box-shadow: 0 8px 24px #090f1a12;
+  box-shadow: 0px 15px 35px -7px
+    color-mix(in srgb, var(--brand-blue-void) 10%, transparent);
 }
 .blog-filter [data-part="item"] {
-  border-radius: 6px;
-  padding-inline: 10px;
+  border-radius: 2px;
+  padding-inline: 8px;
 }
 .blog-filter [data-highlighted] {
-  background: var(--rengo-colors-site-bg-footer);
-}
-.blog ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 50px 30px;
-  list-style: none;
-}
-.blog li :is(h2, h3) {
-  margin: 24px 8px 10px;
-  text-wrap: balance;
-}
-.blog li time {
-  margin-inline: 8px;
-}
-@media (max-width: 1199px) {
-  .blog {
-    padding-inline: 40px;
-  }
-  .blog ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 809px) {
-  .blog {
-    padding: 24px 20px 80px;
-  }
-  .blog .blog-feature {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    margin: 0 0 48px;
-  }
-  .blog-feature-copy {
-    padding-left: 8px;
-  }
-  .blog-feature time {
-    order: 1;
-  }
-  .blog ul {
-    grid-template-columns: 1fr;
-  }
+  background: var(--brand-neutral-paper);
 }

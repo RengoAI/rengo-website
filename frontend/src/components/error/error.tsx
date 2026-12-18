@@ -1,59 +1,120 @@
-import { SolidCta } from "@/components/site/solid-cta";
-import { Box, Center, HStack, Text, VStack } from "@chakra-ui/react";
-
+import { brandFonts, brandPalette, brandTypeScale } from "@/brand-system";
 import { ErrorBoundaryFallbackProps } from "@suspensive/react";
 import React from "react";
-import { useNavigate } from "react-router";
 
+const p = brandPalette;
+const d3 = brandTypeScale.d3;
+const body = brandTypeScale.bodyMd;
+
+/**
+ * The last-resort error screen, shown when the app itself fails to render.
+ * It sits outside the router and the Chakra provider, so it is plain markup
+ * styled from the brand palette's raw values, with nothing that needs
+ * either.
+ */
 export const ErrorComponent: React.FC<ErrorBoundaryFallbackProps> = ({
   error,
-}) => {
-  const navigate = useNavigate();
-
-  return (
-    <Center w="100%" minH="100vh">
-      <VStack
-        alignItems="flex-start"
-        gap={12}
-        w="100%"
-        maxW="1100px"
-        mx="130px"
+}) => (
+  <main
+    style={{
+      minHeight: "100vh",
+      display: "flex",
+      alignItems: "center",
+      padding: "96px 32px",
+      background: p.neutral.paper,
+      color: p.neutral.noir,
+      fontFamily: brandFonts.sans,
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 24,
+        maxWidth: 640,
+      }}
+    >
+      <h1
+        style={{
+          margin: 0,
+          fontFamily: brandFonts.display,
+          fontWeight: 400,
+          fontSize: d3.fontSize,
+          lineHeight: `${d3.lineHeight}px`,
+          letterSpacing: d3.letterSpacing,
+          color: p.blue.void,
+        }}
       >
-        <VStack alignItems="flex-start" gap={4}>
-          <Text fontSize="5xl" color="ink.body">
-            Something went wrong
-          </Text>
-          <Text fontSize="md" color="slate.50">
-            If you need help contact support.
-          </Text>
-          <Box
-            borderWidth="1px"
-            padding="8px"
-            borderRadius="6px"
-            borderColor="purple.200"
-            bg="purple.25"
-            color="purple.900"
-            textAlign="left"
-          >
-            <Text textStyle="overline" color="purple.500" cursor="pointer">
-              Error Details
-            </Text>
-            <Text whiteSpace="pre-wrap" textStyle="small">
-              {error.message}
-            </Text>
-          </Box>
-        </VStack>
-        <HStack>
-          <SolidCta
-            size="compact"
-            arrow={false}
-            tone="secondary"
-            onClick={() => navigate(-1)}
-          >
-            Go back
-          </SolidCta>
-        </HStack>
-      </VStack>
-    </Center>
-  );
-};
+        Something went wrong
+      </h1>
+      <p
+        style={{
+          margin: 0,
+          fontSize: body.fontSize,
+          lineHeight: `${body.lineHeight}px`,
+          fontWeight: body.fontWeight,
+          color: p.neutral.graphite,
+        }}
+      >
+        If you need help contact support.
+      </p>
+      <div
+        style={{
+          width: "100%",
+          padding: 16,
+          borderRadius: 4,
+          border: `1px solid ${p.gray[100]}`,
+          background: p.neutral.white,
+          textAlign: "left",
+        }}
+      >
+        <p
+          style={{
+            margin: "0 0 8px",
+            fontSize: 12,
+            lineHeight: "16px",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: p.neutral.slate,
+          }}
+        >
+          Error Details
+        </p>
+        <p
+          style={{
+            margin: 0,
+            whiteSpace: "pre-wrap",
+            fontFamily: brandFonts.mono,
+            fontSize: 13,
+            lineHeight: "18px",
+            color: p.neutral.graphite,
+          }}
+        >
+          {error.message}
+        </p>
+      </div>
+      <button
+        type="button"
+        // Outside the router, so the browser's own history.
+        onClick={() => window.history.back()}
+        style={{
+          height: 32,
+          padding: "0 16px",
+          border: 0,
+          borderRadius: 4,
+          // The Button's primary at size md, in raw palette values.
+          background: p.blue.ink,
+          color: p.neutral.white,
+          fontFamily: brandFonts.sans,
+          fontSize: body.fontSize,
+          lineHeight: `${body.lineHeight}px`,
+          fontWeight: body.fontWeight,
+          cursor: "pointer",
+        }}
+      >
+        Go back
+      </button>
+    </div>
+  </main>
+);

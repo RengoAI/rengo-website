@@ -1,3 +1,4 @@
+import { brandTypeStyle, responsiveType } from "@/brand-system";
 /**
  * Style fragments the rebrand pages repeat, spread onto Chakra elements.
  */
@@ -11,12 +12,6 @@ export const colorVar = (token: string) =>
   `var(--rengo-colors-${token
     .replace(/\./g, "-")
     .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`;
-
-/** The text links' hover: a quick fade. */
-export const hoverFade = {
-  transition: "opacity 150ms ease",
-  _hover: { opacity: 0.75 },
-} as const;
 
 /**
  * The site's grain texture: a duotone of fine speckles,
@@ -106,8 +101,9 @@ export const tiledRuleX = (edge: "top" | "bottom") =>
     },
   }) as const;
 
+/** Section titles: Header 4 on phones, Header 3 from tablets up. */
 export const SECTION_TITLE = {
-  textStyle: "site.section",
+  ...responsiveType({ base: "h4", md: "h3" }),
   textWrap: "balance",
   maxW: "600px",
 } as const;
@@ -120,4 +116,8 @@ export const DISPLAY_TYPE = {
   lineHeight: 60 / 56,
 } as const;
 
-export const CARD_TITLE = { textStyle: "site.card" } as const;
+/** Card titles: Header 5 on phones, Header 4 from tablets up. */
+export const CARD_TITLE = responsiveType({ base: "h5", md: "h4" });
+
+/** Running copy beside a title. */
+export const BODY_COPY = brandTypeStyle("bodyMd");

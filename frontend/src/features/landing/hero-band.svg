@@ -1,0 +1,42 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="100%" height="100%" viewBox="0 0 3133 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 6" filter="url(#filter0_dfn_0_7)" style="mix-blend-mode:lighten">
+<!-- The Figma ellipse (2909 × 196), on a canvas 72px wider on every side
+     than Figma's so its 32px blur (Figma: 20) is never cut. The page grows
+     the ellipse in place (to 2x tall, 1.15x wide), so the filter region runs
+     past the canvas, which the SVG lets show (overflow visible). -->
+<ellipse cx="1566.5" cy="210" rx="1454.5" ry="98" fill="url(#paint0_radial_0_7)"/>
+</g>
+<defs>
+<filter id="filter0_dfn_0_7" x="-300" y="-260" width="3733" height="940" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="12"/>
+<feGaussianBlur stdDeviation="10"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_7"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_7" result="shape"/>
+<feGaussianBlur stdDeviation="32" result="effect2_foregroundBlur_0_7"/>
+<feTurbulence type="fractalNoise" baseFrequency="2 2" stitchTiles="stitch" numOctaves="3" result="noise" seed="2059" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="effect2_foregroundBlur_0_7" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(34, 43, 63, 0.25)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect3_noise_0_7">
+<feMergeNode in="effect2_foregroundBlur_0_7" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+<!-- The Figma stops. As the band grows the page spreads the first three
+     outward, up to 1.5x their offsets (useBandMotion in landing-hero.tsx). -->
+<radialGradient id="paint0_radial_0_7" cx="0" cy="0" r="1" gradientTransform="matrix(988.249 33.774 -30.1367 263.124 1594.88 196.158)" gradientUnits="userSpaceOnUse">
+<stop offset="0.0769231" stop-color="#7EC2FF"/>
+<stop offset="0.355769" stop-color="#78B7BD"/>
+<stop offset="0.706731" stop-color="#344558"/>
+<stop offset="1" stop-color="#141B24"/>
+</radialGradient>
+</defs>
+</svg>
