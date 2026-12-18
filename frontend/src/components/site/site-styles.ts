@@ -13,12 +13,6 @@ export const colorVar = (token: string) =>
     .replace(/\./g, "-")
     .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)})`;
 
-/** The text links' hover: a quick fade. */
-export const hoverFade = {
-  transition: "opacity 150ms ease",
-  _hover: { opacity: 0.75 },
-} as const;
-
 /**
  * The site's grain texture: a duotone of fine speckles,
  * a light grey and white, each on about half the pixels of a stitched 200px
@@ -124,9 +118,6 @@ export const DISPLAY_TYPE = {
 
 /** Card titles: Header 5 on phones, Header 4 from tablets up. */
 export const CARD_TITLE = responsiveType({ base: "h5", md: "h4" });
-
-/** A lede under a section title. */
-export const SECTION_LEDE = brandTypeStyle("bodyLg");
 
 /** Running copy beside a title. */
 export const BODY_COPY = brandTypeStyle("bodyMd");

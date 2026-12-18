@@ -1,5 +1,9 @@
-import { brandColor as c, brandSpace, Button } from "@/brand-system";
-import { responsiveType } from "@/features/landing/landing-type";
+import {
+  brandColor as c,
+  brandSpace,
+  Button,
+  responsiveType,
+} from "@/brand-system";
 import { CONTACT_HREF } from "@/components/site/site-constants";
 import { FOOTER_LIGHT_BG } from "@/features/brand-site/shared";
 import { Box, Text } from "@chakra-ui/react";
@@ -84,7 +88,8 @@ export const ChartOutro = ({ tone = "pale" }: { tone?: OutroTone }) => {
       </Text>
       <Button
         variant="primary"
-        size="md"
+        size="lg"
+        arrow
         href={CONTACT_HREF}
         position="relative"
         mt={brandSpace.gap.lg}

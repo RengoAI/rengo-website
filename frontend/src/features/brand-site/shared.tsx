@@ -14,16 +14,15 @@ import {
   GridCol,
   sansWeight,
 } from "@/brand-system";
-import { CONTACT_HREF } from "@/components/site/site-constants";
+import { CONTACT_HREF, NAV_H } from "@/components/site/site-constants";
 import { RevealBlock } from "@/features/brand-site/reveal-box";
 import { Box, BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
 
 /**
- * Pieces the brand-site mockups share: font faces,
- * mockup artwork, and the site nav and footer every page uses.
- * Everything is styled from brand primitives only.
+ * Pieces the brand-site pages share: mockup artwork, and the site nav and
+ * footer every page uses. Everything is styled from brand primitives only.
  */
 
 export const IMG = "/img/brand-site";
@@ -36,32 +35,11 @@ export const Text = chakra("p");
 
 type Face = { fontFamily: string; fontWeight: number };
 
-/** GT Canon at a weight: 300 Light, 400 Regular, 500 Medium (no file yet). */
-export const canon = (fontWeight: number): Face => ({
-  fontFamily: brandFonts.display,
-  fontWeight,
-});
-/** Geist at a weight; on a dark tone it is 350 (`sansWeight`). */
-export const geist = (fontWeight = 400, tone: BrandTone = "light"): Face => ({
-  fontFamily: brandFonts.sans,
-  fontWeight: sansWeight(fontWeight, tone),
-});
-
-/** An SVG from a mockup at its own size, placed as the mockup places it. */
-export const Art = ({ src, ...props }: BoxProps & { src: string }) => (
-  <Box position="absolute" pointerEvents="none" {...props}>
-    <img src={src} alt="" style={{ display: "block", maxWidth: "none" }} />
-  </Box>
-);
-
 /** An inline SVG from a mockup at its own size, in the flow. */
 export const Icon = ({ src }: { src: string }) => (
   <img src={src} alt="" style={{ display: "block", flexShrink: 0 }} />
 );
 
-const NAV_HEIGHT = 60;
-
-/** Whether the element has scrolled up to the fixed nav's bottom edge. */
 /**
  * Whether `ref`'s top has reached the nav. With no `ref`, whether the page
  * has scrolled at all: pages with no hero read as scrolled from the start.
@@ -72,7 +50,7 @@ const useReachedNav = (ref?: React.RefObject<HTMLElement | null>) => {
     const update = () => {
       if (!ref) return setReached(window.scrollY > 0);
       const top = ref.current?.getBoundingClientRect().top;
-      setReached(top !== undefined && top <= NAV_HEIGHT);
+      setReached(top !== undefined && top <= NAV_H);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -85,30 +63,25 @@ const useReachedNav = (ref?: React.RefObject<HTMLElement | null>) => {
   return reached;
 };
 
-/**
- * A subpage hero's opening: space for the fixed nav, then the title and its
- * lede, which fade in on load. `ledeW` is the lede's width.
- */
-/** Display 1 from tablets up, Display 3 on phones. */
-const D2 = brandTypeStyle("d2");
-const D3 = brandTypeStyle("d3");
 /** A page's title: Header 1 from tablets up, Header 3 on phones. */
-const display1Title = responsiveType({ base: "h3", md: "h1" });
+const PAGE_TITLE = responsiveType({ base: "h3", md: "h1" });
 
+/**
+ * A subpage hero's opening: space for the fixed nav, then the title (the
+ * page's `<h1>`) and its lede, which fade in on load. `ledeW` is the lede's
+ * width.
+ */
 export const HeroIntro = ({
   title,
   lede,
   ledeW,
-  display1,
 }: {
   title: string;
   lede: string;
   ledeW: string;
-  /** Sets the title in Display 1, as the page's `<h1>`. */
-  display1?: boolean;
 }) => (
   <>
-    <Box h={`${NAV_HEIGHT}px`} flexShrink={0} />
+    <Box h={`${NAV_H}px`} flexShrink={0} />
     <Stack
       gap={brandSpace.gap.sm}
       w="full"
@@ -117,24 +90,9 @@ export const HeroIntro = ({
       px={brandSpace.margin}
     >
       <RevealBlock immediate>
-        {display1 ? (
-          <Text as="h1" {...display1Title} color={c.blue.ink}>
-            {title}
-          </Text>
-        ) : (
-          <Text
-            // Display 2, one step under Display 1; Display 3 on phones, so a
-            // long title holds to two lines.
-            fontFamily={D2.fontFamily}
-            fontWeight={D2.fontWeight}
-            fontSize={{ base: D3.fontSize, md: D2.fontSize }}
-            lineHeight={{ base: D3.lineHeight, md: D2.lineHeight }}
-            letterSpacing={{ base: D3.letterSpacing, md: D2.letterSpacing }}
-            color={c.blue.void}
-          >
-            {title}
-          </Text>
-        )}
+        <Text as="h1" {...PAGE_TITLE} color={c.blue.ink}>
+          {title}
+        </Text>
       </RevealBlock>
       <RevealBlock immediate delay={0.3} w={ledeW} maxW="full">
         <Text {...brandTypeStyle("bodyMd")} color={c.blue.void}>
@@ -146,7 +104,7 @@ export const HeroIntro = ({
 );
 
 /** Where the site's pages live; an entry with no page has no target. */
-export const SITE = {
+const SITE = {
   home: rootRoute({}).$,
   platform: rootRoute({}).platform({}).$,
   valueCreation: rootRoute({}).valueCreation({}).$,
@@ -158,7 +116,7 @@ export const SITE = {
 };
 
 /** The product's sign-in, which "Log in" opens. */
-export const LOGIN_URL = "https://app.rengoai.com/";
+const LOGIN_URL = "https://app.rengoai.com/";
 export { CONTACT_HREF };
 
 export const RouterLink = chakra(Link);
@@ -480,7 +438,7 @@ export const SiteNav = ({
       }}
     >
       <Flex
-        h={`${NAV_HEIGHT}px`}
+        h={`${NAV_H}px`}
         align="center"
         justify="space-between"
         gap="16px"
@@ -596,75 +554,17 @@ export const SiteNav = ({
   );
 };
 
-/** One horizontal rule row of a capability list. */
-export const CapabilityRow = ({
-  title,
-  body,
-  rule,
-  py = "12px",
-}: {
-  title: string;
-  body?: string;
-  rule: string;
-  py?: string;
-}) => (
-  <Stack gap="6px" py={py} borderTopWidth="1px" borderColor={rule} w="full">
-    <Text {...brandTypeStyle("bodyMd")} color={brandSemantic["primary-text"]}>
-      {title}
-    </Text>
-    {body && (
-      <Text
-        {...brandTypeStyle("bodySm")}
-        color={brandSemantic["secondary-text"]}
-      >
-        {body}
-      </Text>
-    )}
-  </Stack>
-);
-
 type FooterColumn = {
   heading: string;
-  links: { label: string; to?: string }[];
+  links: { label: string; to: string }[];
 };
 
-/** The light footer's columns (Figma 505:6551). */
-const FOOTER_LIGHT_COLUMNS: FooterColumn[] = [
+/** The footer's columns: live pages only. */
+const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: "About us",
     links: [
       { label: "Data intelligence platform", to: SITE.platform },
-      { label: "Applied AI services" },
-    ],
-  },
-  {
-    heading: "Solutions",
-    links: [
-      { label: "Portfolio Management" },
-      { label: "Value Creation", to: SITE.valueCreation },
-      { label: "Investor Relations", to: SITE.investorRelations },
-      { label: "Legal & Compliance" },
-    ],
-  },
-  {
-    heading: "Resources",
-    links: [
-      { label: "Careers", to: SITE.careers },
-      { label: "Blog", to: SITE.blog },
-      { label: "Trust Center" },
-      { label: "Privacy Policy", to: SITE.privacy },
-      { label: "Terms & Conditions", to: SITE.terms },
-    ],
-  },
-];
-
-/** The dark footer's columns. */
-const FOOTER_DARK_COLUMNS: FooterColumn[] = [
-  {
-    heading: "About us",
-    links: [
-      { label: "Data intelligence platform", to: SITE.platform },
-      { label: "Applied AI services" },
       { label: "Blog", to: SITE.blog },
     ],
   },
@@ -672,7 +572,6 @@ const FOOTER_DARK_COLUMNS: FooterColumn[] = [
     heading: "Resources",
     links: [
       { label: "Careers", to: SITE.careers },
-      { label: "Trust Center" },
       { label: "Privacy Policy", to: SITE.privacy },
       { label: "Terms & Conditions", to: SITE.terms },
     ],
@@ -698,7 +597,6 @@ const FOOTER_TONES = {
     rule: c.night[750],
     copyright: c.neutral.slate,
     button: "secondary" as const,
-    columns: FOOTER_DARK_COLUMNS,
     type: "dark" as BrandTone,
   },
   light: {
@@ -711,7 +609,6 @@ const FOOTER_TONES = {
     rule: brandSemantic["hairline-divider"],
     copyright: brandSemantic["tertiary-text"],
     button: "primary" as const,
-    columns: FOOTER_LIGHT_COLUMNS,
     type: "light" as BrandTone,
   },
 };
@@ -728,17 +625,20 @@ const Copyright = ({
   </Box>
 );
 
-/** Link columns start on these desktop columns, three columns each. */
-const COLUMN_STARTS = [4, 7, 10];
+/**
+ * The link columns sit in the footer's centre and at its right: from these
+ * tablet (of 8) and desktop (of 12) columns, two and three columns each.
+ */
+const COLUMN_STARTS = { md: [5, 7], lg: [7, 10] };
 
 /**
  * The site footer (Figma 505:6551), on the brand grid. From `lg` up: the
- * brand block on columns 1–3 with the copyright at its foot, and the link
- * columns on 4–6, 7–9 and 10–12, each with a hairline on its left edge
- * and stopping a copyright line short of the block. On tablets the four
- * sit in one row, two columns each. On phones the brand block takes a row
- * with its button beside it, the link columns two to a row, and the
- * copyright the slot beside the last.
+ * brand block on columns 1–3 with the copyright at its foot, and the two
+ * link columns on 7–9 and 10–12, each with a hairline on its left edge and
+ * stopping a copyright line short of the block. On tablets the brand block
+ * and the link columns share a row, the links on 5–6 and 7–8. On phones the
+ * brand block takes a row with its button beside it, then the link columns
+ * side by side, then the copyright.
  */
 export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
   const t = FOOTER_TONES[tone];
@@ -789,7 +689,7 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
                 </Text>
               </Stack>
               <Button variant={t.button} size="sm" href={CONTACT_HREF}>
-                {"Book a call -->"}
+                Book a call
               </Button>
             </Stack>
             <Copyright
@@ -798,10 +698,10 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
             />
           </Stack>
         </GridCol>
-        {t.columns.map(({ heading, links }, i) => (
+        {FOOTER_COLUMNS.map(({ heading, links }, i) => (
           <GridCol
             key={heading}
-            start={{ lg: COLUMN_STARTS[i] }}
+            start={{ md: COLUMN_STARTS.md[i], lg: COLUMN_STARTS.lg[i] }}
             span={{ base: 2, lg: 3 }}
             mb={{ lg: copyrightH }}
           >
@@ -833,7 +733,7 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
                       key={label}
                       to={to}
                       whiteSpace={{ lg: "nowrap" }}
-                      _hover={to ? { opacity: 0.75 } : undefined}
+                      _hover={{ opacity: 0.75 }}
                     >
                       {label}
                     </SiteLink>
@@ -845,7 +745,7 @@ export const SiteFooter = ({ tone = "dark" }: { tone?: FooterTone }) => {
           </GridCol>
         ))}
         <GridCol
-          span={2}
+          span="full"
           display={{ base: "flex", md: "none" }}
           alignItems="flex-end"
         >

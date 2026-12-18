@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
  * The hero's blues: far particles a shade under Rengo blue, near ones and
  * the grid in the lighter Rengo blue, the neck glowing toward sky.
  */
-export const HERO_PALETTE: ConfluencePalette = {
+const HERO_PALETTE: ConfluencePalette = {
   far: mix(INK.rengo500, "#000000", 0.12),
   near: INK.rengo400,
   glow: INK.sky,
@@ -29,9 +29,8 @@ export type FieldFactory = (
   palette: ConfluencePalette,
 ) => ConfluenceSurface | undefined;
 
-/** The hero's field: its neck three quarters of the way across. */
 /**
- * The grid leaves the neck level and flares like a horn's bell, about 260px
+ * The hero's field: its neck three quarters of the way across. The grid leaves the neck level and flares like a horn's bell, about 260px
  * tall at the right edge of a 1440px screen.
  */
 const HERO_CONFIG: Partial<ConfluenceConfig> = {

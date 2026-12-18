@@ -18,7 +18,7 @@ export const GRID_GUTTER = "16px";
  * Global left/right padding for every content section, nav, and footer, at
  * desktop widths. Narrower screens step it down — see `layoutVars`.
  */
-export const SECTION_GUTTER = "40px";
+export const SECTION_GUTTER = "48px";
 
 /**
  * The viewport width past which content stops growing. Wider screens get a
@@ -56,7 +56,7 @@ export const layoutVars = {
     },
     // Past 1440px the gutter grows instead of the content, so the content
     // holds at its 1440px width and centres; backgrounds still run edge to
-    // edge. It meets the 40px gutter at 1440px, so there's no jump.
+    // edge. It meets the 48px gutter at 1440px, so there's no jump.
     [`@media screen and (min-width: ${SITE_CONTENT_CAP_AT})`]: {
       "--site-gutter": `calc((100vw - ${SITE_CONTENT_CAP_AT}) / 2 + ${SECTION_GUTTER})`,
     },
@@ -70,7 +70,7 @@ export const layoutSpacing = defineTokens.spacing({
   gutterY: { value: "var(--site-gutter-y)" },
   /** Tighter vertical rhythm, for bands that sit closer together. */
   gutterYTight: { value: "var(--site-gutter-y-tight)" },
-  /** Tightest, for the logo strip. */
+  /** Tightest vertical rhythm. */
   gutterYCompact: { value: "var(--site-gutter-y-compact)" },
   /** Grid column gap — use as `gap="gridGutter"`. */
   gridGutter: { value: GRID_GUTTER },

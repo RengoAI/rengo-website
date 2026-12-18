@@ -43,7 +43,7 @@ export const PlatformHero = () => (
         {/* The landing's "Data intelligence platform" card picture,
             cropped to fill the panel. */}
         <Image
-          src="/img/rebrand/home/tech-platform.webp"
+          src="/img/rebrand/home/data-intelligence-platform-thumbnail.webp"
           alt=""
           aria-hidden
           position="absolute"

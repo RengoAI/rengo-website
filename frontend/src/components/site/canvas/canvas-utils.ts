@@ -12,9 +12,3 @@ export const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
-
-/** Restart the same sequence each time a static dot pattern is redrawn. */
-export const seededRandom = (seed: number) => () => {
-  seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-  return seed / 4294967296;
-};

@@ -7,7 +7,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ElementType,
   type ReactNode,
 } from "react";
 
@@ -146,70 +145,5 @@ export const RevealItem = ({
     >
       {children}
     </motion.div>
-  );
-};
-
-type RevealTextProps = {
-  text: string;
-  as?: ElementType;
-  className?: string;
-  /** Reveal on mount instead of on scroll. */
-  immediate?: boolean;
-  delay?: number;
-};
-
-/** Headline reveal: each word rises out of a clipping mask. */
-export const RevealText = ({
-  text,
-  as: Tag = "h1",
-  className,
-  immediate,
-  delay = 0,
-}: RevealTextProps) => {
-  const enabled = useMotionEnabled();
-  if (!enabled) return <Tag className={className}>{text}</Tag>;
-  const words = text.split(" ");
-  const MotionTag = motion.create(Tag);
-  return (
-    <MotionTag
-      className={className}
-      aria-label={text}
-      initial="hidden"
-      {...(immediate
-        ? { animate: "shown" }
-        : { whileInView: "shown", viewport: viewportDefaults })}
-      variants={{
-        hidden: {},
-        shown: {
-          transition: { staggerChildren: stagger.base, delayChildren: delay },
-        },
-      }}
-    >
-      {words.map((word, i) => (
-        <span
-          key={i}
-          aria-hidden
-          style={{
-            display: "inline-block",
-            overflow: "hidden",
-            verticalAlign: "bottom",
-          }}
-        >
-          <motion.span
-            style={{ display: "inline-block" }}
-            variants={{
-              hidden: { y: "110%" },
-              shown: {
-                y: 0,
-                transition: { duration: duration.slow, ease: ease.out },
-              },
-            }}
-          >
-            {word}
-            {i < words.length - 1 ? " " : ""}
-          </motion.span>
-        </span>
-      ))}
-    </MotionTag>
   );
 };

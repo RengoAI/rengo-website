@@ -14,13 +14,13 @@ import { brandColor, brandColorVars, brandSemantic } from "./colors";
 /**
  * Page, section and surface primitives for brand pages.
  *
- * Spacing is five tokens: the page `margin` (40px), a section's vertical
+ * Spacing is five tokens: the page `margin` (48px), a section's vertical
  * padding `sectionY` (120px), and three gaps (16/24/32px). The margin and
  * section padding step down below desktop (mobile, then tablet at 768px,
  * then desktop at 1024px, matching Chakra's `md` and `lg`): they are CSS
  * variables that `BrandPage` redefines at those widths, so anything inside a
  * `BrandPage` can use `brandSpace.*` and stay responsive. Gaps are fixed.
- * The margin is 32px on tablets and 40px from desktop up, holding at 40px
+ * The margin is 32px on tablets and 48px from desktop up, holding at 48px
  * however wide the window, so content runs to the same inset from its edge.
  *
  * Layouts sit on a column grid inside the margin: 12 columns on desktop, 8
@@ -33,7 +33,7 @@ export const brandBreakpoints = { tablet: "768px", desktop: "1024px" } as const;
 
 /** Desktop values; `margin` and `sectionY` are smaller below desktop. */
 export const brandSpaceValues = {
-  margin: { mobile: "16px", tablet: "32px", desktop: "40px" },
+  margin: { mobile: "16px", tablet: "32px", desktop: "48px" },
   sectionY: { mobile: "72px", tablet: "96px", desktop: "120px" },
   gap: { sm: "16px", md: "24px", lg: "32px" },
 } as const;
@@ -93,14 +93,6 @@ export const brandGrid = {
   columns: "var(--brand-grid-columns)",
   gutter: "var(--brand-gutter)",
 } as const;
-
-/**
- * The width of `span` columns and the gutters between them, in a box
- * `within` wide: for something sized to the grid but laid out outside it,
- * such as a card in a marquee.
- */
-export const brandGridSpanWidth = (span: number, within: string) =>
-  `calc((${within} - (${brandGrid.columns} - 1) * ${brandGrid.gutter}) / ${brandGrid.columns} * ${span} + ${span - 1} * ${brandGrid.gutter})`;
 
 /**
  * The column grid, as wide as its parent (inside a `Section`, the content

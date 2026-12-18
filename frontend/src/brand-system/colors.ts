@@ -31,9 +31,14 @@ export const brandPalette = {
     frost: "#cedcf2",
     ice: "#c2daf7",
     mist: "#d8dedd",
+    /** A cool blue-grey: the open card in "From strategy to deployment". */
+    haze: "#dfe3ec",
     periwinkle: "#8594bd",
     dusk: "#869eb0",
     harbor: "#4c5b76",
+    /** Halfway from harbor to ink (harbor 1:1 with ink): the closed cards in
+     * "From strategy to deployment". */
+    storm: "#34405a",
     signal: "#296ddb",
     ink: "#1b2639",
     /** The solid dark: primary buttons, dark bands, shadows. */

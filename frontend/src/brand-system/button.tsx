@@ -1,4 +1,4 @@
-import { duration, ease } from "@/motion";
+import { cssEaseOut, duration } from "@/motion";
 import { chakra, HTMLChakraProps } from "@chakra-ui/react";
 import React, { forwardRef } from "react";
 import { brandColor as c, brandSemantic } from "./colors";
@@ -13,6 +13,28 @@ const SIZES = {
   /** 48px tall, in Body LG, with a 6px radius. */
   lg: { h: "48px", px: "24px", rounded: "6px", ...brandTypeStyle("bodyLg") },
 } as const;
+
+/** The trailing arrow's size and its gap from the label, per button size. */
+const ARROW = {
+  sm: { size: 12, gap: "6px" },
+  md: { size: 14, gap: "8px" },
+  lg: { size: 18, gap: "10px" },
+} as const;
+
+/** A right-pointing arrow, stroked in the label's colour (`currentColor`). */
+const ButtonArrow = ({ size }: { size: number }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden
+    style={{ flexShrink: 0 }}
+  >
+    <path d="M2 8H13.5" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M9 3.5L13.5 8L9 12.5" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
 
 /** Hover changes the fill only; a button never moves. */
 const VARIANTS = {
@@ -46,14 +68,15 @@ type OwnProps = {
   as?: React.ElementType;
   /** For `as` components that route, e.g. react-router's `Link`. */
   to?: string;
+  /** A trailing arrow after the label, for a page's main calls to action. */
+  arrow?: boolean;
 };
 
 export type ButtonProps = Omit<HTMLChakraProps<"button">, keyof OwnProps> &
   OwnProps &
   Pick<HTMLChakraProps<"a">, "target" | "rel">;
 
-const transition = (prop: string) =>
-  `${prop} ${duration.fast}s cubic-bezier(${ease.out.join(", ")})`;
+const transition = (prop: string) => `${prop} ${duration.fast}s ${cssEaseOut}`;
 
 /**
  * The site's button. A `<button>` by default (`type="button"` unless given),
@@ -71,6 +94,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       as,
       type,
       onClick,
+      arrow = false,
       children,
       ...props
     },
@@ -95,6 +119,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         display="inline-flex"
         alignItems="center"
         justifyContent="center"
+        gap={arrow ? ARROW[size].gap : undefined}
         flexShrink={0}
         whiteSpace="nowrap"
         textDecoration="none"
@@ -130,6 +155,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {children}
+        {arrow && <ButtonArrow size={ARROW[size].size} />}
       </chakra.button>
     );
   },

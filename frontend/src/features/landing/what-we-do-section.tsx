@@ -3,13 +3,15 @@ import { NAV_H } from "@/components/site/site-constants";
 import {
   BrandText,
   brandColor as c,
+  brandElevation,
+  brandShadow,
   brandSemantic,
   brandSpace,
   Grid12,
   GridCol,
+  responsiveType,
   Section,
 } from "@/brand-system";
-import { responsiveType } from "@/features/landing/landing-type";
 import { duration, ease, Reveal, useMotionEnabled } from "@/motion";
 import { Box, chakra, Flex, Stack, Text } from "@chakra-ui/react";
 import { motion } from "motion/react";
@@ -21,8 +23,30 @@ const Img = chakra("img");
 /** The second entry's opacity while the first is still on screen. */
 const WAITING_OPACITY = 0.15;
 
-/** Where the pinned title sits: 72px under the nav. */
-const STICKY_TOP = NAV_H + 72;
+/**
+ * Where the pinned title sits: centred on the viewport's midpoint. Returns
+ * the ref for the title box and its top offset in px (the midpoint less half
+ * the title's height), kept current as the window or the title resizes.
+ */
+const useMidpointTop = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(NAV_H + 72);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () =>
+      setTop(Math.round(window.innerHeight / 2 - el.offsetHeight / 2));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return { ref, top };
+};
 
 /**
  * True once `amount` of `ref`'s element (0–1) has scrolled up past a line
@@ -55,6 +79,33 @@ const useScrolledPast = (
   return past;
 };
 
+/**
+ * True once `amount` of `ref`'s element (0–1) is in view below the nav, and
+ * stays true while it is above that (scrolled on past); false again only
+ * when it drops back below `amount` from underneath.
+ */
+const useArrived = (
+  ref: React.RefObject<HTMLElement | null>,
+  amount: number,
+) => {
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setArrived(
+          entry.intersectionRatio >= amount ||
+            entry.boundingClientRect.top < (entry.rootBounds?.top ?? NAV_H),
+        ),
+      { rootMargin: `-${NAV_H}px 0px 0px 0px`, threshold: [0, amount, 1] },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, amount]);
+  return arrived;
+};
+
 /** Keeps the focus ring on an entry's link clear of its picture. */
 const FocusRing = ({ children }: { children: ReactNode }) => (
   <Box
@@ -75,22 +126,49 @@ const offerings = [
     description:
       "A secure foundation that brings every source of data together.",
     hash: "",
-    image: "/img/rebrand/home/tech-platform.webp",
+    image: "/img/rebrand/home/data-intelligence-platform-thumbnail.webp",
+    arrow: true,
+    lift: true,
   },
   {
     title: "Applied AI services",
     description: "Hands-on expertise from strategy through deployment.",
     hash: "#how-we-work",
     image: "/img/rebrand/home/tech-applied-ai.webp",
+    arrow: false,
+    lift: false,
   },
 ];
 
 /**
- * An entry: its picture at 662 × 414, then the title over a caption line,
- * with an arrow at the right. The whole entry is the link.
+ * The cards' arrow (the brand "Arrow Icon"): a 29 × 28 stroke pointing up and
+ * right, in `currentColor`.
+ */
+const ArrowIcon = () => (
+  <svg width="29" height="28" viewBox="0 0 29 28" fill="none" aria-hidden>
+    <path d="M9 6H24V20" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M6 23.75L24 5.75" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
+
+/** How long a hovered card takes to show its arrow and brighten its title. */
+const CARD_HOVER = "0.35s ease";
+/**
+ * A lifted card's hover shadow: the floating elevation's geometry, deep enough
+ * to read on the ink band (the light-surface 16% all but vanishes there).
+ */
+const CARD_LIFT = brandShadow("0px 40px 80px -20px", 60);
+/** A card's hover state: the pointer over its link, or keyboard focus on it. */
+const CARD_ACTIVE = "a:hover &, a:focus-visible &";
+
+/**
+ * An entry: its picture at 662 × 414, then the title over a caption line.
+ * The title is white; hovered, it turns the link colour, the arrow (if the
+ * entry has one) fades in beside it in the same colour, and a lifted
+ * picture casts a drop shadow. The whole entry is the link.
  */
 const Offering = ({
-  offering: { title, description, hash, image },
+  offering: { title, description, hash, image, arrow, lift },
 }: {
   offering: (typeof offerings)[number];
 }) => (
@@ -107,64 +185,78 @@ const Offering = ({
         aspectRatio="662 / 414"
         objectFit="cover"
         borderRadius="4px"
+        boxShadow={brandElevation.none}
+        transition="box-shadow 0.35s ease-in-out"
+        css={lift ? { [CARD_ACTIVE]: { boxShadow: CARD_LIFT } } : undefined}
       />
-      <Flex align="flex-start" justify="space-between" gap="20px">
-        <Stack gap="10px">
-          <BrandText as="h3" variant="h4" tone="dark" color={c.neutral.paper}>
+      <Stack gap="10px">
+        <Flex
+          align="center"
+          gap="12px"
+          color={c.neutral.white}
+          transition={`color ${CARD_HOVER}`}
+          css={{ [CARD_ACTIVE]: { color: brandSemantic["link-button"] } }}
+        >
+          <BrandText as="h3" variant="h4" tone="dark" color="inherit">
             {title}
           </BrandText>
-          <BrandText variant="bodySm" tone="dark" color={c.blue.mist}>
-            {description}
-          </BrandText>
-        </Stack>
-        {/* Geist sets "-->" as a long arrow, as in the footer. */}
-        <BrandText
-          aria-hidden
-          variant="h4"
-          tone="dark"
-          color={c.neutral.paper}
-          // Tracking turns ligatures off; the arrow needs them.
-          letterSpacing="0"
-          flexShrink={0}
-          transition="transform 0.2s ease"
-          _groupHover={{ transform: "translateX(4px)" }}
-        >
-          {"-->"}
+          {arrow && (
+            // In the title's colour; shown only on hover, nudging in the way
+            // it points.
+            <Box
+              flexShrink={0}
+              opacity={0}
+              transform="translate(-3px, 3px)"
+              transition={`opacity ${CARD_HOVER}, transform ${CARD_HOVER}`}
+              css={{
+                [CARD_ACTIVE]: { opacity: 1, transform: "translate(0, 0)" },
+              }}
+            >
+              <ArrowIcon />
+            </Box>
+          )}
+        </Flex>
+        {/* Muted under the white title: dusk, 5.4:1 on the ink band. */}
+        <BrandText variant="bodySm" tone="dark" color={c.blue.dusk}>
+          {description}
         </BrandText>
-      </Flex>
+      </Stack>
     </Stack>
   </Link>
 );
 
 /**
  * The platform and the services: the title on the left, the two entries
- * stacked on the right, on ink. On desktop the title holds under the nav while the entries
+ * stacked on the right, on ink. On desktop the title holds at the viewport's midpoint while the entries
  * scroll past, and fades out once it reaches the section's last 30%. The
- * first entry rises in as it arrives; the second waits, dimmed, until the
- * first is half gone under the nav, then fades out in the section's last 10%.
+ * first entry rises in as it arrives. The second waits, dimmed, and takes
+ * over once half of it is in view: the first eases out as it eases in, and
+ * back the other way on the way up. It fades out in the section's last 10%.
  */
 export const WhatWeDoSection = () => {
   const motionOn = useMotionEnabled();
-  const firstRef = useRef<HTMLDivElement>(null);
+  const secondRef = useRef<HTMLDivElement>(null);
   const endZoneRef = useRef<HTMLDivElement>(null);
   const lastZoneRef = useRef<HTMLDivElement>(null);
-  const firstHalfGone = useScrolledPast(firstRef, {
-    top: NAV_H,
-    amount: 0.5,
-  });
+  const handedOver = useArrived(secondRef, 0.5);
   // The title has reached the section's last 30% once that line passes it.
+  const { ref: titleRef, top: stickyTop } = useMidpointTop();
   const titleInEndZone = useScrolledPast(endZoneRef, {
-    top: STICKY_TOP,
+    top: stickyTop,
     amount: 1,
   });
   // The second entry leaves once the section's last 10% reaches that line.
   const inLastZone = useScrolledPast(lastZoneRef, {
-    top: STICKY_TOP,
+    top: stickyTop,
     amount: 1,
   });
-  const secondShown = firstHalfGone && !inLastZone;
+  const secondShown = handedOver && !inLastZone;
   const fade = motionOn
     ? { duration: duration.base, ease: ease.out }
+    : { duration: 0 };
+  // The handover between the entries eases in and out both ways.
+  const handover = motionOn
+    ? { duration: duration.base, ease: ease.inOut }
     : { duration: 0 };
   const [first, second] = offerings;
   return (
@@ -190,12 +282,13 @@ export const WhatWeDoSection = () => {
         pointerEvents="none"
       />
       <Grid12 rowGap={brandSpace.gap.lg}>
-        <GridCol span={{ base: "full", lg: 5 }}>
+        <GridCol span={{ base: "full", lg: 4 }}>
           <Box
             // The column stretches to the row, so the title has the section's
             // height to stick through.
             position={{ lg: "sticky" }}
-            top={{ lg: `${STICKY_TOP}px` }}
+            top={{ lg: `${stickyTop}px` }}
+            ref={titleRef}
           >
             <motion.div
               initial={false}
@@ -207,7 +300,7 @@ export const WhatWeDoSection = () => {
             >
               <Text
                 as="h2"
-                {...responsiveType({ base: "h3", md: "h2" }, "dark")}
+                {...responsiveType({ base: "d3", md: "d2" }, "dark")}
                 color={c.neutral.paper}
                 maxW="7.5em"
               >
@@ -216,14 +309,22 @@ export const WhatWeDoSection = () => {
             </motion.div>
           </Box>
         </GridCol>
-        <GridCol start={{ base: 1, lg: 7 }} span={{ base: "full", lg: 6 }}>
+        <GridCol start={{ base: 1, lg: 5 }} span={{ base: "full", lg: 8 }}>
           <Stack gap={{ base: "48px", md: "64px" }}>
             <Reveal distance={64}>
-              <FocusRing>
-                <div ref={firstRef}>
+              <motion.div
+                initial={false}
+                animate={{
+                  opacity: handedOver ? 0 : 1,
+                  y: handedOver && motionOn ? -32 : 0,
+                }}
+                transition={handover}
+                style={{ pointerEvents: handedOver ? "none" : undefined }}
+              >
+                <FocusRing>
                   <Offering offering={first} />
-                </div>
-              </FocusRing>
+                </FocusRing>
+              </motion.div>
             </Reveal>
             <motion.div
               initial={false}
@@ -231,10 +332,12 @@ export const WhatWeDoSection = () => {
                 opacity: secondShown ? 1 : inLastZone ? 0 : WAITING_OPACITY,
                 y: !motionOn || secondShown ? 0 : inLastZone ? -24 : 32,
               }}
-              transition={fade}
+              transition={inLastZone ? fade : handover}
             >
               <FocusRing>
-                <Offering offering={second} />
+                <div ref={secondRef}>
+                  <Offering offering={second} />
+                </div>
               </FocusRing>
             </motion.div>
           </Stack>

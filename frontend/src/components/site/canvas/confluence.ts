@@ -395,11 +395,6 @@ export type ConfluenceSurface = {
   dispose: () => void;
 };
 
-/**
- * Sets up the field on a WebGL canvas, with a transparent ground so the
- * page shows through. Returns undefined when WebGL is unavailable or the
- * shaders don't compile, for the caller to show a fallback.
- */
 /** A compiled program, its attribute buffers, and binding them to draw. */
 const layer = (
   gl: WebGLRenderingContext,

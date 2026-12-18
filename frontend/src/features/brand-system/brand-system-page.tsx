@@ -6,7 +6,7 @@ import {
   BrandText,
   Section,
 } from "@/brand-system";
-import { duration, ease } from "@/motion";
+import { cssEaseOut, duration } from "@/motion";
 import { Box, chakra, Flex } from "@chakra-ui/react";
 import React, { useRef } from "react";
 import { useSearchParams } from "react-router";
@@ -132,7 +132,7 @@ export const BrandSystemPage = () => {
                 color={selected ? INK : MUTED}
                 cursor="pointer"
                 whiteSpace="nowrap"
-                transition={`color ${duration.fast}s cubic-bezier(${ease.out.join(", ")}), border-color ${duration.fast}s cubic-bezier(${ease.out.join(", ")})`}
+                transition={`color ${duration.fast}s ${cssEaseOut}, border-color ${duration.fast}s ${cssEaseOut}`}
                 _hover={{ color: INK }}
                 _focusVisible={{
                   outline: `2px solid ${brandSemantic["link-button"]}`,

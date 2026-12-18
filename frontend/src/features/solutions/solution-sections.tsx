@@ -20,7 +20,13 @@ import {
   SiteNav,
   Text,
 } from "@/features/brand-site/shared";
-import { duration, ease, RevealGroup, useMotionEnabled } from "@/motion";
+import {
+  cssEaseOut,
+  duration,
+  ease,
+  RevealGroup,
+  useMotionEnabled,
+} from "@/motion";
 import { Box, type BoxProps, chakra, Flex, Stack } from "@chakra-ui/react";
 import { motion } from "motion/react";
 import {
@@ -66,8 +72,6 @@ export type Team = {
   items: { head: string; body: string }[];
 };
 
-const EASE = `cubic-bezier(${ease.out.join(", ")})`;
-
 /**
  * Four units of work in a portfolio team's month and quarter, in the order
  * the month runs: the close, the warnings it raises, the plan it measures,
@@ -97,6 +101,15 @@ const Stage = ({ children, ...props }: BoxProps & { children: ReactNode }) => (
   </Box>
 );
 
+/** Display 2 from tablets up, Display 3 on phones: the use cases' title. */
+const D2 = brandTypeStyle("d2");
+const D3 = brandTypeStyle("d3");
+const DISPLAY2_TITLE = {
+  fontSize: { base: D3.fontSize, md: D2.fontSize },
+  lineHeight: { base: D3.lineHeight, md: D2.lineHeight },
+  letterSpacing: { base: D3.letterSpacing, md: D2.letterSpacing },
+};
+
 /**
  * As on rogo.com's "The future of financial work": a centred title, then on
  * desktop a tall column of the four units of work on the left (columns
@@ -104,29 +117,12 @@ const Stage = ({ children, ...props }: BoxProps & { children: ReactNode }) => (
  * viewport's middle is at full ink and its visual shows on the stage; the
  * others are dimmed. Below desktop each unit stacks its own stage over its
  * text, nothing sticks and nothing dims. Under reduced motion the visuals
- * and the dimming switch without easing.
+ * and the dimming switch without easing. Each unit is 560px tall on desktop.
  */
-/** Display 2 from tablets up, Display 3 on phones: version C's title. */
-const D2 = brandTypeStyle("d2");
-const D3 = brandTypeStyle("d3");
-const display2Title = {
-  fontSize: { base: D3.fontSize, md: D2.fontSize },
-  lineHeight: { base: D3.lineHeight, md: D2.lineHeight },
-  letterSpacing: { base: D3.letterSpacing, md: D2.letterSpacing },
-};
-
-/**
- * `itemHeight` is each item's desktop height, 72vh by default; `display2`
- * sets the title in Display 2.
- */
-export const UseCases = ({
-  itemHeight = "72vh",
-  display2,
+const UseCases = ({
   title: sectionTitle,
   work,
 }: {
-  itemHeight?: string;
-  display2?: boolean;
   title: string;
   work: WorkItem[];
 }) => {
@@ -149,7 +145,7 @@ export const UseCases = ({
   }, []);
 
   const tr = (prop: string) =>
-    motionOn ? `${prop} ${duration.slow}s ${EASE}` : "none";
+    motionOn ? `${prop} ${duration.slow}s ${cssEaseOut}` : "none";
 
   return (
     <Section
@@ -161,9 +157,7 @@ export const UseCases = ({
       <RevealBox pb={{ base: "56px", lg: "120px" }}>
         <Text
           {...brandTypeStyle("d1")}
-          fontSize={{ base: "36px", md: "44px", lg: "52px" }}
-          lineHeight={{ base: "38px", md: "44px", lg: "52px" }}
-          {...(display2 ? display2Title : {})}
+          {...DISPLAY2_TITLE}
           color={c.blue.ink}
           textAlign="center"
           css={{ textWrap: "balance" }}
@@ -182,10 +176,10 @@ export const UseCases = ({
               display="flex"
               flexDirection="column"
               justifyContent={{ lg: "center" }}
-              minH={{ lg: itemHeight }}
+              minH={{ lg: "560px" }}
               borderTopWidth={{ base: "0", lg: i ? "1px" : "0" }}
-              // gray.225, as the Problem cards' rules: the hairline-divider
-              // token is too faint to see on this page's paper.
+              // gray.100: the hairline-divider token is too faint to see on
+              // this page's paper.
               borderColor={c.gray[100]}
               pt={{ base: i ? "72px" : "0", lg: "0" }}
             >
@@ -447,7 +441,7 @@ const SolutionHero = ({
     pb="24px"
     bgImage={gradient}
   >
-    <HeroIntro title={title} lede={lede} ledeW="420px" display1 />
+    <HeroIntro title={title} lede={lede} ledeW="420px" />
   </Section>
 );
 
@@ -458,12 +452,7 @@ export const SolutionPage = ({ solution }: { solution: Solution }) => {
       <SiteNav hero="light" trigger={secondSection} />
       <SolutionHero {...solution} />
       <Box ref={secondSection}>
-        <UseCases
-          itemHeight="560px"
-          display2
-          title={solution.workTitle}
-          work={solution.work}
-        />
+        <UseCases title={solution.workTitle} work={solution.work} />
       </Box>
       <Teams title={solution.teamsTitle} teams={solution.teams} />
       <SiteFooter />

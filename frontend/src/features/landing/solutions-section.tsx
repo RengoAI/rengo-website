@@ -12,8 +12,6 @@ import { Box, chakra } from "@chakra-ui/react";
 import { motion } from "motion/react";
 import { forwardRef } from "react";
 
-import { sectionTitleType } from "./landing-type";
-
 const ART = "/img/rebrand/home";
 
 /**
@@ -136,7 +134,7 @@ const cardFade = (i: number) => ({
  */
 export const SolutionsSection = forwardRef<HTMLDivElement>((_, ref) => (
   <Section ref={ref} name="solutions" gap="40px">
-    <Text as="h2" {...sectionTitleType} color={c.blue.ink}>
+    <Text as="h2" {...brandTypeStyle("h3")} color={c.blue.ink}>
       Bringing AI to the heart of your business
     </Text>
     <RevealGroup>
