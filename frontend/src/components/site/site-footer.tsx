@@ -2,7 +2,6 @@ import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { Logo } from "@/components/logo/logo";
 import { BookingBand } from "@/components/site/booking-band";
-import { INK_BG } from "@/components/site/site-constants";
 import { hoverFade } from "@/components/site/site-styles";
 import { Box, chakra, Text } from "@chakra-ui/react";
 import { Link } from "react-router";
@@ -43,11 +42,10 @@ const GROUPS = [
 const FooterLinks = () => (
   <Section
     as="div"
-    data-nav-dark=""
     rhythm="none"
     py={{ base: "40px", md: "64px" }}
-    bg={INK_BG}
-    color="white"
+    bg="site.bg.page"
+    color="site.fg.strong"
   >
     <Box
       display="grid"
@@ -62,7 +60,7 @@ const FooterLinks = () => (
         justifySelf="start"
         alignSelf="start"
       >
-        <Logo color="white" />
+        <Logo color="indigo.900" size="footer" />
       </RouterLink>
       <chakra.nav
         gridColumn={{ md: 2 }}
@@ -83,8 +81,10 @@ const FooterLinks = () => (
               as="h2"
               fontFamily="body"
               fontWeight={400}
-              fontSize="14px"
-              color="whiteAlpha.700"
+              fontSize="12px"
+              lineHeight="16px"
+              letterSpacing="0.06px"
+              color="site.fg.muted"
               mb="8px"
             >
               {title}
@@ -98,8 +98,9 @@ const FooterLinks = () => (
                     alignItems="center"
                     minH={{ base: "44px", md: "36px" }}
                     fontSize="14px"
-                    lineHeight="1.4"
-                    color="white"
+                    lineHeight="18px"
+                    fontWeight={350}
+                    color="inherit"
                     {...hoverFade}
                   >
                     {label}
@@ -114,8 +115,10 @@ const FooterLinks = () => (
         gridColumn={{ md: 1 }}
         gridRow={{ md: 2 }}
         alignSelf="center"
-        fontSize="12px"
-        color="whiteAlpha.700"
+        fontSize="10px"
+        fontWeight={300}
+        lineHeight="15px"
+        color="site.fg.muted"
       >
         © 2026 Rengo AI, Inc.
       </Text>

@@ -49,7 +49,7 @@
 .careers-role h3 {
   position: relative;
 }
-.careers-role .soft-focus-photo {
+.careers-role .page-photo {
   width: 100%;
   aspect-ratio: 310 / 196;
   margin-top: 32px;
@@ -87,7 +87,7 @@
     gap: min(5vw, 74px);
     padding-block: clamp(40px, 4.2vw, 60px);
   }
-  .careers-role .soft-focus-photo {
+  .careers-role .page-photo {
     grid-column: 2;
     grid-row: 1;
     margin: 0;

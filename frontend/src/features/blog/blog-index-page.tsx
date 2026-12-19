@@ -39,10 +39,13 @@ export const BlogIndexPage = () => {
               <time dateTime={featured.date}>
                 {formatPostDateShort(featured.date)}
               </time>
-              <chakra.h1 textStyle="site.card" fontSize="1.75rem">
-                {featured.title}
-              </chakra.h1>
-              <chakra.p textStyle="body.md" color="site.fg">
+              <chakra.h1 textStyle="site.quote">{featured.title}</chakra.h1>
+              <chakra.p
+                textStyle="body.md"
+                fontWeight={350}
+                lineHeight="22px"
+                color="site.fg"
+              >
                 {featured.summary}
               </chakra.p>
             </div>
@@ -89,7 +92,9 @@ export const BlogIndexPage = () => {
             <li key={post.slug}>
               <Link to={postPath(post.slug)}>
                 <img src={post.thumbnail ?? post.cover} alt="" loading="lazy" />
-                <CardHeading textStyle="site.card">{post.title}</CardHeading>
+                <CardHeading textStyle="site.subheading">
+                  {post.title}
+                </CardHeading>
                 <time dateTime={post.date}>
                   {formatPostDateShort(post.date)}
                 </time>

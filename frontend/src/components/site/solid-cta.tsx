@@ -11,7 +11,7 @@ const tones = {
 type CtaProps = BoxProps & {
   tone?: keyof typeof tones;
   size?: "nav" | "compact" | "standard";
-  arrow?: boolean;
+  arrow?: boolean | "always";
 } & ({ embedded: true; href?: never } | { embedded?: false; href?: string });
 
 // The extra padding makes room for the arrow without moving the text vertically.
@@ -45,30 +45,37 @@ export const SolidCta = ({
     justifyContent="center"
     alignItems="center"
     fontFamily="body"
-    fontSize={size === "nav" ? "13px" : "14px"}
-    fontWeight={400}
-    letterSpacing="normal"
-    lineHeight="20px"
+    fontSize={size === "standard" ? "16px" : "14px"}
+    fontWeight={size === "nav" ? 400 : 350}
+    letterSpacing={size === "nav" ? "0.07px" : "normal"}
+    lineHeight={size === "standard" ? "22px" : "18px"}
     whiteSpace="nowrap"
     cursor="pointer"
-    transition="padding 180ms ease"
+    transition={arrow === true ? "padding 180ms ease" : "none"}
     _motionReduce={{ transition: "none" }}
-    css={{
-      "& svg": {
-        position: "absolute",
-        right: "14px",
-        top: "calc(50% - 8px)",
-        opacity: 0,
-        transition: "opacity 180ms ease",
-        _motionReduce: { transition: "none" },
-      },
-      "@media (hover: hover)": {
-        [embedded ? "a:hover &" : "&:hover"]: arrow
-          ? reveal
-          : { opacity: 0.85 },
-      },
-      [embedded ? "a:focus-visible &" : "&:focus-visible"]: arrow ? reveal : {},
-    }}
+    css={
+      arrow === true
+        ? {
+            "& svg": {
+              position: "absolute",
+              right: "14px",
+              top: "calc(50% - 8px)",
+              opacity: 0,
+              transition: "opacity 180ms ease",
+              _motionReduce: { transition: "none" },
+            },
+            "@media (hover: hover)": {
+              [embedded ? "a:hover &" : "&:hover"]: reveal,
+            },
+            [embedded ? "a:focus-visible &" : "&:focus-visible"]: reveal,
+          }
+        : {
+            gap: "8px",
+            "@media (hover: hover)": {
+              [embedded ? "a:hover &" : "&:hover"]: { opacity: 0.85 },
+            },
+          }
+    }
     {...rest}
   >
     {children}

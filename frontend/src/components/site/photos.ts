@@ -4,7 +4,6 @@ export type SitePhoto = {
   focus: string;
   position?: string;
   background?: string;
-  opacity?: number;
 };
 
 export const photos = {

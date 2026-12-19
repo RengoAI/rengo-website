@@ -6,7 +6,7 @@
   color: var(--rengo-colors-site-fg-strong);
 }
 .page-intro {
-  padding: 68px var(--site-gutter) 0;
+  padding: 48px var(--site-gutter) 0;
   color: var(--rengo-colors-site-fg-strong);
 }
 .page-intro > h1 + * {
@@ -20,6 +20,9 @@
   margin-bottom: 54px;
 }
 @media (min-width: 810px) {
+  .page-intro {
+    padding-top: 56px;
+  }
   .page-intro > h1 + * {
     aspect-ratio: 1.65;
     max-height: none;
@@ -27,7 +30,7 @@
 }
 @media (min-width: 1440px) {
   .page-intro {
-    padding-top: 108px;
+    padding-top: 80px;
   }
   .page-intro h1 {
     margin-bottom: 60px;

@@ -5,7 +5,7 @@ import React from "react";
 import { Outlet } from "react-router";
 
 export const LegalLayout: React.FC = () => (
-  <Box fontFamily="body" bg="white" minH="100vh">
+  <Box fontFamily="body" bg="site.bg.page" minH="100vh">
     <SiteNav edge />
     {/* Long URLs in the policies break rather than widening the page on
         phones. */}

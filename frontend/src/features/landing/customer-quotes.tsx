@@ -34,7 +34,7 @@ export const CustomerQuotes = () => {
       aria-label="What our customers say"
       aria-roledescription="carousel"
       rhythm="none"
-      bg="white"
+      bg="site.bg.page"
       textAlign="center"
       py={{ base: "40px", md: "48px" }}
       minH={{ base: "500px", lg: "600px" }}
@@ -85,11 +85,21 @@ export const CustomerQuotes = () => {
             >
               {q.quote}
             </Text>
-            <Box as="figcaption" fontSize="16px" lineHeight="1.5">
-              <Text color="site.fg.strong" fontWeight={500}>
+            <Box
+              as="figcaption"
+              fontSize="14px"
+              lineHeight="18px"
+              fontWeight={350}
+            >
+              <Text color="site.fg.strong" lineHeight="18px" fontWeight={450}>
                 {q.role}
               </Text>
-              <Text color="site.fg.muted" fontSize="14px">
+              <Text
+                color="site.fg.muted"
+                fontSize="14px"
+                lineHeight="18px"
+                fontWeight={350}
+              >
                 {q.size} {q.firm}
               </Text>
             </Box>

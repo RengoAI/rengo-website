@@ -1,22 +1,38 @@
+import { Section } from "@/components/layout/section";
 import {
   CONTACT_HREF,
   CLOSE_BAND_MIN_H,
 } from "@/components/site/site-constants";
-import { SingleFold } from "@/components/site/single-fold";
+import { colorVar } from "@/components/site/site-styles";
 import { SolidCta } from "@/components/site/solid-cta";
-import { StatementBand } from "@/components/site/statement-band";
+import { Box, Text } from "@chakra-ui/react";
 
 export const BookingBand = () => (
-  <StatementBand
-    id="outro-heading"
-    lead="Ready to change the"
-    point="economics of how you operate?"
-    tone="dark"
-    staticBackground={<SingleFold />}
+  <Section
+    aria-labelledby="outro-heading"
+    bgImage={`linear-gradient(${colorVar("site.bg.frost")}, ${colorVar("site.bg.page")})`}
     minH={CLOSE_BAND_MIN_H}
+    display="flex"
+    flexDirection="column"
+    alignItems="center"
+    justifyContent="center"
+    gap="28px"
   >
-    <SolidCta tone="light" href={CONTACT_HREF}>
+    <Text
+      as="h2"
+      id="outro-heading"
+      textStyle="site.outro"
+      color="site.bg.ink"
+      textAlign="center"
+      textWrap="balance"
+    >
+      Ready to change the{" "}
+      <Box as="span" display={{ md: "block" }}>
+        economics of how you operate?
+      </Box>
+    </Text>
+    <SolidCta href={CONTACT_HREF} arrow="always">
       Book a call
     </SolidCta>
-  </StatementBand>
+  </Section>
 );

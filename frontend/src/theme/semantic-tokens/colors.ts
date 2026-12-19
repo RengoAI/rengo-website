@@ -426,12 +426,17 @@ export const semanticColors = defineSemanticTokens.colors({
   site: {
     bg: {
       /** The page itself. */
-      page: { value: "{colors.white}" },
-      /** Sections and nav: the default white, the same as the page. */
-      surface: { value: "{colors.white}" },
+      page: { value: "#fafafa" },
+      /** Sections and nav share the page background. */
+      surface: { value: "{colors.site.bg.page}" },
+      hero: { value: "#0a1320" },
+      ink: { value: "#1b2639" },
+      frost: { value: "#cedcf2" },
+      haze: { value: "#dfe3ec" },
+      storm: { value: "#34405a" },
       /** Cards lifted off a surface. */
       raised: { value: "{colors.canvas.0}" },
-      /** Footer band: a neutral light grey, a touch under the page. */
+      /** Neutral hover surface, a touch under the page. */
       footer: { value: "{colors.canvas.200}" },
       /** Recessed chips and wells. */
       inset: { value: "{colors.canvas.300}" },

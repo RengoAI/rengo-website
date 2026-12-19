@@ -1,76 +1,99 @@
 import { defineTextStyles } from "@chakra-ui/react";
 
-// Site roles are shared across marketing pages and editorial routes.
-const title = {
+const pageTitle = {
   fontFamily: "body",
-  fontWeight: "350",
-  letterSpacing: "-0.035em",
-  lineHeight: "1.15",
+  fontSize: { base: "2.25rem", md: "3.5rem" },
+  lineHeight: { base: "38px", md: "56px" },
+  fontWeight: { base: "400", md: "350" },
+  letterSpacing: { base: "-0.76px", md: "-1.46px" },
+} as const;
+
+const display = {
+  fontFamily: "display",
+  fontWeight: "400",
+  fontSize: { base: "1.875rem", md: "2.25rem" },
+  letterSpacing: { base: "-0.36px", md: "-0.88px" },
+  lineHeight: { base: "36px", md: "38px" },
 } as const;
 
 export const textStyles = defineTextStyles({
   site: {
-    page: {
+    page: { value: pageTitle },
+    reading: { value: pageTitle },
+    hero: {
       value: {
-        ...title,
-        fontSize: { base: "2.375rem", md: "3rem", xl: "4rem" },
-        lineHeight: { base: "1.2", md: "1.05" },
+        fontFamily: "display",
+        fontWeight: "300",
+        fontSize: {
+          base: "2.25rem",
+          md: "2.75rem",
+          lg: "clamp(2.75rem, 4.2vw, 3.75rem)",
+        },
+        lineHeight: { base: "38px", md: "1" },
+        letterSpacing: { base: "-0.88px", md: "-1px", lg: "-0.02em" },
       },
     },
-    reading: {
-      value: { ...title, fontSize: { base: "2.125rem", md: "2.5rem" } },
+    outro: {
+      value: {
+        ...display,
+        fontSize: { base: "2.25rem", md: "3.25rem" },
+        lineHeight: { base: "38px", md: "1" },
+        letterSpacing: { base: "-0.88px", md: "-1.44px" },
+      },
+    },
+    feature: {
+      value: {
+        ...display,
+        fontSize: { base: "1.875rem", md: "2.25rem", lg: "2.75rem" },
+        lineHeight: { base: "36px", md: "38px", lg: "44px" },
+        letterSpacing: { base: "-0.36px", md: "-0.88px", lg: "-1px" },
+      },
     },
     section: {
       value: {
-        ...title,
-        fontSize: { base: "1.75rem", md: "2rem", lg: "2.5rem" },
-        letterSpacing: "-0.028em",
+        fontFamily: "body",
+        fontSize: { base: "1.75rem", md: "2.25rem" },
+        fontWeight: "400",
+        letterSpacing: { base: "-0.28px", md: "-0.76px" },
+        lineHeight: { base: "32px", md: "38px" },
       },
     },
     statement: {
       value: {
-        ...title,
-        fontSize: { base: "1.75rem", md: "2.25rem", lg: "2.75rem" },
-        letterSpacing: "-0.03em",
-        lineHeight: "1.18",
+        ...pageTitle,
+        fontSize: { base: "2.25rem", md: "2.75rem" },
+        lineHeight: { base: "38px", md: "44px" },
+        letterSpacing: { base: "-0.76px", md: "-0.96px" },
       },
     },
     card: {
       value: {
-        ...title,
-        fontSize: { base: "1.5rem", lg: "1.75rem" },
+        fontFamily: "body",
+        fontSize: { base: "1.5rem", md: "1.75rem" },
         fontWeight: "400",
-        letterSpacing: "-0.025em",
-        lineHeight: "1.18",
+        letterSpacing: "-0.28px",
+        lineHeight: "1.143",
       },
     },
     subheading: {
       value: {
-        ...title,
-        fontSize: "1.375rem",
+        fontFamily: "body",
+        fontSize: "1.5rem",
         fontWeight: "400",
-        letterSpacing: "-0.015em",
-        lineHeight: "1.32",
+        letterSpacing: "-0.12px",
+        lineHeight: "28px",
       },
     },
     lead: {
       value: {
         fontFamily: "body",
-        fontSize: { base: "1rem", lg: "1.125rem" },
-        fontWeight: "400",
-        letterSpacing: "normal",
-        lineHeight: "1.56",
+        fontSize: "1.125rem",
+        fontWeight: "350",
+        letterSpacing: "-0.04px",
+        lineHeight: "30px",
       },
     },
-    quote: {
-      value: {
-        ...title,
-        fontSize: { base: "1.375rem", md: "1.625rem", lg: "2.125rem" },
-        fontWeight: "400",
-        letterSpacing: "-0.025em",
-        lineHeight: "1.35",
-      },
-    },
+    quote: { value: display },
     prose: {
       value: {
         fontFamily: "garamond",

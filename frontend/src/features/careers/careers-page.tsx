@@ -1,7 +1,7 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { INTRO_MIN_H, NAV_H } from "@/components/site/site-constants";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
+import { PagePhoto } from "@/components/site/photo-finish";
 import { photos } from "@/components/site/photos";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
@@ -26,16 +26,16 @@ const revealWords = (line: string, start: number) =>
   });
 
 export const CareersPage = () => (
-  <Box bg="white">
+  <Box bg="site.bg.page">
     <SiteNav />
     <Box as="main" id="main">
       <div className="careers">
         <header className="page-intro">
           <chakra.h1 textStyle="site.page">Careers at Rengo AI</chakra.h1>
-          <SoftFocusPhoto photo={photos.newYork} fetchPriority="high" />
+          <PagePhoto photo={photos.newYork} fetchPriority="high" />
         </header>
         <Section className="careers-statement" minH={INTRO_MIN_H}>
-          <chakra.h2 textStyle="site.statement">
+          <chakra.h2 textStyle="site.feature">
             <span>{revealWords("We’re a team of builders", 0)}</span>
             <span>{revealWords("From world-class engineering teams", 15)}</span>
           </chakra.h2>
@@ -55,10 +55,15 @@ export const CareersPage = () => (
                   className="careers-role"
                 >
                   <chakra.h3 textStyle="site.card">{role.team}</chakra.h3>
-                  <chakra.p textStyle="body.md" color="site.fg">
+                  <chakra.p
+                    textStyle="body.md"
+                    fontWeight={350}
+                    lineHeight="22px"
+                    color="site.fg"
+                  >
                     {role.summary}
                   </chakra.p>
-                  <SoftFocusPhoto photo={role.image} loading="lazy" />
+                  <PagePhoto photo={role.image} loading="lazy" />
                 </Link>
               </li>
             ))}

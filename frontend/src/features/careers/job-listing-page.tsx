@@ -6,7 +6,7 @@ import {
   ArticleParagraph,
 } from "@/components/site/article";
 import { Editorial } from "@/components/site/editorial";
-import { SoftFocusPhoto } from "@/components/site/photo-finish";
+import { PagePhoto } from "@/components/site/photo-finish";
 import { SolidCta } from "@/components/site/solid-cta";
 import {
   getOpenRoleById,
@@ -47,7 +47,7 @@ export const JobListingPage: React.FC = () => {
   return (
     <Editorial
       title={role.title}
-      image={<SoftFocusPhoto photo={role.image} />}
+      image={<PagePhoto photo={role.image} />}
       meta={[role.location, role.employmentType]}
     >
       <ArticleContents headings={role.sections.map(({ heading }) => heading)} />
