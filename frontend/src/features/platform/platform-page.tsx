@@ -8,7 +8,7 @@ import { PlatformCurves } from "./platform-curves";
 import { SecuritySection } from "./security-section";
 
 export const PlatformPage = () => (
-  <Box bg="white">
+  <Box bg="site.bg.page">
     <SiteNav />
     <Box as="main" id="main">
       <header className="page-intro">

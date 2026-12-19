@@ -1,5 +1,4 @@
 import { Section } from "@/components/layout/section";
-import { INK_BG, PLATFORM_CARD_BG } from "@/components/site/site-constants";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
 import { useState } from "react";
@@ -24,8 +23,14 @@ export const ApproachSection = () => {
   const [active, setActive] = useState(0);
 
   return (
-    <Section id="how-we-work" bg={INK_BG} data-nav-dark="" rhythm="tight">
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+    <Section id="how-we-work" bg="site.bg.ink" data-nav-dark="" rhythm="tight">
+      <Text
+        as="h2"
+        {...SECTION_TITLE}
+        fontWeight={300}
+        maxW="full"
+        color="site.fg.onDark"
+      >
         From strategy to deployment
       </Text>
       <Box
@@ -53,9 +58,9 @@ export const ApproachSection = () => {
               display="flex"
               flexDirection="column"
               justifyContent="space-between"
-              bg={PLATFORM_CARD_BG}
-              color="site.fg.onDark"
-              transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1)"
+              bg={open ? "site.bg.haze" : "site.bg.storm"}
+              color={open ? "site.bg.ink" : "site.fg.onDark"}
+              transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease"
               _motionReduce={{ transition: "none" }}
             >
               <Box
@@ -73,6 +78,7 @@ export const ApproachSection = () => {
                 <Text
                   as="h3"
                   {...CARD_TITLE}
+                  fontWeight={open ? 400 : 300}
                   fontSize={{
                     base: "1.5rem",
                     md: "clamp(19px, 2vw, 28px)",
@@ -97,7 +103,8 @@ export const ApproachSection = () => {
                       id={`deployment-step-${index}`}
                       pt="12px"
                       fontSize="1rem"
-                      lineHeight="1.5625"
+                      lineHeight="22px"
+                      fontWeight={350}
                       // Keep line breaks stable while the panel expands.
                       w={{ md: "min(42cqw, 44ch)" }}
                       textWrap="pretty"
@@ -120,7 +127,7 @@ export const ApproachSection = () => {
                 onFocus={() => setActive(index)}
                 onClick={() => setActive(index)}
                 _focusVisible={{
-                  outline: "2px solid white",
+                  outline: "2px solid currentColor",
                   outlineOffset: "-5px",
                   borderRadius: "12px",
                 }}

@@ -29,27 +29,19 @@ export const PhotoFinish = () => (
   />
 );
 
-type SoftFocusPhotoProps = Pick<
+type PagePhotoProps = Pick<
   ComponentProps<"img">,
   "loading" | "fetchPriority"
 > & {
   photo: SitePhoto;
-  behindTitle?: boolean;
 };
 
-export const SoftFocusPhoto = ({
-  photo,
-  behindTitle = false,
-  ...imageProps
-}: SoftFocusPhotoProps) => (
+export const PagePhoto = ({ photo, ...imageProps }: PagePhotoProps) => (
   <Box
-    className="soft-focus-photo"
-    position={behindTitle ? "absolute" : "relative"}
-    inset={behindTitle ? 0 : undefined}
-    isolation="isolate"
+    className="page-photo"
+    position="relative"
     overflow="hidden"
-    bg={photo.background ?? "#131e31"}
-    pointerEvents="none"
+    bg={photo.background ?? "#d6d6d6"}
   >
     <Image
       {...imageProps}
@@ -60,33 +52,7 @@ export const SoftFocusPhoto = ({
       w="full"
       h="full"
       objectFit="cover"
-      objectPosition={photo.position}
-      filter={{
-        base: "blur(0.45px) saturate(0.65) brightness(1.1)",
-        md: "blur(clamp(0.9px, 0.102vw, 1.5px)) saturate(0.59)",
-      }}
-      opacity={{
-        base: (photo.opacity ?? 0.69) + 0.1,
-        md: photo.opacity ?? 0.69,
-      }}
-      transform="scale(1.055)"
-      css={{
-        maskImage: behindTitle
-          ? "linear-gradient(180deg, black 32%, rgba(0,0,0,0.86) 55%, rgba(0,0,0,0.28) 89%, transparent)"
-          : undefined,
-      }}
+      objectPosition={photo.position ?? photo.focus}
     />
-    <Box
-      position="absolute"
-      inset={0}
-      backdropFilter={{
-        base: "blur(clamp(5px, 1.6vw, 10px))",
-        md: "blur(clamp(14px, 1.25vw, 18px))",
-      }}
-      css={{
-        maskImage: `radial-gradient(ellipse 68% 67% at ${photo.focus}, transparent 4%, rgba(0,0,0,0.54) 34%, black 76%)`,
-      }}
-    />
-    <PhotoFinish />
   </Box>
 );

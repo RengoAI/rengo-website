@@ -20,7 +20,7 @@ export const FoundationSection = () => {
 
   return (
     <Section
-      bg="white"
+      bg="site.bg.page"
       display="grid"
       gridTemplateColumns={{ md: "42fr 56fr" }}
       alignItems="center"

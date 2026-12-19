@@ -15,20 +15,23 @@ const LOGO_ICON_COLOR: Record<LogoColor, string> = {
 
 interface LogoProps {
   color: LogoColor;
+  size?: "nav" | "footer";
   isCollapsed?: boolean;
   homeLink?: boolean;
 }
 
 export const Logo: React.FC<LogoProps> = ({
   color,
+  size = "nav",
   isCollapsed = false,
   homeLink = false,
 }) => {
   const wordmark = (
     <Text
-      fontSize="xl"
+      fontSize={size === "nav" ? "26px" : "32px"}
+      lineHeight="1"
       fontFamily="wordmark"
-      letterSpacing="-0.04em"
+      letterSpacing="-0.02em"
       color={color}
     >
       rengo ai

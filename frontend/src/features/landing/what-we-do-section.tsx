@@ -1,10 +1,9 @@
 import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { PhotoFinish } from "@/components/site/photo-finish";
-import { INK_BG } from "@/components/site/site-constants";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
-import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
+import { CARD_TITLE } from "@/components/site/site-styles";
 import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
@@ -110,6 +109,7 @@ const OfferingCard = ({
         position="relative"
         as="h3"
         {...CARD_TITLE}
+        fontWeight={300}
         fontSize={{
           base: "min(8.5cqw, 1.5rem)",
           lg: "min(8.5cqw, 1.75rem)",
@@ -122,8 +122,9 @@ const OfferingCard = ({
         position="relative"
         mt="12px"
         minH={{ md: "2lh", lg: "auto" }}
-        fontSize="16px"
-        lineHeight="25px"
+        fontSize="14px"
+        fontWeight={350}
+        lineHeight="18px"
         textWrap="balance"
       >
         {description}
@@ -136,8 +137,16 @@ const OfferingCard = ({
 };
 
 export const WhatWeDoSection = () => (
-  <Section rhythm="compact" data-nav-dark="" bg={INK_BG}>
-    <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.onDark">
+  <Section rhythm="compact" data-nav-dark="" bg="site.bg.ink">
+    <Text
+      as="h2"
+      textStyle="site.feature"
+      fontWeight={300}
+      fontSize={{ base: "36px", md: "44px" }}
+      lineHeight={{ base: "38px", md: "44px" }}
+      letterSpacing={{ base: "-0.88px", md: "-1px" }}
+      color="site.fg.onDark"
+    >
       Our technology and expertise
     </Text>
     <SimpleGrid

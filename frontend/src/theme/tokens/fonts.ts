@@ -3,13 +3,12 @@ import { defineTokens } from "@chakra-ui/react";
 const sans = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
 
 export const fonts = defineTokens.fonts({
-  // Editorial display face for the rebrand — pull quotes, stat figures,
-  // accordion titles. Self-hosted from /public/fonts (Light 300, Regular 400).
+  // GT Canon is preview-only until production webfonts are available.
   display: {
-    value: `Serrif, "Noto Serif", "Source Serif 4", Georgia, ui-serif, serif`,
+    value: `"GT Canon", "Noto Serif", "Source Serif 4", Georgia, ui-serif, serif`,
   },
   wordmark: {
-    value: `"Noto Serif", "Source Serif 4", Georgia, "Times New Roman", ui-serif, serif`,
+    value: `"Newsreader Variable", "Noto Serif", "Source Serif 4", Georgia, "Times New Roman", ui-serif, serif`,
   },
   body: { value: sans },
   heading: { value: sans },
