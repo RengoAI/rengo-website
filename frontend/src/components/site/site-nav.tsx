@@ -178,10 +178,10 @@ export const SiteNav: React.FC<{
         >
           <Link
             to={rootRoute({}).$}
-            aria-label="Rengo AI home"
+            aria-label="Rengo home"
             style={{ display: "flex", textDecoration: "none" }}
           >
-            <Logo color={dark ? "white" : "indigo.900"} />
+            <Logo placement="nav" onDark={dark} />
           </Link>
         </GridCol>
         <GridCol

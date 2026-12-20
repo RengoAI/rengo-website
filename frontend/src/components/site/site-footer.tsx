@@ -56,11 +56,11 @@ const FooterLinks = () => (
     >
       <RouterLink
         to={rootRoute({}).$}
-        aria-label="Rengo AI home"
+        aria-label="Rengo home"
         justifySelf="start"
         alignSelf="start"
       >
-        <Logo color="indigo.900" size="footer" />
+        <Logo placement="footer" />
       </RouterLink>
       <chakra.nav
         gridColumn={{ md: 2 }}

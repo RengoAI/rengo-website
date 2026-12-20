@@ -62,7 +62,7 @@
 .careers-contact {
   margin-inline: var(--site-gutter);
   padding-block: 36px;
-  border-top: 1px solid rgba(21, 23, 24, 0.1);
+  border-top: 1px solid var(--rengo-colors-border-subtle);
 }
 .careers-contact div {
   color: var(--rengo-colors-site-fg-muted);
