@@ -5,72 +5,25 @@ import { SiteNav } from "@/components/site/site-nav";
 import { CustomerQuotes } from "@/features/landing/customer-quotes";
 import { LandingHero } from "@/features/landing/landing-hero";
 import { SolutionsSection } from "@/features/landing/solutions-section";
+import { Statement } from "@/features/landing/statement";
 import { WhatWeDoSection } from "@/features/landing/what-we-do-section";
-import { usePrefersReducedMotion } from "@/shared/utils/motion";
-import { Box, Text } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import React from "react";
 
 const INTRO =
   "We combine our platform, engineering, and strategic expertise to change the economics of how organizations operate";
 
-const LandingIntro = () => {
-  const heading = React.useRef<HTMLHeadingElement>(null);
-  const reduced = usePrefersReducedMotion();
-
-  React.useEffect(() => {
-    const element = heading.current;
-    if (!element || reduced) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      element.querySelectorAll("[data-letter]").forEach((letter, i) => {
-        // Scatter the reveal in a stable order on each visit.
-        const seed = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
-        letter.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 600,
-          delay: (seed - Math.floor(seed)) * 900,
-          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-          fill: "backwards",
-        });
-      });
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [reduced]);
-
-  const reveal = (text: string) =>
-    reduced
-      ? text
-      : text.split(" ").map((word, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && " "}
-            <span aria-hidden style={{ whiteSpace: "nowrap" }}>
-              {[...word].map((letter, j) => (
-                <span data-letter key={j}>
-                  {letter}
-                </span>
-              ))}
-            </span>
-          </React.Fragment>
-        ));
-
-  return (
-    <Section display="grid" placeItems="center" minH={INTRO_MIN_H}>
-      <Text
-        as="h2"
-        ref={heading}
-        aria-label={INTRO}
-        textStyle="site.statement"
-        color="site.fg.strong"
-        textWrap="balance"
-        textAlign="center"
-        maxW={{ md: "75%", lg: "66.667%" }}
-      >
-        {reveal(INTRO)}
-      </Text>
-    </Section>
-  );
-};
+const LandingIntro = () => (
+  <Section display="grid" placeItems="center" minH={INTRO_MIN_H}>
+    <Statement
+      color="site.fg.strong"
+      textAlign="center"
+      maxW={{ md: "75%", lg: "66.667%" }}
+    >
+      {INTRO}
+    </Statement>
+  </Section>
+);
 
 export const LandingPage: React.FC = () => (
   <Box bg="site.bg.page">
