@@ -128,8 +128,8 @@ const LightBand = () => {
         lg: "calc(50% + 522.5px)",
       }}
       top={{
-        base: "calc(18% - 47.5px)",
-        md: "calc(18% - 59.5px)",
+        base: "calc(36% - 138.5px)",
+        md: "calc(36% - 173.5px)",
         lg: "calc(41.46% - 210px)",
       }}
       transform="translateX(-50%)"
@@ -170,7 +170,7 @@ export const LandingHero = () => {
           { opacity: 1, transform: "none" },
         ],
         {
-          delay: index === 0 ? 0 : 400,
+          delay: index * 200,
           duration: 600,
           easing: "cubic-bezier(0.16,1,0.3,1)",
           fill: "backwards",
@@ -200,48 +200,49 @@ export const LandingHero = () => {
     >
       <LightBand />
       <Box
+        aria-hidden
+        position="absolute"
+        inset="0"
+        pointerEvents="none"
+        bgImage="linear-gradient(to top, #0a1320cc, transparent 320px)"
+      />
+      <Box
         ref={content}
         position="relative"
         mt="auto"
         pt="24px"
-        pb={{ base: "56px", lg: "94px" }}
-        px="gutter"
-        display="grid"
-        gridTemplateColumns={{
-          md: "repeat(8, minmax(0, 1fr))",
-          lg: "repeat(12, minmax(0, 1fr))",
+        pb={{
+          base: "calc(clamp(40px, 9svh, 88px) + 8px)",
+          md: "calc(clamp(40px, 9svh, 88px) + 12px)",
+          lg: "calc(clamp(40px, 6.67svh, 80px) + 12px)",
         }}
-        columnGap="20px"
-        rowGap="24px"
+        px="gutter"
+        display="flex"
+        flexDirection="column"
         alignItems="center"
+        textAlign="center"
+        color="white"
+        gap={{ base: "22px", md: "28px" }}
       >
-        <Text
-          as="h1"
-          textStyle="site.hero"
-          textWrap="balance"
-          color="white"
-          gridColumn={{ md: "1 / span 6", lg: "1 / span 7" }}
-        >
-          Accelerating enterprise transformation with AI
+        <Text as="h1" textStyle="site.hero" textWrap="balance">
+          Enterprise transformation with AI
         </Text>
         <Box
           display="flex"
-          flexDirection="column"
-          gridColumn={{ md: "1 / span 6", lg: "8 / span 5" }}
-          justifySelf={{ lg: "end" }}
-          alignItems="flex-start"
+          flexWrap="wrap"
+          alignItems="center"
+          justifyContent="center"
           gap="16px"
         >
           <Text
-            fontSize="16px"
+            fontSize={{ base: "14px", md: "16px" }}
             fontWeight={300}
-            lineHeight="22px"
-            color="white"
-            maxW="257px"
+            lineHeight="1.4"
+            textWrap="balance"
           >
             Rengo helps organizations realize the full potential of AI
           </Text>
-          <SolidCta tone="light" arrow="always" href={CONTACT_HREF}>
+          <SolidCta tone="light" size="nav" arrow="always" href={CONTACT_HREF}>
             Book a call
           </SolidCta>
         </Box>
