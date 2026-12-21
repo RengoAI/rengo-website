@@ -4,12 +4,12 @@ import { PhotoFinish } from "@/components/site/photo-finish";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
 import { CARD_TITLE } from "@/components/site/site-styles";
-import { Box, chakra, SimpleGrid, Text } from "@chakra-ui/react";
+import { chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
 import { Link } from "react-router";
 
-import { drawSharedFold } from "./shared-fold";
+import { arc, drawOfferingArt, steps } from "./offering-art";
 
 const Card = chakra(Link);
 
@@ -19,36 +19,31 @@ const offerings = [
     description: "A secure foundation for your data",
     action: "Explore the platform",
     hash: "",
-    photo: "investor-relations",
+    draw: steps,
     background: "#131e31",
-    scale: "scale(3, 1.12)",
   },
   {
     title: "Applied AI",
     description: "Hands-on expertise from strategy through deployment",
     action: "How we work",
     hash: "#how-we-work",
-    photo: "legal-compliance",
+    draw: arc,
     background: "#1c232b",
-    scale: "scale(1.08)",
   },
 ];
 
 const OfferingCard = ({
   offering,
-  index,
 }: {
   offering: (typeof offerings)[number];
-  index: number;
 }) => {
-  const { title, description, action, hash, photo, background, scale } =
-    offering;
+  const { title, description, action, hash, draw, background } = offering;
   const heading = useRef<HTMLHeadingElement>(null);
-  const fold = useStaticCanvas((ctx, width, height) => {
+  const artwork = useStaticCanvas((ctx, width, height) => {
     if (!heading.current) return;
     // The heading can move up when the description wraps on narrower cards.
     const available = heading.current.offsetTop - 10;
-    drawSharedFold(ctx, width, Math.min(available, height * 0.63), index);
+    drawOfferingArt(ctx, width, Math.min(available, height * 0.63), draw);
   });
 
   return (
@@ -59,6 +54,7 @@ const OfferingCard = ({
       overflow="hidden"
       borderRadius="12px"
       bg={background}
+      bgImage="radial-gradient(ellipse at 50% 30%, #4b76a32b, transparent 65%)"
       color="site.fg.onDark"
       display="flex"
       flexDirection="column"
@@ -81,24 +77,9 @@ const OfferingCard = ({
         outlineColor: "site.fg.strong",
       }}
     >
-      <Box
-        position="absolute"
-        inset="0"
-        zIndex="-1"
-        backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
-        backgroundSize="cover"
-        backgroundPosition="center top"
-        filter="blur(20px) saturate(0.59)"
-        opacity={0.36}
-        transform={scale}
-        css={{
-          maskImage:
-            "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
-        }}
-      />
       <PhotoFinish />
       <CanvasFill
-        ref={fold}
+        ref={artwork}
         pointerEvents="none"
         opacity={0.87}
         transition="opacity 350ms, filter 350ms"
@@ -154,8 +135,8 @@ export const WhatWeDoSection = () => (
       gap="gridGutter"
       mt={{ base: "16px", md: "40px" }}
     >
-      {offerings.map((offering, index) => (
-        <OfferingCard key={offering.title} offering={offering} index={index} />
+      {offerings.map((offering) => (
+        <OfferingCard key={offering.title} offering={offering} />
       ))}
     </SimpleGrid>
   </Section>
