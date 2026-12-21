@@ -242,7 +242,7 @@ export const LandingHero = () => {
           >
             Rengo helps organizations realize the full potential of AI
           </Text>
-          <SolidCta tone="light" arrow href={CONTACT_HREF}>
+          <SolidCta tone="light" size="nav" arrow href={CONTACT_HREF}>
             Book a call
           </SolidCta>
         </Box>

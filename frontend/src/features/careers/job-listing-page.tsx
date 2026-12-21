@@ -15,6 +15,7 @@ import {
   type JobContentBlock,
 } from "@/features/careers/open-roles";
 import { useRequiredStringParams } from "@/shared/hooks/use-required-string-params";
+import { chakra } from "@chakra-ui/react";
 import React from "react";
 import { Navigate } from "react-router";
 
@@ -46,7 +47,17 @@ export const JobListingPage: React.FC = () => {
 
   return (
     <Editorial
-      title={role.title}
+      title={
+        <chakra.span
+          display="block"
+          fontSize={{ base: "min(2.25rem, 7.5vw)", md: "inherit" }}
+          lineHeight={{ base: "1.1", md: "inherit" }}
+        >
+          Member of {role.group}
+          <br />
+          {role.team}
+        </chakra.span>
+      }
       image={<PagePhoto photo={role.image} />}
       meta={[role.location, role.employmentType]}
     >

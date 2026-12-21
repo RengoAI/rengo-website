@@ -105,6 +105,14 @@ export const SolidCta = ({
       css={{
         "@media (hover: hover)": {
           [embedded ? "a:hover &" : "&:hover"]: { bg: hoverBg },
+          "@media (prefers-reduced-motion: no-preference)": {
+            "& > svg": {
+              transition: "transform 200ms cubic-bezier(0.16, 1, 0.3, 1)",
+            },
+            [embedded ? "a:hover & > svg" : "&:hover > svg"]: {
+              transform: "translateX(3px)",
+            },
+          },
         },
       }}
       {...rest}

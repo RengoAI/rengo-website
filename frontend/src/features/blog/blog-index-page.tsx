@@ -1,6 +1,11 @@
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { formatPostDateShort, postPath, POSTS } from "@/features/blog/posts";
+import {
+  formatPostDateShort,
+  postPath,
+  type Post,
+  POSTS,
+} from "@/features/blog/posts";
 import { createListCollection, Select, chakra } from "@chakra-ui/react";
 import { ChevronDown, Check } from "lucide-react";
 import { useRef, useState } from "react";
@@ -17,6 +22,14 @@ const categories = createListCollection({
     })),
   ],
 });
+
+const PostMeta = ({ post }: { post: Post }) => (
+  <div className="blog-meta">
+    {post.category}
+    <span aria-hidden />
+    <time dateTime={post.date}>{formatPostDateShort(post.date)}</time>
+  </div>
+);
 
 export const BlogIndexPage = () => {
   const filter = useRef<HTMLDivElement>(null);
@@ -36,10 +49,10 @@ export const BlogIndexPage = () => {
           <Link className="blog-feature" to={postPath(featured.slug)}>
             <img src={featured.cover} alt="" />
             <div className="blog-feature-copy">
-              <time dateTime={featured.date}>
-                {formatPostDateShort(featured.date)}
-              </time>
-              <chakra.h1 textStyle="site.quote">{featured.title}</chakra.h1>
+              <PostMeta post={featured} />
+              <chakra.h1 textStyle="site.listingFeature">
+                {featured.title}
+              </chakra.h1>
               <chakra.p
                 textStyle="body.md"
                 fontWeight={350}
@@ -51,7 +64,7 @@ export const BlogIndexPage = () => {
             </div>
           </Link>
         )}
-        <Heading textStyle="site.section">All Posts</Heading>
+        <Heading textStyle="site.listingSection">All Posts</Heading>
         <div ref={filter} className="blog-filter">
           <Select.Root
             unstyled
@@ -92,12 +105,10 @@ export const BlogIndexPage = () => {
             <li key={post.slug}>
               <Link to={postPath(post.slug)}>
                 <img src={post.thumbnail ?? post.cover} alt="" loading="lazy" />
+                <PostMeta post={post} />
                 <CardHeading textStyle="site.subheading">
                   {post.title}
                 </CardHeading>
-                <time dateTime={post.date}>
-                  {formatPostDateShort(post.date)}
-                </time>
               </Link>
             </li>
           ))}

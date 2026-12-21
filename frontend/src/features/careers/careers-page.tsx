@@ -46,7 +46,7 @@ export const CareersPage = () => (
           id="open-roles"
           scrollMarginTop={`${NAV_H + 40}px`}
         >
-          <chakra.h2 textStyle="site.section">Open roles</chakra.h2>
+          <chakra.h2 textStyle="site.listingSection">Open roles</chakra.h2>
           <ul>
             {OPEN_ROLES.map((role) => (
               <li key={role.id}>
@@ -54,7 +54,7 @@ export const CareersPage = () => (
                   to={rootRoute({}).careers({}).role({ roleId: role.id }).$}
                   className="careers-role"
                 >
-                  <chakra.h3 textStyle="site.card">{role.team}</chakra.h3>
+                  <chakra.h3 textStyle="site.subheading">{role.team}</chakra.h3>
                   <chakra.p
                     textStyle="body.md"
                     fontWeight={350}
@@ -69,7 +69,7 @@ export const CareersPage = () => (
             ))}
           </ul>
           <div className="careers-contact">
-            <chakra.h2 textStyle="site.section">Join us</chakra.h2>
+            <chakra.h2 textStyle="site.listingSection">Join us</chakra.h2>
             <div>
               <a href="mailto:careers@rengoai.com">careers@rengoai.com</a>
               <Link to={rootRoute({}).legal({}).privacyPolicy({}).$}>

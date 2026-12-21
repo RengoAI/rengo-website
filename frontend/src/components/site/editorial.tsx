@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import "./editorial.css";
 
 type EditorialProps = {
-  title: string;
+  title: ReactNode;
   articleProse?: boolean;
   description?: string;
   meta: [ReactNode, ReactNode];
@@ -31,7 +31,7 @@ export const Editorial = ({
             <span aria-hidden>|</span>
             {meta[1]}
           </div>
-          <chakra.h1 textStyle="site.reading">{title}</chakra.h1>
+          <chakra.h1 textStyle="site.editorialTitle">{title}</chakra.h1>
           {description && (
             <chakra.p textStyle="body.md" color="site.fg">
               {description}
