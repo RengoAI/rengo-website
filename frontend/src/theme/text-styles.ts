@@ -16,10 +16,40 @@ const display = {
   lineHeight: { base: "36px", md: "38px" },
 } as const;
 
+const sectionHeading = {
+  fontFamily: "body",
+  fontSize: { base: "1.75rem", md: "2.25rem" },
+  fontWeight: "400",
+  letterSpacing: { base: "-0.28px", md: "-0.76px" },
+  lineHeight: { base: "32px", md: "38px" },
+} as const;
+
 export const textStyles = defineTextStyles({
   site: {
     page: { value: pageTitle },
     reading: { value: pageTitle },
+    // Shared by long-form pages and their listing layouts.
+    editorialTitle: {
+      value: {
+        ...pageTitle,
+        fontSize: { ...pageTitle.fontSize, md: "3rem" },
+        lineHeight: { ...pageTitle.lineHeight, md: "48px" },
+      },
+    },
+    listingFeature: {
+      value: {
+        ...display,
+        fontSize: { ...display.fontSize, md: "2rem" },
+        lineHeight: { ...display.lineHeight, md: "34px" },
+      },
+    },
+    listingSection: {
+      value: {
+        ...sectionHeading,
+        fontSize: { ...sectionHeading.fontSize, md: "2rem" },
+        lineHeight: { ...sectionHeading.lineHeight, md: "34px" },
+      },
+    },
     hero: {
       value: {
         fontFamily: "display",
@@ -49,15 +79,7 @@ export const textStyles = defineTextStyles({
         letterSpacing: { base: "-0.36px", md: "-0.88px", lg: "-1px" },
       },
     },
-    section: {
-      value: {
-        fontFamily: "body",
-        fontSize: { base: "1.75rem", md: "2.25rem" },
-        fontWeight: "400",
-        letterSpacing: { base: "-0.28px", md: "-0.76px" },
-        lineHeight: { base: "32px", md: "38px" },
-      },
-    },
+    section: { value: sectionHeading },
     statement: {
       value: {
         ...pageTitle,

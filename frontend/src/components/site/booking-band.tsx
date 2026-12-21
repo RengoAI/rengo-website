@@ -31,7 +31,7 @@ export const BookingBand = () => (
         economics of how you operate?
       </Box>
     </Text>
-    <SolidCta href={CONTACT_HREF} arrow="always">
+    <SolidCta href={CONTACT_HREF} arrow>
       Book a call
     </SolidCta>
   </Section>
