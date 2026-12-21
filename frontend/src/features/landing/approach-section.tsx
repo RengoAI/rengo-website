@@ -38,7 +38,7 @@ export const ApproachSection = () => {
         containerType="inline-size"
         display="flex"
         flexDirection={{ base: "column", md: "row" }}
-        gap="gridGutter"
+        gap="8px"
         mt={{ base: "28px", md: "40px" }}
         listStyleType="none"
       >
@@ -50,31 +50,30 @@ export const ApproachSection = () => {
               key={title}
               position="relative"
               overflow="hidden"
-              borderRadius="12px"
+              borderRadius="6px"
               flexBasis={{ md: 0 }}
-              flexGrow={{ md: open ? 2 : 1 }}
+              flexGrow={{ md: open ? 2.79 : 1 }}
               minW="0"
               minH={{ base: "350px", md: "clamp(400px, 35vw, 540px)" }}
               display="flex"
               flexDirection="column"
               justifyContent="space-between"
-              bg={open ? "site.bg.haze" : "site.bg.storm"}
-              color={open ? "site.bg.ink" : "site.fg.onDark"}
+              bg={{
+                base: "site.bg.haze",
+                md: open ? "site.bg.haze" : "site.bg.storm",
+              }}
+              color={{
+                base: "site.bg.ink",
+                md: open ? "site.bg.ink" : "site.fg.onDark",
+              }}
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease"
               _motionReduce={{ transition: "none" }}
             >
-              <Box
-                position="relative"
-                mt={{ base: "12px", md: "24px" }}
-                h={{ base: "156px", md: "clamp(176px, 18vw, 280px)" }}
-              >
-                <ApproachArt index={index} active={open} />
+              <ApproachArt index={index} active={open} />
+              <Box aria-hidden position="relative" p="20px" fontSize="14px">
+                0{index + 1}
               </Box>
-              <Box
-                position="relative"
-                w="full"
-                p={{ base: "24px", md: "18px", lg: "24px", xl: "32px" }}
-              >
+              <Box position="relative" w="full" p="20px">
                 <Text
                   as="h3"
                   {...CARD_TITLE}
@@ -106,7 +105,7 @@ export const ApproachSection = () => {
                       lineHeight="22px"
                       fontWeight={350}
                       // Keep line breaks stable while the panel expands.
-                      w={{ md: "min(42cqw, 44ch)" }}
+                      w={{ md: "min(48cqw, 515px)" }}
                       textWrap="pretty"
                     >
                       {body}
