@@ -1,8 +1,8 @@
-import { Box } from "@chakra-ui/react";
+import { Box, chakra } from "@chakra-ui/react";
 import { useId } from "react";
 import { GRAIN_TILE } from "@/components/site/site-styles";
 
-// The same unit goes from a single priority to a connected system to repeated deployments.
+// The highlighted block carries through all three stages.
 const Blocks = ({ index, highlight }: { index: number; highlight: string }) => {
   if (index === 0)
     return (
@@ -38,41 +38,21 @@ const Blocks = ({ index, highlight }: { index: number; highlight: string }) => {
         <rect x="287" y="171" width="52" height="52" rx="6" fill={highlight} />
       </>
     );
-  if (index === 1)
-    return (
-      <>
-        {[0, 1, 2].map((row) => (
-          <g
-            key={row}
-            transform={`translate(${row === 1 ? 154 : 115},${55 + row * 68})`}
-          >
-            {[0, 1, 2].map((col) => (
-              <rect
-                key={col}
-                x={col * 113}
-                width="106"
-                height="61"
-                rx="4"
-                fill={row === 0 && col === 2 ? highlight : undefined}
-              />
-            ))}
-          </g>
-        ))}
-      </>
-    );
   return (
     <>
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(${88 + i * 150},${224 - 68 * i})`}>
-          {Array.from({ length: (i + 1) * 2 }, (_, j) => (
+      {[0, 1, 2].map((row) => (
+        <g
+          key={row}
+          transform={`translate(${row === 1 ? 154 : 115},${55 + row * 68})`}
+        >
+          {[0, 1, 2].map((col) => (
             <rect
-              key={j}
-              x={(j % 2) * 52}
-              y={Math.floor(j / 2) * 52}
-              width="46"
-              height="46"
-              rx="5"
-              fill={j === 1 ? highlight : undefined}
+              key={col}
+              x={col * 113}
+              width="106"
+              height="61"
+              rx="4"
+              fill={row === 0 && col === 2 ? highlight : undefined}
             />
           ))}
         </g>
@@ -89,6 +69,8 @@ export const ApproachArt = ({
   active: boolean;
 }) => {
   const id = useId();
+  const isScale = index === 2;
+  const highlight = `url(#${id}-accent)`;
   return (
     <Box
       aria-hidden
@@ -104,8 +86,8 @@ export const ApproachArt = ({
         position="absolute"
         top={0}
         right={0}
-        w={{ base: "full", md: "90%" }}
-        h={{ base: "54%", md: "76%" }}
+        w={{ base: "full", md: isScale ? "full" : "90%" }}
+        h={{ base: "54%", md: isScale ? "full" : "76%" }}
         overflow="hidden"
         css={{
           maskImage:
@@ -113,10 +95,10 @@ export const ApproachArt = ({
           maskComposite: "intersect",
         }}
       >
-        <svg
+        <chakra.svg
           viewBox="0 0 600 300"
-          width="100%"
-          height="100%"
+          w="full"
+          h={{ base: "full", md: isScale ? "74%" : "full" }}
           style={{ overflow: "visible" }}
           fill={`url(#${id}-tile)`}
         >
@@ -130,9 +112,33 @@ export const ApproachArt = ({
               <stop stopColor="#95b4da" />
               <stop offset="1" stopColor="#3d6086" />
             </linearGradient>
+            {isScale && (
+              <linearGradient id={id + "-edge"} x2="0" y2="1">
+                <stop stopColor="#7190b5" />
+                <stop offset=".13" stopColor="#9db4cf" />
+                <stop offset="1" stopColor="#c0cfe1" stopOpacity="0" />
+              </linearGradient>
+            )}
           </defs>
-          <Blocks index={index} highlight={`url(#${id}-accent)`} />
-        </svg>
+          {isScale ? (
+            <g transform="rotate(-15 330 245)">
+              <path
+                d="M-46 421 A415 355 0 0 1 784 421 Z"
+                fill={`url(#${id}-edge)`}
+              />
+              <rect
+                x="454"
+                y="59"
+                width="53"
+                height="53"
+                rx="6"
+                fill={highlight}
+              />
+            </g>
+          ) : (
+            <Blocks index={index} highlight={highlight} />
+          )}
+        </chakra.svg>
       </Box>
       <Box
         position="absolute"
