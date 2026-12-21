@@ -58,15 +58,10 @@ export const ApproachSection = () => {
               display="flex"
               flexDirection="column"
               justifyContent="flex-end"
-              bg={{
-                base: "site.bg.haze",
-                md: open ? "site.bg.haze" : "site.bg.storm",
-              }}
-              color={{
-                base: "site.bg.ink",
-                md: open ? "site.bg.ink" : "site.fg.onDark",
-              }}
-              transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease"
+              bg={{ base: "#131e31", md: open ? "#131e31" : "site.bg.storm" }}
+              bgImage="radial-gradient(ellipse at 50% 30%, #4b76a32b, transparent 65%)"
+              color="site.fg.onDark"
+              transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease"
               _motionReduce={{ transition: "none" }}
             >
               <ApproachArt index={index} active={open} />
