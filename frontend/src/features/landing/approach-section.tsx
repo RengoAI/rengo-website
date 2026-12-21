@@ -57,7 +57,7 @@ export const ApproachSection = () => {
               minH={{ base: "350px", md: "clamp(400px, 35vw, 540px)" }}
               display="flex"
               flexDirection="column"
-              justifyContent="space-between"
+              justifyContent="flex-end"
               bg={{
                 base: "site.bg.haze",
                 md: open ? "site.bg.haze" : "site.bg.storm",
@@ -70,9 +70,6 @@ export const ApproachSection = () => {
               _motionReduce={{ transition: "none" }}
             >
               <ApproachArt index={index} active={open} />
-              <Box aria-hidden position="relative" p="20px" fontSize="14px">
-                0{index + 1}
-              </Box>
               <Box position="relative" w="full" p="20px">
                 <Text
                   as="h3"

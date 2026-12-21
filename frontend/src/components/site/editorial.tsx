@@ -38,7 +38,15 @@ export const Editorial = ({
             </chakra.p>
           )}
         </header>
-        <div className="editorial-cover">{image}</div>
+        <div
+          className={
+            articleProse
+              ? "editorial-cover editorial-cover--article"
+              : "editorial-cover"
+          }
+        >
+          {image}
+        </div>
         <div className="editorial-reading-area">
           <chakra.div
             className="editorial-body"
