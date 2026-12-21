@@ -126,9 +126,11 @@ const FooterLinks = () => (
   </Section>
 );
 
-export const SiteFooter = () => (
+/** Every page's close: the dark call to action, unless the page brings its
+ * own, then the links. */
+export const SiteFooter = ({ outro = true }: { outro?: boolean }) => (
   <footer>
-    <BookingBand />
+    {outro && <BookingBand />}
     <FooterLinks />
   </footer>
 );
