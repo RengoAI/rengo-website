@@ -2,6 +2,12 @@ import { Section } from "@/components/layout/section";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
 import { useState } from "react";
+import { useGraphic } from "./graphic-picker";
+import {
+  DeploymentControl,
+  DeploymentPreview,
+  treatments,
+} from "./deployment-preview";
 import { ApproachArt } from "./approach-art";
 
 const HOW_WE_WORK = [
@@ -19,9 +25,22 @@ const HOW_WE_WORK = [
   },
 ] as const;
 
-export const ApproachSection = () => {
-  const [active, setActive] = useState(0);
+const ApproachPreview = () => {
+  const controls = [
+    useGraphic("strategy-art", treatments),
+    useGraphic("build-art", treatments),
+    useGraphic("scale-art", [
+      "Arc",
+      ...treatments.filter((option) => option !== "Arc"),
+    ]),
+  ];
+  return <ApproachCards controls={controls} />;
+};
 
+type GraphicChoice = ReturnType<typeof useGraphic>;
+const ApproachCards = ({ controls }: { controls?: GraphicChoice[] }) => {
+  const [active, setActive] = useState(0);
+  const preview = Boolean(controls);
   return (
     <Section id="how-we-work" bg="site.bg.ink" data-nav-dark="" rhythm="tight">
       <Text
@@ -33,13 +52,34 @@ export const ApproachSection = () => {
       >
         From strategy to deployment
       </Text>
+      {import.meta.env.DEV && controls && (
+        <Box
+          display="grid"
+          gridTemplateColumns={{ md: "repeat(3,minmax(0,1fr))" }}
+          gap="12px"
+          mt="24px"
+        >
+          {controls.map(([selected, select], i) => (
+            <DeploymentControl
+              key={HOW_WE_WORK[i].title}
+              index={i}
+              selected={selected}
+              activate={() => setActive(i)}
+              select={(option) => {
+                select(option);
+                setActive(i);
+              }}
+            />
+          ))}
+        </Box>
+      )}
       <Box
         as="ol"
         containerType="inline-size"
         display="flex"
         flexDirection={{ base: "column", md: "row" }}
-        gap="gridGutter"
-        mt={{ base: "28px", md: "40px" }}
+        gap={preview ? "8px" : "gridGutter"}
+        mt={preview ? "16px" : { base: "28px", md: "40px" }}
         listStyleType="none"
       >
         {HOW_WE_WORK.map(({ title, body }, index) => {
@@ -50,30 +90,48 @@ export const ApproachSection = () => {
               key={title}
               position="relative"
               overflow="hidden"
-              borderRadius="12px"
+              borderRadius={preview ? "6px" : "12px"}
               flexBasis={{ md: 0 }}
-              flexGrow={{ md: open ? 2 : 1 }}
+              flexGrow={{ md: open ? (preview ? 2.79 : 2) : 1 }}
               minW="0"
               minH={{ base: "350px", md: "clamp(400px, 35vw, 540px)" }}
               display="flex"
               flexDirection="column"
               justifyContent="space-between"
-              bg={open ? "site.bg.haze" : "site.bg.storm"}
-              color={open ? "site.bg.ink" : "site.fg.onDark"}
+              bg={{
+                base: preview || open ? "site.bg.haze" : "site.bg.storm",
+                md: open ? "site.bg.haze" : "site.bg.storm",
+              }}
+              color={{
+                base: preview || open ? "site.bg.ink" : "site.fg.onDark",
+                md: open ? "site.bg.ink" : "site.fg.onDark",
+              }}
               transition="flex-grow 550ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease, color 300ms ease"
               _motionReduce={{ transition: "none" }}
             >
-              <Box
-                position="relative"
-                mt={{ base: "12px", md: "24px" }}
-                h={{ base: "156px", md: "clamp(176px, 18vw, 280px)" }}
-              >
-                <ApproachArt index={index} active={open} />
-              </Box>
+              {import.meta.env.DEV && controls ? (
+                <DeploymentPreview
+                  index={index}
+                  active={open}
+                  selected={controls[index][0]}
+                />
+              ) : (
+                <Box
+                  position="relative"
+                  mt={{ base: "12px", md: "24px" }}
+                  h={{ base: "156px", md: "clamp(176px, 18vw, 280px)" }}
+                >
+                  <ApproachArt index={index} active={open} />
+                </Box>
+              )}
               <Box
                 position="relative"
                 w="full"
-                p={{ base: "24px", md: "18px", lg: "24px", xl: "32px" }}
+                p={
+                  preview
+                    ? "20px"
+                    : { base: "24px", md: "18px", lg: "24px", xl: "32px" }
+                }
               >
                 <Text
                   as="h3"
@@ -106,7 +164,9 @@ export const ApproachSection = () => {
                       lineHeight="22px"
                       fontWeight={350}
                       // Keep line breaks stable while the panel expands.
-                      w={{ md: "min(42cqw, 44ch)" }}
+                      w={{
+                        md: preview ? "min(48cqw, 515px)" : "min(42cqw, 44ch)",
+                      }}
                       textWrap="pretty"
                     >
                       {body}
@@ -139,3 +199,6 @@ export const ApproachSection = () => {
     </Section>
   );
 };
+
+export const ApproachSection = () =>
+  import.meta.env.DEV ? <ApproachPreview /> : <ApproachCards />;

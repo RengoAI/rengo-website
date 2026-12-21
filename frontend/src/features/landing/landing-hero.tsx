@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from "@/shared/utils/motion";
 import { Box, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useCallback, useEffect, useRef } from "react";
+import { HeroPreview } from "./hero-preview";
 import heroBandUrl from "./hero-band.svg?url";
 
 const grain = grainLayer(7);
@@ -198,7 +199,13 @@ export const LandingHero = () => {
       display="flex"
       flexDirection="column"
     >
-      <LightBand />
+      {import.meta.env.DEV ? (
+        <HeroPreview>
+          <LightBand />
+        </HeroPreview>
+      ) : (
+        <LightBand />
+      )}
       <Box
         ref={content}
         position="relative"

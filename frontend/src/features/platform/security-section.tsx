@@ -2,6 +2,7 @@ import { Section } from "@/components/layout/section";
 import { CARD_TITLE, SECTION_TITLE } from "@/components/site/site-styles";
 import { Box, Text } from "@chakra-ui/react";
 import { EyeOff, LockKeyhole, ScanSearch, ShieldCheck } from "lucide-react";
+import { SecurityPreview } from "./security-preview";
 import { SecurityIllustration } from "./security-illustration";
 
 const safeguards = [
@@ -29,13 +30,10 @@ const safeguards = [
   },
 ] as const;
 
-export const SecuritySection = () => (
-  <Box as="section" bg="white" pt="gutterY" pb="gutterYCompact">
-    <Section as="div" rhythm="none" mb={{ base: "24px", lg: "48px" }}>
-      <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
-        Security built for your most sensitive data
-      </Text>
-    </Section>
+const heading = "Security built for your most sensitive data";
+
+const OriginalRows = () => (
+  <>
     {safeguards.map(({ title, description, icon }) => (
       <Section
         as="div"
@@ -71,5 +69,19 @@ export const SecuritySection = () => (
         </Box>
       </Section>
     ))}
-  </Box>
+  </>
 );
+
+export const SecuritySection = () =>
+  import.meta.env.DEV ? (
+    <SecurityPreview heading={heading} safeguards={safeguards} />
+  ) : (
+    <Box as="section" bg="white" pt="gutterY" pb="gutterYCompact">
+      <Section as="div" rhythm="none" mb={{ base: "24px", lg: "48px" }}>
+        <Text as="h2" {...SECTION_TITLE} maxW="full" color="site.fg.strong">
+          {heading}
+        </Text>
+      </Section>
+      <OriginalRows />
+    </Box>
+  );

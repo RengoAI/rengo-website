@@ -6,18 +6,19 @@ import { StillDots } from "@/components/site/statement-band";
 import { Box } from "@chakra-ui/react";
 import { parseToRgba } from "color2k";
 import { useEffect, useRef, useState } from "react";
+import orbit from "./hero-orbit.vert?raw";
 import landing from "./hero-landing.vert?raw";
 import fragment from "./hero-particles.frag?raw";
 import shared from "./hero-particles.glsl?raw";
 
-const createSurface = (canvas: HTMLCanvasElement) => {
+const createSurface = (canvas: HTMLCanvasElement, isOrbit: boolean) => {
   const gl = canvas.getContext("webgl2", { antialias: false });
   if (!gl) return;
 
   const program = gl.createProgram();
   if (!program) return;
-  const vertex = shared + landing;
-  const particleCount = 4 * 16 * 100;
+  const vertex = shared + (isOrbit ? orbit : landing);
+  const particleCount = isOrbit ? 48 * 250 : 4 * 16 * 100;
   for (const [stage, source] of [
     [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
@@ -66,13 +67,13 @@ const createSurface = (canvas: HTMLCanvasElement) => {
     gl.drawArrays(gl.POINTS, 0, particleCount);
   };
 
-  const hero = canvas.closest("section");
+  const hero = canvas.closest<HTMLElement>("section,header");
   const heading = hero?.querySelector("h1");
   const resize = () => {
     const { width, height, top } = canvas.getBoundingClientRect();
     if (!width || !height) return;
     const title = heading?.getBoundingClientRect();
-    const artHeight = title ? title.top - top : height;
+    const artHeight = title && title.top > top ? title.top - top : height;
     const dpr = Math.min(window.devicePixelRatio, 2);
     const w = Math.round(width * dpr);
     const h = Math.round(height * dpr);
@@ -153,7 +154,13 @@ const createSurface = (canvas: HTMLCanvasElement) => {
   };
 };
 
-export const HeroParticles = () => {
+export const HeroParticles = ({
+  isOrbit = false,
+  panel = false,
+}: {
+  isOrbit?: boolean;
+  panel?: boolean;
+}) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const surface = useRef<ReturnType<typeof createSurface>>();
   const [fallback, setFallback] = useState(false);
@@ -162,7 +169,7 @@ export const HeroParticles = () => {
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || fallback) return;
-    const scene = createSurface(canvas);
+    const scene = createSurface(canvas, isOrbit);
     if (!scene) {
       setFallback(true);
       return;
@@ -175,28 +182,30 @@ export const HeroParticles = () => {
       scene.dispose();
       surface.current = undefined;
     };
-  }, [fallback]);
+  }, [fallback, isOrbit]);
 
   useEffect(() => {
     if (reduced) surface.current?.still();
     else if (!fallback) return surface.current?.play();
-  }, [reduced, fallback]);
+  }, [reduced, fallback, isOrbit]);
 
   return (
     <Box
       position="absolute"
-      zIndex="-1"
+      zIndex={panel ? 0 : -1}
       inset="0"
-      top={`${NAV_H}px`}
+      top={panel ? 0 : `${NAV_H}px`}
       pointerEvents="none"
       aria-hidden
       css={{
-        maskImage: {
-          // Leave room for wrapped copy even on short phones.
-          base: "linear-gradient(black min(39%, 100% - 330px), transparent min(70%, 100% - 280px))",
-          md: "linear-gradient(black 60%, transparent 80%)",
-          lg: "linear-gradient(black 65%, transparent 85%)",
-        },
+        maskImage: panel
+          ? undefined
+          : {
+              // Leave room for wrapped copy even on short phones.
+              base: "linear-gradient(black min(39%, 100% - 330px), transparent min(70%, 100% - 280px))",
+              md: "linear-gradient(black 60%, transparent 80%)",
+              lg: "linear-gradient(black 65%, transparent 85%)",
+            },
       }}
     >
       {fallback ? <StillDots /> : <CanvasFill ref={ref} />}

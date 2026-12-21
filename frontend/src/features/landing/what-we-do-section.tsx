@@ -9,6 +9,8 @@ import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
 import { Link } from "react-router";
 
+import { GraphicPicker, useGraphic } from "./graphic-picker";
+import { drawStudy, studies } from "./offering-art";
 import { drawSharedFold } from "./shared-fold";
 
 const Card = chakra(Link);
@@ -37,7 +39,9 @@ const offerings = [
 const OfferingCard = ({
   offering,
   index,
+  study,
 }: {
+  study?: (typeof studies)[number][number];
   offering: (typeof offerings)[number];
   index: number;
 }) => {
@@ -48,7 +52,10 @@ const OfferingCard = ({
     if (!heading.current) return;
     // The heading can move up when the description wraps on narrower cards.
     const available = heading.current.offsetTop - 10;
-    drawSharedFold(ctx, width, Math.min(available, height * 0.63), index);
+    const artHeight = Math.min(available, height * 0.63);
+    if (import.meta.env.DEV && study)
+      drawStudy(ctx, width, artHeight, study.draw);
+    else drawSharedFold(ctx, width, artHeight, index);
   });
 
   return (
@@ -81,21 +88,30 @@ const OfferingCard = ({
         outlineColor: "site.fg.strong",
       }}
     >
-      <Box
-        position="absolute"
-        inset="0"
-        zIndex="-1"
-        backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
-        backgroundSize="cover"
-        backgroundPosition="center top"
-        filter="blur(20px) saturate(0.59)"
-        opacity={0.36}
-        transform={scale}
-        css={{
-          maskImage:
-            "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
-        }}
-      />
+      {study ? (
+        <Box
+          position="absolute"
+          inset="0"
+          zIndex="-1"
+          bgImage="radial-gradient(ellipse at 50% 30%, #4b76a32b, transparent 65%)"
+        />
+      ) : (
+        <Box
+          position="absolute"
+          inset="0"
+          zIndex="-1"
+          backgroundImage={`url(/img/rebrand/use-case-${photo}.webp)`}
+          backgroundSize="cover"
+          backgroundPosition="center top"
+          filter="blur(20px) saturate(0.59)"
+          opacity={0.36}
+          transform={scale}
+          css={{
+            maskImage:
+              "linear-gradient(180deg, black 18%, rgba(0,0,0,0.2) 48%, transparent 78%)",
+          }}
+        />
+      )}
       <PhotoFinish />
       <CanvasFill
         ref={fold}
@@ -136,8 +152,33 @@ const OfferingCard = ({
   );
 };
 
+const StudyPicker = ({ index }: { index: number }) => {
+  const offering = offerings[index];
+  const field = index === 0 ? "platform" : "applied";
+  const options = [...studies[index].map(({ name }) => name), "Dots"];
+  const [selected, setSelected] = useGraphic(field, options);
+  return (
+    <Box minW="0">
+      <Box mb="14px">
+        <GraphicPicker
+          label={offering.title + " graphic"}
+          options={options}
+          selected={selected}
+          setSelected={setSelected}
+        />
+      </Box>
+      <OfferingCard
+        key={selected}
+        index={index}
+        offering={offering}
+        study={studies[index].find(({ name }) => name === selected)}
+      />
+    </Box>
+  );
+};
+
 export const WhatWeDoSection = () => (
-  <Section rhythm="compact" data-nav-dark="" bg="site.bg.ink">
+  <Section id="technology" rhythm="compact" data-nav-dark="" bg="site.bg.ink">
     <Text
       as="h2"
       textStyle="site.feature"
@@ -154,9 +195,17 @@ export const WhatWeDoSection = () => (
       gap="gridGutter"
       mt={{ base: "16px", md: "40px" }}
     >
-      {offerings.map((offering, index) => (
-        <OfferingCard key={offering.title} offering={offering} index={index} />
-      ))}
+      {offerings.map((offering, index) =>
+        import.meta.env.DEV ? (
+          <StudyPicker key={offering.title} index={index} />
+        ) : (
+          <OfferingCard
+            key={offering.title}
+            offering={offering}
+            index={index}
+          />
+        ),
+      )}
     </SimpleGrid>
   </Section>
 );
