@@ -2,14 +2,17 @@ import { rootRoute } from "@/app/app-routes";
 import { Section } from "@/components/layout/section";
 import { PhotoFinish } from "@/components/site/photo-finish";
 import { CanvasFill } from "@/components/site/canvas/canvas-fill";
+import {
+  arc,
+  drawOfferingArt,
+  steps,
+} from "@/components/site/canvas/offering-art";
 import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
 import { CARD_TITLE } from "@/components/site/site-styles";
 import { chakra, SimpleGrid, Text } from "@chakra-ui/react";
 import { SolidCta } from "@/components/site/solid-cta";
 import { useRef } from "react";
 import { Link } from "react-router";
-
-import { arc, drawOfferingArt, steps } from "./offering-art";
 
 const Card = chakra(Link);
 

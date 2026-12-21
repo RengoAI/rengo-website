@@ -74,7 +74,7 @@ export const drawOfferingArt = (
   height: number,
   draw: (ctx: Context) => void,
 ) => {
-  // Fit the shared 480 × 280 artwork above the card title.
+  // Fit the shared 480 × 280 artwork within the available space.
   const scale = Math.min((width * 0.68) / 480, (height * 0.84) / 280);
   ctx.save();
   ctx.translate(width / 2, height * 0.52);
