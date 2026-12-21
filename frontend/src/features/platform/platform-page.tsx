@@ -4,7 +4,7 @@ import { SiteNav } from "@/components/site/site-nav";
 import { ApproachSection } from "@/features/landing/approach-section";
 import { FoundationSection } from "@/features/landing/foundation-section";
 import { Box, chakra } from "@chakra-ui/react";
-import { PlatformCurves } from "./platform-curves";
+import { PlatformSteps } from "./platform-steps";
 import { SecuritySection } from "./security-section";
 
 export const PlatformPage = () => (
@@ -13,7 +13,7 @@ export const PlatformPage = () => (
     <Box as="main" id="main">
       <header className="page-intro">
         <chakra.h1 textStyle="site.page">Data Intelligence Platform</chakra.h1>
-        <PlatformCurves />
+        <PlatformSteps />
       </header>
       <FoundationSection />
       <ApproachSection />
