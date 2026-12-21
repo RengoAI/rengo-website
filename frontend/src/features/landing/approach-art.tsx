@@ -1,65 +1,53 @@
-import { Box, chakra } from "@chakra-ui/react";
-import { useId } from "react";
-import { GRAIN_TILE } from "@/components/site/site-styles";
+import { CanvasFill } from "@/components/site/canvas/canvas-fill";
+import { drawOfferingArt } from "@/components/site/canvas/offering-art";
+import { useStaticCanvas } from "@/components/site/canvas/use-static-canvas";
+import { Box } from "@chakra-ui/react";
 
-// The highlighted block carries through all three stages.
-const Blocks = ({ index, highlight }: { index: number; highlight: string }) => {
-  if (index === 0)
-    return (
-      <>
-        {[
-          [112, 81],
-          [194, 140],
-          [278, 63],
-          [87, 225],
-          [393, 106],
-          [482, 54],
-          [467, 211],
-          [546, 155],
-        ].map(([x, y]) => (
-          <rect
-            key={x}
-            x={x}
-            y={y}
-            width="38"
-            height="38"
-            rx="5"
-            opacity=".46"
-          />
-        ))}
-        <ellipse
-          cx="313"
-          cy="227"
-          rx="88"
-          ry="25"
-          fill={highlight}
-          opacity=".18"
-        />
-        <rect x="287" y="171" width="52" height="52" rx="6" fill={highlight} />
-      </>
-    );
-  return (
-    <>
-      {[0, 1, 2].map((row) => (
-        <g
-          key={row}
-          transform={`translate(${row === 1 ? 154 : 115},${55 + row * 68})`}
-        >
-          {[0, 1, 2].map((col) => (
-            <rect
-              key={col}
-              x={col * 113}
-              width="106"
-              height="61"
-              rx="4"
-              fill={row === 0 && col === 2 ? highlight : undefined}
-            />
-          ))}
-        </g>
-      ))}
-    </>
-  );
+type Context = CanvasRenderingContext2D;
+type Draw = (ctx: Context) => void;
+
+const wash = (ctx: Context, x: number, y: number, dx: number, dy: number) => {
+  const g = ctx.createLinearGradient(x, y, x + dx, y + dy);
+  g.addColorStop(0, "#c5f6ff");
+  g.addColorStop(0.08, "#80caff");
+  g.addColorStop(0.42, "#488cdece");
+  g.addColorStop(1, "#21457400");
+  ctx.fillStyle = g;
 };
+
+const alignment: Draw = (ctx) => {
+  for (let i = 0; i < 5; i++) {
+    const y = 40 + 41 * i;
+    const x = 70 + Math.abs(i - 2) * 56;
+    ctx.globalAlpha = i === 2 ? 1 : 0.64;
+    wash(ctx, x, y, 420 - x, 0);
+    ctx.fillRect(x, y, 420 - x, 34);
+  }
+};
+
+const lattice: Draw = (ctx) => {
+  ctx.translate(240, 140);
+  ctx.transform(1, -0.24, 0.42, 0.84, 0, 0);
+  for (let j = 0; j < 3; j++)
+    for (let i = 0; i < 4; i++) {
+      const x = i * 86 - 169,
+        y = j * 66 - 96;
+      ctx.globalAlpha = 1 - (i + j) * 0.09;
+      wash(ctx, x, y, 20, 65);
+      ctx.fillRect(x, y, 80, 60);
+    }
+};
+
+const growth: Draw = (ctx) => {
+  for (let i = 0; i < 7; i++) {
+    const x = 53 + 54 * i,
+      y = 198 - 158 * (i / 6) ** 2;
+    wash(ctx, x, y, 0, 244 - y);
+    ctx.fillRect(x, y, 48, 244 - y);
+  }
+};
+
+const artwork = [alignment, lattice, growth];
 
 export const ApproachArt = ({
   index,
@@ -68,84 +56,28 @@ export const ApproachArt = ({
   index: number;
   active: boolean;
 }) => {
-  const id = useId();
-  const isScale = index === 2;
-  const highlight = `url(#${id}-accent)`;
+  const canvas = useStaticCanvas((ctx, width, height) =>
+    drawOfferingArt(ctx, width, height, artwork[index]),
+  );
+
   return (
     <Box
       aria-hidden
       position="absolute"
-      inset="0"
+      top="0"
+      left="50%"
+      transform="translateX(-50%)"
+      // Keep the canvas at its expanded size while the card animates.
+      w={{ base: "full", md: "calc((100cqw - 16px) * 2.79 / 4.79)" }}
+      h={{ base: "54%", md: "64%" }}
       pointerEvents="none"
-      bg="site.bg.haze"
       opacity={{ base: 1, md: active ? 1 : 0 }}
       transition={active ? "opacity 350ms ease 200ms" : "opacity 150ms ease"}
       _motionReduce={{ transition: "none" }}
     >
-      <Box
-        position="absolute"
-        top={0}
-        right={0}
-        w={{ base: "full", md: isScale ? "full" : "90%" }}
-        h={{ base: "54%", md: isScale ? "full" : "76%" }}
-        overflow="hidden"
-        css={{
-          maskImage:
-            "linear-gradient(to right, transparent, black 12%), linear-gradient(to top, transparent, black 18%)",
-          maskComposite: "intersect",
-        }}
-      >
-        <chakra.svg
-          viewBox="0 0 600 300"
-          w="full"
-          h={{ base: "full", md: isScale ? "74%" : "full" }}
-          style={{ overflow: "visible" }}
-          fill={`url(#${id}-tile)`}
-        >
-          <defs>
-            <linearGradient id={id + "-tile"} x2="0.75" y2="1">
-              <stop stopColor="#c8d5e5" />
-              <stop offset=".48" stopColor="#a3b5cc" />
-              <stop offset="1" stopColor="#728ba7" />
-            </linearGradient>
-            <linearGradient id={id + "-accent"} x2=".84" y2="1">
-              <stop stopColor="#95b4da" />
-              <stop offset="1" stopColor="#3d6086" />
-            </linearGradient>
-            {isScale && (
-              <linearGradient id={id + "-edge"} x2="0" y2="1">
-                <stop stopColor="#7190b5" />
-                <stop offset=".13" stopColor="#9db4cf" />
-                <stop offset="1" stopColor="#c0cfe1" stopOpacity="0" />
-              </linearGradient>
-            )}
-          </defs>
-          {isScale ? (
-            <g transform="rotate(-15 330 245)">
-              <path
-                d="M-46 421 A415 355 0 0 1 784 421 Z"
-                fill={`url(#${id}-edge)`}
-              />
-              <rect
-                x="454"
-                y="59"
-                width="53"
-                height="53"
-                rx="6"
-                fill={highlight}
-              />
-            </g>
-          ) : (
-            <Blocks index={index} highlight={highlight} />
-          )}
-        </chakra.svg>
-      </Box>
-      <Box
-        position="absolute"
-        inset="0"
-        bgImage={GRAIN_TILE}
-        bgSize="196px"
-        opacity={0.52}
+      <CanvasFill
+        ref={canvas}
+        filter="invert(1) hue-rotate(180deg) saturate(0.68)"
         mixBlendMode="multiply"
       />
     </Box>
