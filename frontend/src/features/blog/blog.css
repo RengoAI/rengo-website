@@ -27,7 +27,7 @@
 }
 .blog .blog-feature {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 3fr 2fr;
   align-items: center;
   gap: 40px;
   margin: 0 3.4% 60px 0;

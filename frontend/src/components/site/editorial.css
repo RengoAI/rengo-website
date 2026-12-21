@@ -11,8 +11,8 @@
 }
 .page-intro > h1 + * {
   width: 100%;
-  aspect-ratio: 342 / 400;
-  max-height: 560px;
+  aspect-ratio: 1;
+  max-height: 420px;
   overflow: hidden;
   border-radius: 8px;
 }
@@ -24,8 +24,8 @@
     padding-top: 56px;
   }
   .page-intro > h1 + * {
-    aspect-ratio: 1.65;
-    max-height: none;
+    aspect-ratio: 2;
+    max-height: 680px;
   }
 }
 @media (min-width: 1440px) {
@@ -74,6 +74,9 @@
   aspect-ratio: 1.5;
   border-radius: 8px;
   margin: 60px auto;
+}
+.editorial-cover--article {
+  max-width: 860px;
 }
 .editorial-cover > img {
   border-radius: 12px;
