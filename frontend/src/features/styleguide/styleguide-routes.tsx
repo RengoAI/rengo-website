@@ -4,9 +4,6 @@ import { RouteObject } from "react-router";
 export const styleguideRoutes: RouteObject = {
   id: "styleguide",
   path: "styleguide",
-  handle: {
-    pageTitle: "Styleguide",
-  },
   lazy: async () => {
     const [{ StyleguidePage }, { SiteNav }, { SiteFooter }] = await Promise.all(
       [

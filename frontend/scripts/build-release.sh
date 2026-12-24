@@ -1,7 +1,5 @@
 #!/bin/bash -e
 
-source "$(dirname "${BASH_SOURCE[0]}")/assertions.sh"
-
 NODE_OPTIONS=--max-old-space-size=8192
 export NODE_OPTIONS
 

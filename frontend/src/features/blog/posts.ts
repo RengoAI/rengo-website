@@ -216,39 +216,3 @@ export const formatPostDateShort = (date: string) =>
     day: "numeric",
     timeZone: "UTC",
   });
-
-/** "November 15, 2026", read as a calendar date wherever the reader is. */
-export const formatPostDate = (date: string) =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-
-const WORDS_PER_MINUTE = 230;
-
-/** Whole minutes to read the body, at least one. */
-export const readMinutes = (post: Post) => {
-  const words = post.body
-    .flatMap((block) => {
-      switch (block.type) {
-        case "list":
-          return block.items;
-        case "comparison":
-          return [
-            ...block.columns,
-            ...block.rows.flatMap((row) => [row.label, ...row.cells]),
-          ];
-        case "figure":
-          return [];
-        default:
-          return [block.text];
-      }
-    })
-    .join(" ")
-    .split(/\s+/).length;
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
-};
-
-export { headingId } from "@/components/site/article";

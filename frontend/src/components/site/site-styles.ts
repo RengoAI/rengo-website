@@ -43,81 +43,10 @@ export const dottedTop = (color = "site.border.dashed") =>
     borderTopColor: color,
   }) as const;
 
-/** As `dottedTop`, along the bottom edge. */
-export const dottedBottom = (color = "site.border.dashed") =>
-  ({
-    borderBottomWidth: "1px",
-    borderBottomStyle: "dotted",
-    borderBottomColor: color,
-  }) as const;
-
-/** As `dottedTop`, along the left edge. */
-export const dottedLeft = (color = "site.border.dashed") =>
-  ({
-    borderLeftWidth: "1px",
-    borderLeftStyle: "dotted",
-    borderLeftColor: color,
-  }) as const;
-
-/*
- * CSS `dotted` borders don't let you set the gap, so the tiled rules below
- * are drawn as a strip of repeating 2px tiles instead: one 1px dot, then 1px
- * of nothing.
- */
-
-/**
- * A tiled rule down the left edge, in `token`. Makes the element the
- * rule's containing block.
- */
-export const tiledRuleLeft = (token: string) => ({
-  position: "relative" as const,
-  _before: {
-    content: '""',
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: 0,
-    width: "1px",
-    bgImage: `linear-gradient(to bottom, ${colorVar(token)} 1px, transparent 1px)`,
-    bgSize: "1px 2px",
-    bgRepeat: "repeat-y",
-    pointerEvents: "none",
-  },
-});
-
-/**
- * A tiled rule along the top or bottom edge, in the dashed-rule colour.
- * The element must be positioned. Drawn in `::after`.
- */
-export const tiledRuleX = (edge: "top" | "bottom") =>
-  ({
-    _after: {
-      content: '""',
-      position: "absolute",
-      left: 0,
-      right: 0,
-      top: edge === "top" ? 0 : undefined,
-      bottom: edge === "bottom" ? 0 : undefined,
-      height: "1px",
-      bgImage: `linear-gradient(to right, ${colorVar("site.border.dashed")} 1px, transparent 1px)`,
-      bgSize: "2px 1px",
-      bgRepeat: "repeat-x",
-      pointerEvents: "none",
-    },
-  }) as const;
-
 export const SECTION_TITLE = {
   textStyle: "site.section",
   textWrap: "balance",
   maxW: "600px",
-} as const;
-
-/** Shared display type for the two heroes and the centered statements. */
-export const DISPLAY_TYPE = {
-  fontFamily: "body",
-  fontWeight: 350,
-  letterSpacing: "-0.03em",
-  lineHeight: 60 / 56,
 } as const;
 
 export const CARD_TITLE = { textStyle: "site.card" } as const;

@@ -8,9 +8,6 @@ import { Navigate, RouteObject } from "react-router";
 export const careersRoutes: RouteObject = {
   id: "careers",
   path: "careers",
-  handle: {
-    pageTitle: "Careers",
-  },
   element: <CareersLayout />,
   children: [
     {
@@ -29,9 +26,6 @@ export const careersRoutes: RouteObject = {
     {
       id: "careersRole",
       path: ":roleId",
-      handle: {
-        pageTitle: "Careers",
-      },
       lazy: async () => {
         const { JobListingPage } =
           await import("@/features/careers/job-listing-page");

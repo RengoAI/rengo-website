@@ -4,9 +4,6 @@ import { RouteObject } from "react-router";
 export const blogRoutes: RouteObject = {
   id: "blog",
   path: "blog",
-  handle: {
-    pageTitle: "Blog",
-  },
   children: [
     {
       id: "blogIndex",
