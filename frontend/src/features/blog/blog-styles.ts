@@ -1,6 +1,6 @@
 /**
  * The blog's colour: the figures in the Business Overview's own colours
- * (`site.figure.*`). The header's light is LightField's washBand.
+ * (`site.figure.*`).
  */
 
 /** The figures' well: the Business Overview's flat panel grey, with no

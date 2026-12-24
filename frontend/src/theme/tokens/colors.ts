@@ -374,43 +374,4 @@ export const colors = defineTokens.colors({
     copyright: { value: "#3a4a6a" },
   },
   drawerOverlay: { value: rgba(0, 0, 0, 0.05) },
-  // Modern gradients using existing color palette
-  gradients: {
-    primary: { value: "linear-gradient(135deg, #0078D4 0%, #004280 100%)" },
-    primaryLight: {
-      value: "linear-gradient(135deg, #4DA9FF 0%, #0078D4 100%)",
-    },
-    secondary: { value: "linear-gradient(135deg, #6d8fb8 0%, #495d7c 100%)" },
-    success: { value: "linear-gradient(135deg, #4a9069 0%, #387352 100%)" },
-    warning: { value: "linear-gradient(135deg, #b89744 0%, #987b34 100%)" },
-    error: { value: "linear-gradient(135deg, #aa756d 0%, #8d5f59 100%)" },
-    purple: { value: "linear-gradient(135deg, #9578b8 0%, #7c5f9f 100%)" },
-    cyan: { value: "linear-gradient(135deg, #769ca2 0%, #608187 100%)" },
-    // Glass morphism gradients
-    glass: {
-      value:
-        "linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)",
-    },
-    glassLight: {
-      value:
-        "linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 100%)",
-    },
-    glassDark: {
-      value:
-        "linear-gradient(135deg, rgba(16,24,40,0.15) 0%, rgba(16,24,40,0.05) 100%)",
-    },
-    // Subtle background gradients using gray palette
-    background: { value: "linear-gradient(135deg, #FAF9FC 0%, #F2F2F7 100%)" },
-    backgroundDark: {
-      value: "linear-gradient(135deg, #1E1D39 0%, #0A0A1A 100%)",
-    },
-  },
-  // Glass morphism color tokens
-  glass: {
-    light: { value: "rgba(255, 255, 255, 0.25)" },
-    medium: { value: "rgba(255, 255, 255, 0.15)" },
-    dark: { value: "rgba(255, 255, 255, 0.05)" },
-    surface: { value: "rgba(255, 255, 255, 0.1)" },
-    overlay: { value: "rgba(16, 24, 40, 0.1)" },
-  },
 });

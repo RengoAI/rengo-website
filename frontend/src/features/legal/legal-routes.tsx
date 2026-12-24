@@ -4,9 +4,6 @@ import { RouteObject } from "react-router";
 export const legalRoutes: RouteObject = {
   id: "legal",
   path: "legal",
-  handle: {
-    pageTitle: "Legal",
-  },
   element: <LegalLayout />,
   children: [
     {
@@ -21,9 +18,6 @@ export const legalRoutes: RouteObject = {
     {
       id: "privacyPolicy",
       path: "privacy-policy",
-      handle: {
-        pageTitle: "Privacy Policy",
-      },
       lazy: async () => {
         const { PrivacyPolicyPage } =
           await import("@/features/legal/privacy-policy-page");

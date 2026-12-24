@@ -182,8 +182,6 @@ export const textStyles = defineTextStyles({
     },
   },
 
-  // Serrif Light — the display voice. Sizes track the heading scale, except
-  // d4 and d5, which sit at the two sizes the design actually sets in Serrif.
   d1: {
     value: {
       fontFamily: "display",

@@ -9,7 +9,7 @@
     "pnpm": "9.15.2"
   },
   "scripts": {
-    "start": "VITE_ENABLE_HTTPS=1 vite",
+    "start": "vite",
     "gen:routes": "pnpm vite-node src/scripts/generate-routes.ts && pnpm eslint --fix src/app/app-routes.ts",
     "gen:chakra": "pnpm chakra typegen src/theme/system.ts",
     "gen": "pnpm gen:routes && pnpm gen:chakra",
